@@ -5,7 +5,7 @@ Audit structured data (JSON-LD, Microdata, RDFa) with a focus on AI entity recog
 ## Command
 
 ```bash
-/ai-seo schema <url|path>
+/seo-audit-fix schema <url|path>
 ```
 
 ## Why Schema Matters for AI (Beyond Rich Snippets)

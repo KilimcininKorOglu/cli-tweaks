@@ -5,7 +5,7 @@ Run a comprehensive AI search optimization audit on a website. Produces a compos
 ## Command
 
 ```bash
-/ai-seo audit <url|path>
+/seo-audit-fix audit <url|path>
 ```
 
 ## Process

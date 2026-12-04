@@ -5,8 +5,8 @@ Analyze existing llms.txt files or generate one from scratch. llms.txt is an eme
 ## Command
 
 ```bash
-/ai-seo llmstxt <url|path>          # Analyze existing llms.txt
-/ai-seo llmstxt <url|path> generate  # Generate llms.txt from site content
+/seo-audit-fix llmstxt <url|path>          # Analyze existing llms.txt
+/seo-audit-fix llmstxt <url|path> generate  # Generate llms.txt from site content
 ```
 
 ## What is llms.txt

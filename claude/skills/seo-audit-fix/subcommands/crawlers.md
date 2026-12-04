@@ -5,7 +5,7 @@ Analyze whether AI search engine crawlers can access a website's content. AI vis
 ## Command
 
 ```bash
-/ai-seo crawlers <url|path>
+/seo-audit-fix crawlers <url|path>
 ```
 
 ## AI Crawler Tiers

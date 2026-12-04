@@ -5,7 +5,7 @@ Analyze brand presence and authority across platforms that AI systems use as tra
 ## Command
 
 ```bash
-/ai-seo brands <url|path>
+/seo-audit-fix brands <url|path>
 ```
 
 ## Core Insight

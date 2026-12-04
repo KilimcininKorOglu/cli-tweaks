@@ -5,7 +5,7 @@ Score how likely AI systems are to cite and quote content from a page. Analyzes 
 ## Command
 
 ```bash
-/ai-seo citability <url|path>
+/seo-audit-fix citability <url|path>
 ```
 
 ## Core Insight

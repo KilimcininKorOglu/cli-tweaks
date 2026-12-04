@@ -5,7 +5,7 @@ Audit technical SEO foundations that directly impact AI crawler accessibility an
 ## Command
 
 ```bash
-/ai-seo technical <url|path>
+/seo-audit-fix technical <url|path>
 ```
 
 ## Critical Insight: SSR and AI Crawlers

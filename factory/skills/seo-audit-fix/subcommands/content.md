@@ -5,7 +5,7 @@ Evaluate content quality through the lens of AI citation potential. Focuses on E
 ## Command
 
 ```bash
-/ai-seo content <url|path>
+/seo-audit-fix content <url|path>
 ```
 
 ## E-E-A-T Framework
