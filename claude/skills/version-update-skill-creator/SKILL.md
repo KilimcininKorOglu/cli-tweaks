@@ -19,7 +19,7 @@ Scan the current project and create a project-specific `version-update` skill th
 
 ## Action
 
-Immediately scan the project and create the skill. Do not wait for further instructions. Start scanning now.
+Scan the project and create the skill.
 
 ## Phase 1: Project Scan
 
@@ -133,7 +133,7 @@ Never hardcode a version in these files.
 - Verify the current branch is the intended release branch (typically `main`/`master`); if on a feature/topic branch, STOP -- a release must not be tagged from a feature branch
 - Read current version from [PRIMARY VERSION FILE]
 - If multiple version files exist, read them all and verify they currently agree; if they disagree, STOP and report the mismatch instead of silently overwriting them to the primary's value
-- Apply semver bump (default: patch if no argument given)
+- Apply semver bump (default: patch if no argument given). The patch number never goes past 9: after `x.y.9` a patch bump gives `x.(y+1).0`, never `x.y.10`
 - Validate: new version must be greater than current
 
 ### Step 2: Update Version Files
@@ -173,7 +173,7 @@ Categorize commits by their conventional commit prefix:
 
 ### Step 5: Git Commit
 - Stage ONLY the bumped files by explicit path: the version files listed above + CHANGELOG.md. NEVER `git add -A` / `git add .` -- the Step 3 build may have produced artifacts that must not enter the release commit
-- Commit with message: `chore: bump version to X.Y.Z`
+- Commit with the `git-commit:commit` skill, message: `chore: bump version to X.Y.Z`. Do not run `git commit` directly
 
 ### Step 6: Git Tag
 - If `vX.Y.Z` already exists (`git rev-parse vX.Y.Z 2>/dev/null`), STOP -- this version was already tagged
@@ -192,7 +192,7 @@ Categorize commits by their conventional commit prefix:
   - `SHA=$(git rev-parse HEAD)`
   - `gh run list --commit "$SHA" --json databaseId,name,event,status,conclusion` (retry a few times if empty -- runs take a few seconds to appear)
   - Also check tag-triggered runs if a release workflow exists (they share the same commit SHA, so `--commit` catches them too)
-- Watch each run to completion: `gh run watch <databaseId> --exit-status` (exits non-zero if the run fails)
+- Watch the runs with one bounded background loop that polls `gh run view <databaseId> --json jobs` and prints each job's conclusion as it lands. React to the first job whose conclusion is not `success` or `skipped`: print its name and `gh run view <databaseId> --log-failed`. Exit non-zero on a `gh` error. Do not use a bare `gh run watch`, because it reports only when the whole run ends
 - Report a compact table: workflow name, event, final conclusion (success/failure), and the run URL (`gh run view <databaseId> --json url`)
 - If any run FAILS: report the failing job and its full failure log (`gh run view <databaseId> --log-failed`). Do NOT pipe it through `tail` -- the real cause is often above the last lines, and a truncated log hides the steps that failed before it. Do NOT roll back the release -- the tag is already public; surface the failure so the user can decide.
 - If `gh` is not authenticated or the repo has no Actions, note that runs could not be tracked and stop cleanly (the release itself already succeeded).
@@ -217,7 +217,7 @@ The release body must be the human-written CHANGELOG section, not auto-generated
 - If build fails, revert all version file changes and stop.
 - If no argument is given, default to `patch`.
 - The commit message format is always `chore: bump version to X.Y.Z`.
-- Tag format is always `vX.Y.Z`.
+- Tag format is always `vX.Y.Z`. The patch number never goes past 9.
 - CHANGELOG entries must be in English.
 - After pushing, track any triggered GitHub Actions to completion and report pass/fail; never roll back a pushed tag on CI failure -- report it instead.
 - If a release is produced, its body must be the CHANGELOG section for this version, never auto-generated commit notes; prefer wiring the release workflow to feed the CHANGELOG section to the releaser (CI-native), and use `gh release edit --notes-file` only as a fallback or to fix the current release right after adding that wiring.
