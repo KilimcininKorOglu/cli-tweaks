@@ -44,20 +44,21 @@ Run these from the project directory:
 ```bash
 git rev-parse --show-toplevel
 find . -maxdepth 4 \( -name AGENTS.md -o -name CLAUDE.md -o -name CLAUDE.local.md -o -name GEMINI.md -o -name .cursorrules -o -name copilot-instructions.md \) -not -path '*/node_modules/*' -not -path './.git/*'
-git ls-files -- AGENTS.md CLAUDE.md
+git ls-files -- '*AGENTS.md' '*CLAUDE.md'
 git check-ignore -v -- AGENTS.md CLAUDE.md docs/agent-instructions/x.md
 ```
 
 - `git ls-files` prints the tracked files. An instruction file missing from its output is untracked, so no diff will show what the refactor removed: back it up first (see `fix`).
 - `git check-ignore` prints the rule that ignores a path. When it lists the root file, the project keeps that file private. When it lists the topic directory, the linked files would never be committed.
-- Every file the `find` lists is a source. A nested `AGENTS.md` or `CLAUDE.md` in a subdirectory loads when the agent works there, so it is a place for rules that belong to one subtree.
+- Every file the `find` lists is a source, nested files included. Compare the `find` list with the `git ls-files` list: a nested file missing from the second list is untracked and needs the backup too.
+- A nested `CLAUDE.md` loads when the agent reads a file in its directory, and a nested `AGENTS.md` did not load in the same test (headless run, Read of a file in the subdirectory). A rule that belongs to one subtree therefore goes into a nested `CLAUDE.md`.
 
 ## Mode: scan
 
 1. **Inventory.** Number every instruction `I1`, `I2` and so on. One bullet, one table row or one imperative sentence is one instruction. Print the numbered list.
 2. **Contradictions.** List each pair that conflicts, with both quotes and their numbers. Two instructions that cannot both hold, such as "use semicolons" and "no semicolons", are a pair, and so are two commands for the same task.
 3. **Essentials.** Pick the instructions that apply to almost every task or that break something when missed: the one-sentence project description, a package manager that is not the default, build, test and lint commands that differ from the defaults, and hard prohibitions. These stay in the root.
-4. **Topic files.** Group the rest by topic. Name each file `<topic>.md`, make it self-contained, and give it one root entry that says when to read it. A rule that belongs to one subdirectory goes into a nested instruction file there instead.
+4. **Topic files.** Group the rest by topic. Name each file `<topic>.md`, make it self-contained, and give it one root entry that says when to read it. A rule that belongs to one subdirectory goes into a nested `CLAUDE.md` there instead.
 5. **Deletion candidates.** List an instruction with its reason when it is one of these:
    - something the agent derives from the code or the config: a directory listing, a dependency list, an architecture overview
    - vague, so no one can act on it ("write clean code")
@@ -70,7 +71,7 @@ git check-ignore -v -- AGENTS.md CLAUDE.md docs/agent-instructions/x.md
 ## Mode: fix
 
 1. Run `scan` and keep its tables.
-2. Ask the user, one question per decision: each contradiction, then the deletion table, then the location of the topic files when `git check-ignore` showed that the root file is ignored. Do not guess an answer.
+2. Ask the user with `AskUserQuestion`, one question per decision: each contradiction, then the deletion table, then the location of the topic files when `git check-ignore` showed that the root file is ignored. Do not guess an answer.
 3. Back up every instruction file that `git ls-files` did not list. Copy it to a temporary directory outside the project.
 4. Write the topic files, the new root `AGENTS.md`, and `CLAUDE.md` in the form below.
 5. Run the checks in Verify. A failing check blocks the report: fix the files and run the checks again.
@@ -141,13 +142,13 @@ Run all of these after `fix`. Each one prints nothing when it passes.
 ```bash
 wc -l AGENTS.md CLAUDE.md | awk '$2 != "total" && $1 >= 200 {print "TOO LONG: " $2}'
 rg -n '^@' AGENTS.md CLAUDE.md | rg -v '^CLAUDE.md:[0-9]+:@AGENTS.md$'
-rg -o '\]\(([^)#]+)\)' -r '$1' AGENTS.md | while read -r target; do [ -f "$target" ] || echo "BROKEN LINK: $target"; done
+rg -o '\]\(([^)]+)\)' -r '$1' AGENTS.md | while read -r target; do case "$target" in *://*|mailto:*|"#"*) continue;; esac; [ -f "${target%%#*}" ] || echo "BROKEN LINK: $target"; done
 git check-ignore -v -- docs/agent-instructions
 ```
 
 - The first command prints a `TOO LONG` line for a file of 200 lines or more.
 - The second command prints every `@` import except the line `@AGENTS.md` in `CLAUDE.md`. Any line it prints is an import that loads a topic file at session start.
-- The link loop prints a `BROKEN LINK` line for each link whose file does not exist. Run the same loop for each nested instruction file.
+- The link loop prints a `BROKEN LINK` line for each link whose file does not exist. It ignores URLs, `mailto:` links and in-page `#` links, and it checks the file part of a link that has an anchor. Targets resolve from the project root, so run the loop from there. Run the same loop for each nested instruction file.
 - `git check-ignore` prints a line when the topic directory is ignored. Then the user must have answered where the files go.
 - The inventory count after the refactor equals the count before. Recount from the destination table.
 - Every topic file stands alone: it makes sense without the root.

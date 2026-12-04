@@ -45,13 +45,14 @@ Run these from the project directory:
 ```bash
 git rev-parse --show-toplevel
 find . -maxdepth 4 \( -name AGENTS.md -o -name CLAUDE.md -o -name CLAUDE.local.md -o -name GEMINI.md -o -name .cursorrules -o -name copilot-instructions.md \) -not -path '*/node_modules/*' -not -path './.git/*'
-git ls-files -- AGENTS.md
+git ls-files -- '*AGENTS.md' '*CLAUDE.md'
 git check-ignore -v -- AGENTS.md docs/agent-instructions/x.md
 ```
 
 - `git ls-files` prints the tracked files. An instruction file missing from its output is untracked, so no diff will show what the refactor removed: back it up first (see `fix`).
 - `git check-ignore` prints the rule that ignores a path. When it lists the root file, the project keeps that file private. When it lists the topic directory, the linked files would never be committed.
-- Every file the `find` lists is a source. A nested `AGENTS.md` in a subdirectory is the place for rules that belong to one subtree.
+- Every file the `find` lists is a source, nested files included. Compare the `find` list with the `git ls-files` list: a nested file missing from the second list is untracked and needs the backup too.
+- A nested `AGENTS.md` in a subdirectory is the place for rules that belong to one subtree.
 
 ## Mode: scan
 
@@ -132,13 +133,13 @@ Run all of these after `fix`. Each one prints nothing when it passes.
 ```bash
 wc -l AGENTS.md | awk '$2 != "total" && $1 >= 200 {print "TOO LONG: " $2}'
 rg -n '^@' AGENTS.md
-rg -o '\]\(([^)#]+)\)' -r '$1' AGENTS.md | while read -r target; do [ -f "$target" ] || echo "BROKEN LINK: $target"; done
+rg -o '\]\(([^)]+)\)' -r '$1' AGENTS.md | while read -r target; do case "$target" in *://*|mailto:*|"#"*) continue;; esac; [ -f "${target%%#*}" ] || echo "BROKEN LINK: $target"; done
 git check-ignore -v -- docs/agent-instructions
 ```
 
 - The first command prints a `TOO LONG` line for a file of 200 lines or more.
 - The second command prints every line that starts with `@`. Any line it prints is an import-style reference, which this skill does not use.
-- The link loop prints a `BROKEN LINK` line for each link whose file does not exist. Run the same loop for each nested `AGENTS.md`.
+- The link loop prints a `BROKEN LINK` line for each link whose file does not exist. It ignores URLs, `mailto:` links and in-page `#` links, and it checks the file part of a link that has an anchor. Targets resolve from the project root, so run the loop from there. Run the same loop for each nested `AGENTS.md`.
 - `git check-ignore` prints a line when the topic directory is ignored. Then the user must have answered where the files go.
 - The inventory count after the refactor equals the count before. Recount from the destination table.
 - Every topic file stands alone: it makes sense without the root.
