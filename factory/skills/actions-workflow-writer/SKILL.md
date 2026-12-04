@@ -15,7 +15,7 @@ argument-hint: "[workflow description]"
 disable-model-invocation: true
 ---
 
-# GitHub Actions creator
+# Actions workflow writer
 
 Creates a production-ready workflow file in `.github/workflows/`. The argument is a short description of the workflow. Ready-made templates are in [references/workflow-templates.md](references/workflow-templates.md). Read that file before you write a workflow of a kind that it covers.
 
