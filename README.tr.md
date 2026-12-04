@@ -69,6 +69,7 @@ proje belleğini artık enjekte etmez ve kaydetmez.
 | `actions-workflow-writer`      | `/actions-workflow-writer`      | SHA ile sabitlenmiş action'lar, en az yetki ve actionlint doğrulamasıyla GitHub Actions workflow'ları üretir                                               |
 | `repo-autopilot`               | `/repo-autopilot`               | GitHub depo otomasyonu kurar: AI inceleme ve triage, stale temizliği, yorum komutları, branch raporu ve koruması                                           |
 | `analytics-reporting-kit`      | `/analytics-reporting-kit`      | Data API ile Google Analytics raporları üretir: API'yi açar, kimlik bilgilerini kurar, client library'yi yükler ve alan uyumluluğunu denetler              |
+| `analytics-admin-kit`          | `/analytics-admin-kit`          | Admin API ile Google Analytics hesap ve mülk ayarlarını okur ve değiştirir: API'yi açar, scope ve sürümü seçer, client library'yi yükler                   |
 | `project-architect`            | `/project-architect`            | Doküman öncelikli planlama: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING ve tek seferlik PROMPT                                                          |
 
 #### `bug-report` audit subcommand'leri

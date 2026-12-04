@@ -68,6 +68,7 @@ here therefore no longer inject or save project memory.
 | `actions-workflow-writer`      | `/actions-workflow-writer`      | Generates GitHub Actions workflows with SHA-pinned actions, least-privilege permissions and actionlint validation                                                |
 | `repo-autopilot`               | `/repo-autopilot`               | Sets up GitHub repository automation: AI review and triage, stale cleanup, comment commands, branch reports and protection                                       |
 | `analytics-reporting-kit`      | `/analytics-reporting-kit`      | Builds Google Analytics reports with the Data API: enables the API, sets up credentials, installs the client library and checks field compatibility              |
+| `analytics-admin-kit`          | `/analytics-admin-kit`          | Reads and changes Google Analytics account and property settings with the Admin API: enables the API, picks scopes and version, installs the client library      |
 | `project-architect`            | `/project-architect`            | Documentation-first planning: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING and a single-shot PROMPT                                                            |
 
 #### `bug-report` audit subcommands
