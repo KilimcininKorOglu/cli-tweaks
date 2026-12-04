@@ -66,7 +66,7 @@ Build, review, and improve programmatic UIKit applications following production-
 2. Extract large view controllers into child VCs and custom views
 3. Replace inline UI creation with factory functions
 4. Migrate legacy table/collection view data sources to Diffable where appropriate
-5. Migrate completion handlers to async/await where possible
+5. Migrate completion handlers to async/await in the code you change, and where the user asks for it
 6. Add `@MainActor` annotations to ViewModel and UI-updating code
 7. Add proper error handling with `Result` types or throws
 
