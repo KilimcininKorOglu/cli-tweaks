@@ -211,11 +211,11 @@ Or implement `MarshalJSON`/`UnmarshalJSON` on `UnixNano` (RFC 3339) if the struc
 # 1. Compiles, vet passes
 go build ./... && go vet ./...
 
-# 2. Tests pass
-go test ./...
+# 2. Tests pass (cache off)
+go test -count=1 ./...
 
-# 3. Struct size and pointer count — add a throwaway test
-cat > size_test.go <<'EOF'
+# 3. Struct size and pointer count — create a throwaway size_test.go with the Write tool
+#    (content below), run it, then delete it
 package yourpkg
 import ("testing"; "unsafe"; "reflect")
 func TestJobSize(t *testing.T) {
@@ -230,8 +230,8 @@ func TestJobSize(t *testing.T) {
     }
     t.Logf("has pointers=%v (false → noscan)", hasPtr)
 }
-EOF
-go test -run TestJobSize -v .
+
+go test -count=1 -run TestJobSize -v .
 
 # 4. Heap before/after on realistic load
 go test -bench=BenchmarkIndexLoad -benchmem -memprofile mem.out .
@@ -259,6 +259,6 @@ Report to the user: size before/after per struct, pointer count before/after, an
 - NEVER convert fields used for in-process elapsed-time measurement (`time.Since` on a value captured with `time.Now()` in the same process where monotonic accuracy matters, e.g. timeouts, rate limiters). Stored/persisted timestamps are fine.
 - NEVER assume timezone information is needed. `int64` is an absolute instant; attach a `*time.Location` only when formatting for display.
 - Prefer `<`, `>`, `==` over method calls; they are correct on `int64` and faster than `time.Time.Before/After/Equal`.
-- Convert one hot struct at a time; build and test between each. The compiler will enumerate every call site that needs updating.
+- Convert one hot struct at a time and run `go build ./...` between each; the compiler enumerates every call site that needs updating. Run the tests once after the last struct.
 - Measure. Report actual `unsafe.Sizeof` and heap deltas, not theoretical numbers.
 - If the struct still has other pointers (strings, slices) after conversion, note that it will not become `noscan`; the size win still applies but the GC win is smaller. Suggest interning strings or using indices into a side table if the user wants the full win.
