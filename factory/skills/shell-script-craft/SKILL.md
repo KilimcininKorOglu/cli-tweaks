@@ -1,5 +1,5 @@
 ---
-name: linux-shell-scripting
+name: shell-script-craft
 description: >
   Writes, reviews and hardens bash scripts for Linux system administration:
   backups, resource monitoring, user and service management, log analysis,
@@ -7,9 +7,9 @@ description: >
   scan mode checks a script with shellcheck and against the failure modes that
   break scripts in production.
 license: MIT
+version: "1.0.0"
 metadata:
   author: KilimcininKorOglu
-  version: "1.0.0"
   category: devops
 argument-hint: "[new <task> | scan <script> | fix <script>]"
 disable-model-invocation: true
@@ -40,7 +40,7 @@ These rules apply to templates and to scripts you write from scratch.
 
 ## Templates
 
-Each template is one self-contained file. Copy the file out and edit the copy. Templates never source another file. In this skill the directory is `${CLAUDE_SKILL_DIR}/templates/`.
+Each template is one self-contained file. Copy the file out and edit the copy. Templates never source another file. In this skill the directory is `templates/`.
 
 | Template | What it does | Changes the system |
 |----------|--------------|--------------------|
