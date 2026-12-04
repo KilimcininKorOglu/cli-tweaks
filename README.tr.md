@@ -62,6 +62,7 @@ proje belleğini artık enjekte etmez ve kaydetmez.
 | `rust-mem-layout`              | `/rust-mem-layout`              | Toplu oluşturulan Rust struct'larının bellek ayak izini ve allocation sayısını düşürür                                                                     |
 | `changelog-generator`          | `/changelog-generator`          | Bir git aralığındaki commit'leri sınıflandırır, iç değişiklikleri eler ve kullanıcıya yönelik changelog girdileri yazar                                    |
 | `mermaid-diagram-specialist`   | `/mermaid-diagram-specialist`   | Markdown dokümanları için Mermaid diyagramları yazar ve her bloğun ayrıştırıldığını doğrular: flowchart, sequence, ER, class, state, C4, Gantt, journey    |
+| `seo`                          | `/seo`                          | Klasik arama motoru optimizasyonunu denetler ve düzeltir: tarama, sitemap, başlıklar, structured data, hreflang, Core Web Vitals                           |
 | `project-architect`            | `/project-architect`            | Doküman öncelikli planlama: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING ve tek seferlik PROMPT                                                          |
 
 #### `bug-report` audit subcommand'leri
