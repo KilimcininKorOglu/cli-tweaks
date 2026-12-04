@@ -1,5 +1,5 @@
 ---
-name: github-workflow-automation
+name: repo-autopilot
 description: >
   Sets up repository automation on GitHub: AI pull request review, AI issue
   triage, stale cleanup, comment commands, a mention bot, a stale branch
