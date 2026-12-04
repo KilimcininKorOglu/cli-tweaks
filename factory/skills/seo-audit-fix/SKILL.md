@@ -1,5 +1,5 @@
 ---
-name: seo
+name: seo-audit-fix
 description: >
   Audits and fixes the technical and on-page search engine optimization of a
   live URL or a local web project: crawl rules, canonical and sitemap setup,
