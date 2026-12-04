@@ -1,5 +1,5 @@
 ---
-name: i18n-localization
+name: locale-ready
 description: >
   Audits and fixes the internationalization of a web or Python project. A
   bundled scanner compares locale files for missing keys, extra keys, missing
@@ -43,7 +43,7 @@ Rules for this skill:
 ## Phase 2 — Scan
 
 ```bash
-python3 scripts/i18n-localization.scan.py <path> [--base <lang>] [--max-text <n>]
+python3 scripts/locale-ready.scan.py <path> [--base <lang>] [--max-text <n>]
 ```
 
 Exit code `0` means no findings, `1` means findings, `2` means a file could not be read or the path is wrong. The first output line states how many locale files and UI source files were checked. Copy that line into the report.

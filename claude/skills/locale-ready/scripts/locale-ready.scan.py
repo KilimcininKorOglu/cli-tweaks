@@ -11,7 +11,7 @@ Two checks run in one pass:
 
 The text check is a heuristic. Every candidate needs a human or model review.
 
-Usage: i18n-localization.scan.py <project_path> [--base LANG] [--max-text N]
+Usage: locale-ready.scan.py <project_path> [--base LANG] [--max-text N]
 
 Exit code: 0 no findings, 1 findings, 2 usage error or unreadable file.
 """
