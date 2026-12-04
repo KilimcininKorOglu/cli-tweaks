@@ -66,6 +66,7 @@ proje belleğini artık enjekte etmez ve kaydetmez.
 | `i18n-localization`            | `/i18n-localization`            | Çok dillilik hazırlığını denetler ve düzeltir: locale dosyası eşitliği, hardcoded arayüz metni, çoğul biçimler, biçimlendirme, sağdan sola yerleşim        |
 | `linux-shell-scripting`        | `/linux-shell-scripting`        | Linux için bash script'leri yazar, denetler ve sağlamlaştırır; yedekleme, izleme, log, kullanıcı ve servis işleri için 26 test edilmiş şablon sunar        |
 | `docker-expert`                | `/docker-expert`                | Dockerfile, Compose dosyası ve .dockerignore'u denetler ve düzeltir; gerçek derleme ve başlatma ile doğrular                                               |
+| `ascelerate`                   | `/ascelerate`                   | ascelerate CLI ile App Store Connect'i yönetir; herkese açık veya geri alınamaz her yazmadan önce sorar                                                    |
 | `project-architect`            | `/project-architect`            | Doküman öncelikli planlama: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING ve tek seferlik PROMPT                                                          |
 
 #### `bug-report` audit subcommand'leri
