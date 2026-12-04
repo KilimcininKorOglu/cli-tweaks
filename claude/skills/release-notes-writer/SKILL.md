@@ -15,7 +15,7 @@ argument-hint: "[<from>..<to> | since <date> | unreleased] [write]"
 disable-model-invocation: true
 ---
 
-# Changelog Generator
+# Release notes writer
 
 Reads a git range and produces release notes for the people who use the product, not for the people who build it. The default output goes to the conversation. The `write` argument adds the entry to `CHANGELOG.md`.
 
