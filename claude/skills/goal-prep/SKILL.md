@@ -112,18 +112,6 @@ Do not run the goal yourself. End by telling the user to paste the command (runn
 | "clear the bug backlog"                     | "issues labeled `bug` in the local queue file reach 0; print the remaining count each turn"          |
 | "optimize the query"                        | "the benchmark script prints a p95 under 50ms; correctness check `<cmd>` still passes"               |
 
-## Rules
+## Tasks without a finish line
 
-- ALWAYS write the condition as an observable END state that the evaluator can read in the transcript — never as steps or as the current state.
-- ALWAYS pair the end state with a **stated check**: the exact command and the expected output that proves it.
-- NEVER leave a vague success word ("done", "clean", "fixed", "ready", "robust", "optimized", "works") in the final condition — each one is a blocking gap until replaced with a check.
-- ALWAYS require Claude to *surface the proof in the conversation* (print the command output, the count, the diff). The evaluator sees nothing else.
-- Call AskUserQuestion ONLY when a blocking gap remains, batch all questions into a single call, and offer concrete options — never interrogate one question per turn.
-- NEVER ask for information the user already provided or that is plainly inferable from the task or repo.
-- For open-ended or multi-item work, ALWAYS add a turn/time cap (e.g. "stop after 20 turns if not met") so the goal cannot loop indefinitely.
-- For multi-item backlogs, make the end state a count→0 or empty-queue and require the count to be printed each turn.
-- Default constraints to "change only what this goal requires; do not modify unrelated tests, config, or dependencies" and state the assumption — ask about constraints only when the task risks collateral damage.
-- KEEP the condition under 4,000 characters.
-- Write surrounding prose in the user's language; keep commands, paths, and code verbatim.
-- This skill PREPARES the command; it does NOT run `/goal`. Emit the command and let the user run it. Provide the `claude -p "..."` form only when the work is meant to run unattended.
 - If the task has no verifiable finish line at all (pure design judgment, subjective quality), say so plainly and recommend the user keep that part interactive rather than forcing a fake condition.
