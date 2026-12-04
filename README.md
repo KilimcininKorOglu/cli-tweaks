@@ -62,6 +62,7 @@ here therefore no longer inject or save project memory.
 | `changelog-generator`          | `/changelog-generator`          | Turns a git range into a user-facing changelog: classifies commits, drops internal noise, rewrites entries                                                       |
 | `mermaid-diagram-specialist`   | `/mermaid-diagram-specialist`   | Writes Mermaid diagrams for markdown docs and checks that each block parses: flowchart, sequence, ER, class, state, C4, Gantt, journey                           |
 | `seo`                          | `/seo`                          | Audits and fixes classic search optimization: crawling, sitemap, titles, headings, structured data, hreflang, Core Web Vitals                                    |
+| `i18n-localization`            | `/i18n-localization`            | Audits and fixes internationalization: locale file parity, hardcoded UI text, plurals, formatting, right-to-left layout                                          |
 | `project-architect`            | `/project-architect`            | Documentation-first planning: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING and a single-shot PROMPT                                                            |
 
 #### `bug-report` audit subcommands
