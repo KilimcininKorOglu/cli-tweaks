@@ -66,6 +66,7 @@ here therefore no longer inject or save project memory.
 | `linux-shell-scripting`        | `/linux-shell-scripting`        | Writes, reviews and hardens bash scripts for Linux administration, with 26 tested templates for backups, monitoring, logs, users and services                    |
 | `docker-expert`                | `/docker-expert`                | Audits and fixes Dockerfiles, Compose files and .dockerignore, verified by a real build and a real start                                                         |
 | `agent-md-refactor`            | `/agent-md-refactor`            | Splits a bloated AGENTS.md into a short root file and on-demand topic files, losing no instruction                                                               |
+| `github-actions-creator`       | `/github-actions-creator`       | Generates GitHub Actions workflows with SHA-pinned actions, least-privilege permissions and actionlint validation                                                |
 | `project-architect`            | `/project-architect`            | Documentation-first planning: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING and a single-shot PROMPT                                                            |
 
 #### `bug-report` audit subcommands

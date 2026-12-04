@@ -67,6 +67,7 @@ proje belleğini artık enjekte etmez ve kaydetmez.
 | `linux-shell-scripting`        | `/linux-shell-scripting`        | Linux için bash script'leri yazar, denetler ve sağlamlaştırır; yedekleme, izleme, log, kullanıcı ve servis işleri için 26 test edilmiş şablon sunar        |
 | `docker-expert`                | `/docker-expert`                | Dockerfile, Compose dosyası ve .dockerignore'u denetler ve düzeltir; gerçek derleme ve başlatma ile doğrular                                               |
 | `agent-md-refactor`            | `/agent-md-refactor`            | Şişmiş AGENTS.md dosyasını kısa bir kök dosyaya ve istek üzerine okunan konu dosyalarına böler, hiçbir kuralı kaybetmez                                    |
+| `github-actions-creator`       | `/github-actions-creator`       | SHA ile sabitlenmiş action'lar, en az yetki ve actionlint doğrulamasıyla GitHub Actions workflow'ları üretir                                               |
 | `project-architect`            | `/project-architect`            | Doküman öncelikli planlama: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING ve tek seferlik PROMPT                                                          |
 
 #### `bug-report` audit subcommand'leri
