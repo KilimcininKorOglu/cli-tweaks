@@ -8,19 +8,19 @@ A collection of hooks, skills, and output styles for Factory Droid and Claude Co
 
 ### Hooks
 
-| Hook                  | Event                | Description                                                                                    |
-|-----------------------|----------------------|------------------------------------------------------------------------------------------------|
-| `session-start.py`    | SessionStart/compact | Locks the session project name and injects the global user files into context                  |
-| `save-plan.py`        | PreToolUse           | Notifies while a plan waits for approval; also saves the plan to disk on Factory |
-| `notify-ask.py`       | PreToolUse           | Notifies while a question waits for an answer, with the first question's header |
-| `notify-stop.py`      | Stop/StopFailure     | Notifies when the turn ends, with a one-line excerpt of the final message or the error |
-| `memory-reinject.py`  | UserPromptSubmit     | Re-injects the global instruction files every 15th prompt to counter recency drift |
-| `compact-reinject.py` | SessionStart:compact | Re-injects instruction files (via argv) after context compaction                               |
-| `git-protect.py`      | PreToolUse (Bash, Write/Edit) | Keeps a path listed in the global gitignore out of git by every route: `git add` with or without `--force`, an operand whose contents cannot be proven (`.`, `-A`, a glob, a directory, a variable), `git update-index --add`, `git -c core.excludesfile=`, `git commit`/`git mv` on a protected path, a Bash write to the ignore file, and a Write or Edit of `~/.gitignore_global` |
-| `bash-search-guard.py` | PreToolUse (Bash)   | Blocks a shell search that reads files (`grep`, `sed`, `rg`, `ack`, `ag`, `git grep`) and a shell file dump (`cat`, `head`, `tail`, `nl`, `more`, `less`, `bat`), pointing at the ripwire MCP and the Read tool; piped filtering, redirects and `tail -f` stay allowed |
-| `notify.py`           | (helper module)      | Cross-platform desktop notifications (macOS, Linux, Windows)                                   |
-| `instructions.py`     | (helper module)      | Reads `globalInjectFiles` from `settings.json` and loads those instruction files               |
-| `project.py`          | (helper module)      | Resolves the session project name, the session lock and the re-injection counter               |
+| Hook                   | Event                         | Description                                                                                                                                                                                                                                                                                                                                                                          |
+|------------------------|-------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `session-start.py`     | SessionStart/compact          | Locks the session project name and injects the global user files into context                                                                                                                                                                                                                                                                                                        |
+| `save-plan.py`         | PreToolUse                    | Notifies while a plan waits for approval; also saves the plan to disk on Factory                                                                                                                                                                                                                                                                                                     |
+| `notify-ask.py`        | PreToolUse                    | Notifies while a question waits for an answer, with the first question's header                                                                                                                                                                                                                                                                                                      |
+| `notify-stop.py`       | Stop/StopFailure              | Notifies when the turn ends, with a one-line excerpt of the final message or the error                                                                                                                                                                                                                                                                                               |
+| `memory-reinject.py`   | UserPromptSubmit              | Re-injects the global instruction files every 15th prompt to counter recency drift                                                                                                                                                                                                                                                                                                   |
+| `compact-reinject.py`  | SessionStart:compact          | Re-injects instruction files (via argv) after context compaction                                                                                                                                                                                                                                                                                                                     |
+| `git-protect.py`       | PreToolUse (Bash, Write/Edit) | Keeps a path listed in the global gitignore out of git by every route: `git add` with or without `--force`, an operand whose contents cannot be proven (`.`, `-A`, a glob, a directory, a variable), `git update-index --add`, `git -c core.excludesfile=`, `git commit`/`git mv` on a protected path, a Bash write to the ignore file, and a Write or Edit of `~/.gitignore_global` |
+| `bash-search-guard.py` | PreToolUse (Bash)             | Blocks a shell search that reads files (`grep`, `sed`, `rg`, `ack`, `ag`, `git grep`) and a shell file dump (`cat`, `head`, `tail`, `nl`, `more`, `less`, `bat`), pointing at the ripwire MCP and the Read tool; piped filtering, redirects and `tail -f` stay allowed                                                                                                               |
+| `notify.py`            | (helper module)               | Cross-platform desktop notifications (macOS, Linux, Windows)                                                                                                                                                                                                                                                                                                                         |
+| `instructions.py`      | (helper module)               | Reads `globalInjectFiles` from `settings.json` and loads those instruction files                                                                                                                                                                                                                                                                                                     |
+| `project.py`           | (helper module)               | Resolves the session project name, the session lock and the re-injection counter                                                                                                                                                                                                                                                                                                     |
 
 `memory-save.py` is no longer part of this repository. The memory system moved to
 the `memory-save` plugin in [claude-code-mods](https://github.com/KilimcininKorOglu/claude-code-mods):
@@ -30,36 +30,36 @@ here therefore no longer inject or save project memory.
 
 ### Skills
 
-| Skill                          | Command                         | Description                                                                      |
-|--------------------------------|---------------------------------|----------------------------------------------------------------------------------|
-| `commit`                       | `/commit`                       | Conventional commits with repo style mimicry, smart staging, git safety protocol |
-| `task-plan`                    | `/task-plan`                    | PRD breakdown into features with autonomous execution and checkpointing          |
-| `bug-report`                   | `/bug-report`                   | General bug analysis plus focused audit subcommands writing to BUG-REPORT.md     |
-| `initialize` / `init-claude`   | `/initialize`, `/init-claude`   | Scans the codebase and writes AGENTS.md (Factory, `initialize`) or CLAUDE.md (Claude Code, `init-claude`) |
-| `redate-commits`               | `/redate-commits`               | Rewrites commit dates across a selected range with safe workflow warnings        |
-| `frontend-design`              | `/frontend-design`              | Frontend code generation with 28-site design system catalog                      |
-| `version-update-skill-creator` | `/version-update-skill-creator` | Scans project and creates a tailored version-update skill                        |
-| `ai-seo`                       | `/ai-seo`                       | GEO optimization for AI search engines: 7-analysis sequential sweep, plus audit and fix |
-| `draft-to-article`             | `/draft-to-article`             | Format drafts for X Articles, LinkedIn, or Medium/Substack                       |
-| `ios-uikit`                    | `/ios-uikit`                    | Programmatic UIKit development with 20 reference documents                       |
-| `ios-simulator`                | `/ios-simulator`                | iOS simulator automation with 22 Node.js scripts for semantic navigation         |
-| `audit-replay`                 | `/audit-replay`                 | User action tracking, audit event logging, and rrweb session replay              |
-| `http-cache`                   | `/http-cache`                   | HTTP caching with ETag and Cache-Control header implementation                   |
-| `add-log`                      | `/add-log`                      | Adds centralized request, audit, and application logging                         |
-| `goal-prep`                    | `/goal-prep`                    | Converts free-form work into a verifiable `/goal` completion condition           |
-| `no-ai`                        | `/no-ai`                        | Finds machine-generated writing habits (`scan`) and rewrites them in the writer's voice (`fix`) |
-| `check-golang`                 | `/check-golang`                 | Runs four Go scans (govulncheck, gosec, golangci-lint, modernize) into a ranked report |
-| `check-swift`                  | `/check-swift`                  | Runs four Swift scans (dependency-check, semgrep, SwiftLint, swift-format) into a ranked report |
-| `check-rust`                   | `/check-rust`                   | Runs four Rust scans (cargo-audit, cargo-deny, clippy, edition check) into a ranked report |
-| `check-js`                     | `/check-js`                     | Runs four JS/TS scans (package audit, semgrep, ESLint, knip) into a ranked report |
-| `check-php`                    | `/check-php`                    | Runs five PHP scans (composer audit, Progpilot taint, Semgrep, PHPStan, Rector) plus the PHPMD complexity gate into a ranked report |
+| Skill                          | Command                         | Description                                                                                                                                                      |
+|--------------------------------|---------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `commit`                       | `/commit`                       | Conventional commits with repo style mimicry, smart staging, git safety protocol                                                                                 |
+| `task-plan`                    | `/task-plan`                    | PRD breakdown into features with autonomous execution and checkpointing                                                                                          |
+| `bug-report`                   | `/bug-report`                   | General bug analysis plus focused audit subcommands writing to BUG-REPORT.md                                                                                     |
+| `initialize` / `init-claude`   | `/initialize`, `/init-claude`   | Scans the codebase and writes AGENTS.md (Factory, `initialize`) or CLAUDE.md (Claude Code, `init-claude`)                                                        |
+| `redate-commits`               | `/redate-commits`               | Rewrites commit dates across a selected range with safe workflow warnings                                                                                        |
+| `frontend-design`              | `/frontend-design`              | Frontend code generation with 28-site design system catalog                                                                                                      |
+| `version-update-skill-creator` | `/version-update-skill-creator` | Scans project and creates a tailored version-update skill                                                                                                        |
+| `ai-seo`                       | `/ai-seo`                       | GEO optimization for AI search engines: 7-analysis sequential sweep, plus audit and fix                                                                          |
+| `draft-to-article`             | `/draft-to-article`             | Format drafts for X Articles, LinkedIn, or Medium/Substack                                                                                                       |
+| `ios-uikit`                    | `/ios-uikit`                    | Programmatic UIKit development with 20 reference documents                                                                                                       |
+| `ios-simulator`                | `/ios-simulator`                | iOS simulator automation with 22 Node.js scripts for semantic navigation                                                                                         |
+| `audit-replay`                 | `/audit-replay`                 | User action tracking, audit event logging, and rrweb session replay                                                                                              |
+| `http-cache`                   | `/http-cache`                   | HTTP caching with ETag and Cache-Control header implementation                                                                                                   |
+| `add-log`                      | `/add-log`                      | Adds centralized request, audit, and application logging                                                                                                         |
+| `goal-prep`                    | `/goal-prep`                    | Converts free-form work into a verifiable `/goal` completion condition                                                                                           |
+| `no-ai`                        | `/no-ai`                        | Finds machine-generated writing habits (`scan`) and rewrites them in the writer's voice (`fix`)                                                                  |
+| `check-golang`                 | `/check-golang`                 | Runs four Go scans (govulncheck, gosec, golangci-lint, modernize) into a ranked report                                                                           |
+| `check-swift`                  | `/check-swift`                  | Runs four Swift scans (dependency-check, semgrep, SwiftLint, swift-format) into a ranked report                                                                  |
+| `check-rust`                   | `/check-rust`                   | Runs four Rust scans (cargo-audit, cargo-deny, clippy, edition check) into a ranked report                                                                       |
+| `check-js`                     | `/check-js`                     | Runs four JS/TS scans (package audit, semgrep, ESLint, knip) into a ranked report                                                                                |
+| `check-php`                    | `/check-php`                    | Runs five PHP scans (composer audit, Progpilot taint, Semgrep, PHPStan, Rector) plus the PHPMD complexity gate into a ranked report                              |
 | `check-python`                 | `/check-python`                 | Runs four Python scans (pip-audit, bandit, Semgrep, ruff) plus the ruff pyupgrade tier, the `C901` complexity gate and mypy when configured into a ranked report |
-| `go-time-int64`                | `/go-time-int64`                | Replaces Go `time.Time` fields in hot structs with `int64` to cut memory and GC pressure |
-| `pg-fair-queue`                | `/pg-fair-queue`                | Designs a fair multi-tenant Postgres task queue with write-time block-ID round-robin |
-| `pg-insert-perf`               | `/pg-insert-perf`               | Speeds up Postgres inserts with buffered batches or COPY and a right-sized pool |
-| `pg-payload-offload`           | `/pg-payload-offload`           | Offloads cold Postgres payloads to object storage by partition write-and-swap |
-| `rust-mem-layout`              | `/rust-mem-layout`              | Shrinks bulk-instantiated Rust structs' footprint and allocation count |
-| `project-architect`            | `/project-architect`            | Documentation-first planning: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING and a single-shot PROMPT |
+| `go-time-int64`                | `/go-time-int64`                | Replaces Go `time.Time` fields in hot structs with `int64` to cut memory and GC pressure                                                                         |
+| `pg-fair-queue`                | `/pg-fair-queue`                | Designs a fair multi-tenant Postgres task queue with write-time block-ID round-robin                                                                             |
+| `pg-insert-perf`               | `/pg-insert-perf`               | Speeds up Postgres inserts with buffered batches or COPY and a right-sized pool                                                                                  |
+| `pg-payload-offload`           | `/pg-payload-offload`           | Offloads cold Postgres payloads to object storage by partition write-and-swap                                                                                    |
+| `rust-mem-layout`              | `/rust-mem-layout`              | Shrinks bulk-instantiated Rust structs' footprint and allocation count                                                                                           |
+| `project-architect`            | `/project-architect`            | Documentation-first planning: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING and a single-shot PROMPT                                                            |
 
 #### `bug-report` audit subcommands
 
@@ -132,9 +132,9 @@ here therefore no longer inject or save project memory.
 
 Claude Code only. Factory Droid has no output-style contract, so this tree is not mirrored under `factory/`.
 
-| Style        | File                                   | Description                                                                  |
-|--------------|----------------------------------------|------------------------------------------------------------------------------|
-| `ASD-STE100` | `claude/output-styles/ASD-STE100.md`   | Simplified Technical English: short sentences, active voice, one instruction per sentence, no invented metaphors, no hedging, no em dashes, no flattery, conclusion first, outcome-first reports |
+| Style        | File                                 | Description                                                                                                                                                                                      |
+|--------------|--------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `ASD-STE100` | `claude/output-styles/ASD-STE100.md` | Simplified Technical English: short sentences, active voice, one instruction per sentence, no invented metaphors, no hedging, no em dashes, no flattery, conclusion first, outcome-first reports |
 
 Copy the file to `~/.claude/output-styles/`, then select it with `/output-style`. Claude Code reads an output style at session start, so an edit takes effect in the next session or after you re-select the style.
 
@@ -210,10 +210,10 @@ mkdir -p ~/.claude/output-styles && cp -r claude/output-styles/* ~/.claude/outpu
 
 After copying the files, register hooks by merging the hook definitions into your `settings.json`:
 
-| Platform      | Source                          | Target                       |
-|---------------|---------------------------------|------------------------------|
-| Factory Droid | `factory/settings.json.example` | `~/.factory/settings.json`   |
-| Claude Code   | `claude/settings.json.example`  | `~/.claude/settings.json`    |
+| Platform      | Source                          | Target                     |
+|---------------|---------------------------------|----------------------------|
+| Factory Droid | `factory/settings.json.example` | `~/.factory/settings.json` |
+| Claude Code   | `claude/settings.json.example`  | `~/.claude/settings.json`  |
 
 Copy the `hooks` section from the example file into your existing settings, or use the example as a starting point.
 
@@ -314,16 +314,16 @@ Each key must be JSON `true`. Any other value, including the string `"false"`, l
 
 ## Platform Differences
 
-| Feature                 | Factory Droid    | Claude Code       |
-|-------------------------|------------------|-------------------|
-| Global config dir       | `~/.factory/`    | `~/.claude/`      |
-| Shared data dir         | `~/.cli-tweaks/` | `~/.cli-tweaks/`  |
-| Hook config file        | `settings.json`  | `settings.json`   |
-| Hook runtime            | Python shell     | Python shell      |
-| Plan mode exit event    | `ExitSpecMode`   | `ExitPlanMode`    |
-| User question tool      | `AskUser`        | `AskUserQuestion` |
-| Re-injection target     | `AGENTS.md`      | `CLAUDE.md`       |
-| Skill invocation prefix | `/`              | `/`               |
+| Feature                 | Factory Droid    | Claude Code                |
+|-------------------------|------------------|----------------------------|
+| Global config dir       | `~/.factory/`    | `~/.claude/`               |
+| Shared data dir         | `~/.cli-tweaks/` | `~/.cli-tweaks/`           |
+| Hook config file        | `settings.json`  | `settings.json`            |
+| Hook runtime            | Python shell     | Python shell               |
+| Plan mode exit event    | `ExitSpecMode`   | `ExitPlanMode`             |
+| User question tool      | `AskUser`        | `AskUserQuestion`          |
+| Re-injection target     | `AGENTS.md`      | `CLAUDE.md`                |
+| Skill invocation prefix | `/`              | `/`                        |
 | Output styles           | not supported    | `~/.claude/output-styles/` |
 
 ## License

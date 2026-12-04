@@ -8,19 +8,19 @@ Factory Droid ve Claude Code için planlama otomasyonu, kalıcı bellek, akıll�
 
 ### Hook'lar
 
-| Hook                  | Olay                 | Açıklama                                                                                                            |
-|-----------------------|----------------------|---------------------------------------------------------------------------------------------------------------------|
-| `session-start.py`    | SessionStart/compact | Oturumun proje adını kilitler ve global kullanıcı dosyalarını bağlama enjekte eder                                  |
-| `save-plan.py`        | PreToolUse           | Plan onay beklerken bildirim gönderir; Factory'de ayrıca planı diske kaydeder                                        |
-| `notify-ask.py`       | PreToolUse           | Soru cevap beklerken ilk sorunun başlığıyla bildirim gönderir                                                       |
-| `notify-stop.py`      | Stop/StopFailure     | Turn bittiğinde son mesajdan veya hatadan tek satırlık alıntıyla bildirim gönderir                                  |
-| `memory-reinject.py`  | UserPromptSubmit     | Her 15. prompt'ta global talimat dosyalarını yeniden enjekte ederek bağlam kaybını önler |
-| `compact-reinject.py` | SessionStart:compact | Bağlam sıkıştırmasından sonra talimat dosyalarını (argv ile) yeniden enjekte eder                                   |
-| `git-protect.py`      | PreToolUse (Bash, Write/Edit) | Global gitignore'da yazan bir path'in git'e girmesini her yoldan engeller: `--force` olsun olmasın `git add`, içeriği ispatlanamayan operand (`.`, `-A`, glob, dizin, değişken), `git update-index --add`, `git -c core.excludesfile=`, korumalı path üzerinde `git commit`/`git mv`, ignore dosyasına Bash ile yazma ve `~/.gitignore_global`'in Write/Edit ile değiştirilmesi |
-| `bash-search-guard.py` | PreToolUse (Bash)   | Dosya okuyan shell aramasını (`grep`, `sed`, `rg`, `ack`, `ag`, `git grep`) ve shell ile dosya dökümünü (`cat`, `head`, `tail`, `nl`, `more`, `less`, `bat`) engeller, ripwire MCP'ye ve Read tool'una yönlendirir; pipe ile filtreleme, redirect ve `tail -f` serbest kalır |
-| `notify.py`           | (yardımcı modül)     | Platformlar arası masaüstü bildirimleri (macOS, Linux, Windows)                                                     |
-| `instructions.py`     | (yardımcı modül)     | `settings.json` içindeki `globalInjectFiles` listesini okur ve bu talimat dosyalarını yükler                        |
-| `project.py`          | (yardımcı modül)     | Oturumun proje adını, session lock'unu ve yeniden enjeksiyon sayacını çözer                                         |
+| Hook                   | Olay                          | Açıklama                                                                                                                                                                                                                                                                                                                                                                        |
+|------------------------|-------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `session-start.py`     | SessionStart/compact          | Oturumun proje adını kilitler ve global kullanıcı dosyalarını bağlama enjekte eder                                                                                                                                                                                                                                                                                              |
+| `save-plan.py`         | PreToolUse                    | Plan onay beklerken bildirim gönderir; Factory'de ayrıca planı diske kaydeder                                                                                                                                                                                                                                                                                                   |
+| `notify-ask.py`        | PreToolUse                    | Soru cevap beklerken ilk sorunun başlığıyla bildirim gönderir                                                                                                                                                                                                                                                                                                                   |
+| `notify-stop.py`       | Stop/StopFailure              | Turn bittiğinde son mesajdan veya hatadan tek satırlık alıntıyla bildirim gönderir                                                                                                                                                                                                                                                                                              |
+| `memory-reinject.py`   | UserPromptSubmit              | Her 15. prompt'ta global talimat dosyalarını yeniden enjekte ederek bağlam kaybını önler                                                                                                                                                                                                                                                                                        |
+| `compact-reinject.py`  | SessionStart:compact          | Bağlam sıkıştırmasından sonra talimat dosyalarını (argv ile) yeniden enjekte eder                                                                                                                                                                                                                                                                                               |
+| `git-protect.py`       | PreToolUse (Bash, Write/Edit) | Global gitignore'da yazan bir path'in git'e girmesini her yoldan engeller: `--force` olsun olmasın `git add`, içeriği ispatlanamayan operand (`.`, `-A`, glob, dizin, değişken), `git update-index --add`, `git -c core.excludesfile=`, korumalı path üzerinde `git commit`/`git mv`, ignore dosyasına Bash ile yazma ve `~/.gitignore_global`'in Write/Edit ile değiştirilmesi |
+| `bash-search-guard.py` | PreToolUse (Bash)             | Dosya okuyan shell aramasını (`grep`, `sed`, `rg`, `ack`, `ag`, `git grep`) ve shell ile dosya dökümünü (`cat`, `head`, `tail`, `nl`, `more`, `less`, `bat`) engeller, ripwire MCP'ye ve Read tool'una yönlendirir; pipe ile filtreleme, redirect ve `tail -f` serbest kalır                                                                                                    |
+| `notify.py`            | (yardımcı modül)              | Platformlar arası masaüstü bildirimleri (macOS, Linux, Windows)                                                                                                                                                                                                                                                                                                                 |
+| `instructions.py`      | (yardımcı modül)              | `settings.json` içindeki `globalInjectFiles` listesini okur ve bu talimat dosyalarını yükler                                                                                                                                                                                                                                                                                    |
+| `project.py`           | (yardımcı modül)              | Oturumun proje adını, session lock'unu ve yeniden enjeksiyon sayacını çözer                                                                                                                                                                                                                                                                                                     |
 
 `memory-save.py` artık bu repoda değil. Bellek sistemi
 [claude-code-mods](https://github.com/KilimcininKorOglu/claude-code-mods)
@@ -31,36 +31,36 @@ proje belleğini artık enjekte etmez ve kaydetmez.
 
 ### Skill'ler
 
-| Skill                          | Komut                           | Açıklama                                                                        |
-|--------------------------------|---------------------------------|---------------------------------------------------------------------------------|
-| `commit`                       | `/commit`                       | Repo stilini taklit eden conventional commit'ler                                |
-| `task-plan`                    | `/task-plan`                    | PRD'yi özelliklere ayırma ve otonom yürütme                                     |
-| `bug-report`                   | `/bug-report`                   | Genel hata analizi ve `BUG-REPORT.md` yazan odaklı audit subcommand'leri        |
-| `initialize` / `init-claude`   | `/initialize`, `/init-claude`   | Kod tabanını tarayarak AGENTS.md (Factory) veya CLAUDE.md (Claude) oluşturur    |
-| `redate-commits`               | `/redate-commits`               | Commit tarihlerini seçilen aralığa yayar, güvenli iş akışı uyarıları verir      |
-| `frontend-design`              | `/frontend-design`              | 28 siteli tasarım kataloğu ile frontend kod üretimi                             |
-| `version-update-skill-creator` | `/version-update-skill-creator` | Projeyi tarayarak versiyon güncelleme skill'i oluşturur                         |
-| `ai-seo`                       | `/ai-seo`                       | AI arama motorları için GEO optimizasyonu: 7 analizlik sıralı tarama, audit ve fix modu |
-| `draft-to-article`             | `/draft-to-article`             | Taslakları X Articles, LinkedIn veya Medium/Substack formatına dönüştürme       |
-| `ios-uikit`                    | `/ios-uikit`                    | 20 referans belgeyle programatik UIKit geliştirme                               |
-| `ios-simulator`                | `/ios-simulator`                | 22 Node.js script ile iOS simülatör otomasyonu                                  |
-| `audit-replay`                 | `/audit-replay`                 | Kullanıcı eylem takibi, audit event logging ve rrweb session replay             |
-| `http-cache`                   | `/http-cache`                   | ETag ve Cache-Control header'ları ile HTTP caching uygulaması                   |
-| `add-log`                      | `/add-log`                      | Merkezi request, audit ve application logging ekler                             |
-| `goal-prep`                    | `/goal-prep`                    | Serbest metni doğrulanabilir `/goal` tamamlanma koşuluna dönüştürür             |
-| `no-ai`                        | `/no-ai`                        | Makine üretimi yazı alışkanlıklarını bulur (`scan`) ve yazarın sesiyle yeniden yazar (`fix`) |
-| `check-golang`                 | `/check-golang`                 | Dört Go taraması (govulncheck, gosec, golangci-lint, modernize) çalıştırıp sıralı rapor üretir |
-| `check-swift`                  | `/check-swift`                  | Dört Swift taraması (dependency-check, semgrep, SwiftLint, swift-format) çalıştırıp sıralı rapor üretir |
-| `check-rust`                   | `/check-rust`                   | Dört Rust taraması (cargo-audit, cargo-deny, clippy, edition kontrolü) çalıştırıp sıralı rapor üretir |
-| `check-js`                     | `/check-js`                     | Dört JS/TS taraması (paket audit, semgrep, ESLint, knip) çalıştırıp sıralı rapor üretir |
-| `check-php`                    | `/check-php`                    | Beş PHP taraması (composer audit, Progpilot taint, Semgrep, PHPStan, Rector) ve PHPMD complexity gate çalıştırıp sıralı rapor üretir |
+| Skill                          | Komut                           | Açıklama                                                                                                                                                   |
+|--------------------------------|---------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `commit`                       | `/commit`                       | Repo stilini taklit eden conventional commit'ler                                                                                                           |
+| `task-plan`                    | `/task-plan`                    | PRD'yi özelliklere ayırma ve otonom yürütme                                                                                                                |
+| `bug-report`                   | `/bug-report`                   | Genel hata analizi ve `BUG-REPORT.md` yazan odaklı audit subcommand'leri                                                                                   |
+| `initialize` / `init-claude`   | `/initialize`, `/init-claude`   | Kod tabanını tarayarak AGENTS.md (Factory) veya CLAUDE.md (Claude) oluşturur                                                                               |
+| `redate-commits`               | `/redate-commits`               | Commit tarihlerini seçilen aralığa yayar, güvenli iş akışı uyarıları verir                                                                                 |
+| `frontend-design`              | `/frontend-design`              | 28 siteli tasarım kataloğu ile frontend kod üretimi                                                                                                        |
+| `version-update-skill-creator` | `/version-update-skill-creator` | Projeyi tarayarak versiyon güncelleme skill'i oluşturur                                                                                                    |
+| `ai-seo`                       | `/ai-seo`                       | AI arama motorları için GEO optimizasyonu: 7 analizlik sıralı tarama, audit ve fix modu                                                                    |
+| `draft-to-article`             | `/draft-to-article`             | Taslakları X Articles, LinkedIn veya Medium/Substack formatına dönüştürme                                                                                  |
+| `ios-uikit`                    | `/ios-uikit`                    | 20 referans belgeyle programatik UIKit geliştirme                                                                                                          |
+| `ios-simulator`                | `/ios-simulator`                | 22 Node.js script ile iOS simülatör otomasyonu                                                                                                             |
+| `audit-replay`                 | `/audit-replay`                 | Kullanıcı eylem takibi, audit event logging ve rrweb session replay                                                                                        |
+| `http-cache`                   | `/http-cache`                   | ETag ve Cache-Control header'ları ile HTTP caching uygulaması                                                                                              |
+| `add-log`                      | `/add-log`                      | Merkezi request, audit ve application logging ekler                                                                                                        |
+| `goal-prep`                    | `/goal-prep`                    | Serbest metni doğrulanabilir `/goal` tamamlanma koşuluna dönüştürür                                                                                        |
+| `no-ai`                        | `/no-ai`                        | Makine üretimi yazı alışkanlıklarını bulur (`scan`) ve yazarın sesiyle yeniden yazar (`fix`)                                                               |
+| `check-golang`                 | `/check-golang`                 | Dört Go taraması (govulncheck, gosec, golangci-lint, modernize) çalıştırıp sıralı rapor üretir                                                             |
+| `check-swift`                  | `/check-swift`                  | Dört Swift taraması (dependency-check, semgrep, SwiftLint, swift-format) çalıştırıp sıralı rapor üretir                                                    |
+| `check-rust`                   | `/check-rust`                   | Dört Rust taraması (cargo-audit, cargo-deny, clippy, edition kontrolü) çalıştırıp sıralı rapor üretir                                                      |
+| `check-js`                     | `/check-js`                     | Dört JS/TS taraması (paket audit, semgrep, ESLint, knip) çalıştırıp sıralı rapor üretir                                                                    |
+| `check-php`                    | `/check-php`                    | Beş PHP taraması (composer audit, Progpilot taint, Semgrep, PHPStan, Rector) ve PHPMD complexity gate çalıştırıp sıralı rapor üretir                       |
 | `check-python`                 | `/check-python`                 | Dört Python taraması (pip-audit, bandit, Semgrep, ruff), ruff pyupgrade tier'ı, `C901` complexity gate ve config varsa mypy çalıştırıp sıralı rapor üretir |
-| `go-time-int64`                | `/go-time-int64`                | Sıcak Go struct'larındaki `time.Time` alanlarını `int64` ile değiştirip bellek ve GC yükünü azaltır |
-| `pg-fair-queue`                | `/pg-fair-queue`                | Write-time block-ID round-robin ile adil multi-tenant Postgres task queue tasarlar |
-| `pg-insert-perf`               | `/pg-insert-perf`               | Buffer'lı batch veya COPY ve doğru boyutlu pool ile Postgres insert'lerini hızlandırır |
-| `pg-payload-offload`           | `/pg-payload-offload`           | Soğuk Postgres payload'larını partition write-and-swap ile object storage'a taşır |
-| `rust-mem-layout`              | `/rust-mem-layout`              | Toplu oluşturulan Rust struct'larının bellek ayak izini ve allocation sayısını düşürür |
-| `project-architect`            | `/project-architect`            | Doküman öncelikli planlama: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING ve tek seferlik PROMPT |
+| `go-time-int64`                | `/go-time-int64`                | Sıcak Go struct'larındaki `time.Time` alanlarını `int64` ile değiştirip bellek ve GC yükünü azaltır                                                        |
+| `pg-fair-queue`                | `/pg-fair-queue`                | Write-time block-ID round-robin ile adil multi-tenant Postgres task queue tasarlar                                                                         |
+| `pg-insert-perf`               | `/pg-insert-perf`               | Buffer'lı batch veya COPY ve doğru boyutlu pool ile Postgres insert'lerini hızlandırır                                                                     |
+| `pg-payload-offload`           | `/pg-payload-offload`           | Soğuk Postgres payload'larını partition write-and-swap ile object storage'a taşır                                                                          |
+| `rust-mem-layout`              | `/rust-mem-layout`              | Toplu oluşturulan Rust struct'larının bellek ayak izini ve allocation sayısını düşürür                                                                     |
+| `project-architect`            | `/project-architect`            | Doküman öncelikli planlama: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING ve tek seferlik PROMPT                                                          |
 
 #### `bug-report` audit subcommand'leri
 
@@ -133,8 +133,8 @@ proje belleğini artık enjekte etmez ve kaydetmez.
 
 Yalnızca Claude Code. Factory Droid'in output style sözleşmesi yok, bu yüzden bu ağaç `factory/` altına aynalanmaz.
 
-| Style        | Dosya                                | Açıklama                                                                    |
-|--------------|--------------------------------------|------------------------------------------------------------------------------|
+| Style        | Dosya                                | Açıklama                                                                                                                                                                          |
+|--------------|--------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `ASD-STE100` | `claude/output-styles/ASD-STE100.md` | Basitleştirilmiş teknik İngilizce: kısa cümle, etken çatı, cümle başına tek talimat, uydurma metafor yok, hedge yok, em dash yok, iltifat yok, önce sonuç, sonuçla başlayan rapor |
 
 Dosyayı `~/.claude/output-styles/` altına kopyalayın, sonra `/output-style` ile seçin. Claude Code output style'ı oturum başında okur, yani bir düzenleme sonraki oturumda veya style'ı yeniden seçtiğinizde etkili olur.
@@ -211,10 +211,10 @@ mkdir -p ~/.claude/output-styles && cp -r claude/output-styles/* ~/.claude/outpu
 
 Dosyaları kopyaladıktan sonra, hook tanımlarını `settings.json` dosyanıza birleştirin:
 
-| Platform      | Kaynak                          | Hedef                        |
-|---------------|---------------------------------|------------------------------|
-| Factory Droid | `factory/settings.json.example` | `~/.factory/settings.json`   |
-| Claude Code   | `claude/settings.json.example`  | `~/.claude/settings.json`    |
+| Platform      | Kaynak                          | Hedef                      |
+|---------------|---------------------------------|----------------------------|
+| Factory Droid | `factory/settings.json.example` | `~/.factory/settings.json` |
+| Claude Code   | `claude/settings.json.example`  | `~/.claude/settings.json`  |
 
 Örnek dosyadaki `hooks` bölümünü mevcut ayarlarınıza kopyalayın veya örneği başlangıç noktası olarak kullanın.
 
@@ -315,16 +315,16 @@ Her anahtar JSON `true` olmalıdır. `"false"` metni dahil başka her değer öz
 
 ## Platform Farklılıkları
 
-| Özellik                    | Factory Droid    | Claude Code       |
-|----------------------------|------------------|-------------------|
-| Global yapılandırma dizini | `~/.factory/`    | `~/.claude/`      |
-| Ortak veri dizini          | `~/.cli-tweaks/` | `~/.cli-tweaks/`  |
-| Hook yapılandırma dosyası  | `settings.json`  | `settings.json`   |
-| Hook çalışma ortamı        | Python shell     | Python shell      |
-| Plan modu çıkış olayı      | `ExitSpecMode`   | `ExitPlanMode`    |
-| Kullanıcı soru aracı       | `AskUser`        | `AskUserQuestion` |
-| Yeniden enjeksiyon hedefi  | `AGENTS.md`      | `CLAUDE.md`       |
-| Skill çağırma ön eki       | `/`              | `/`               |
+| Özellik                    | Factory Droid    | Claude Code                |
+|----------------------------|------------------|----------------------------|
+| Global yapılandırma dizini | `~/.factory/`    | `~/.claude/`               |
+| Ortak veri dizini          | `~/.cli-tweaks/` | `~/.cli-tweaks/`           |
+| Hook yapılandırma dosyası  | `settings.json`  | `settings.json`            |
+| Hook çalışma ortamı        | Python shell     | Python shell               |
+| Plan modu çıkış olayı      | `ExitSpecMode`   | `ExitPlanMode`             |
+| Kullanıcı soru aracı       | `AskUser`        | `AskUserQuestion`          |
+| Yeniden enjeksiyon hedefi  | `AGENTS.md`      | `CLAUDE.md`                |
+| Skill çağırma ön eki       | `/`              | `/`                        |
 | Output style               | desteklenmiyor   | `~/.claude/output-styles/` |
 
 ## Lisans
