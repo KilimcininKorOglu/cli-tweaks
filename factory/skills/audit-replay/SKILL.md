@@ -136,7 +136,7 @@ Create a data access layer with these operations (SQL shown canonical PostgreSQL
 
 | Operation | SQL | Description |
 |-----------|-----|-------------|
-| `LogEvent(visitorID, eventType, path, data)` | `INSERT INTO audit_events ...` | Fire-and-forget, errors discarded |
+| `LogEvent(visitorID, eventType, path, data)` | `INSERT INTO audit_events ...` | Fire-and-forget, errors logged, never returned to the request |
 | `GetRecentSessions(limit)` | `SELECT visitor_id, COUNT(*), MIN(created_at), MAX(created_at) FROM audit_events GROUP BY visitor_id ORDER BY MAX(created_at) DESC LIMIT $1` | Session list for admin |
 | `GetVisitorTimeline(visitorID)` | `SELECT * FROM audit_events WHERE visitor_id=$1 ORDER BY created_at ASC` | Full event timeline |
 | `SaveReplayEvents(visitorID, sessionID, seq, events, url)` | `INSERT INTO replay_events` (create the `replay_sessions` row on the first batch) | Append one batch — see note below |
@@ -149,18 +149,20 @@ Each batch is a NEW row in `replay_events` (`INSERT (session_id, seq, batch)`), 
 
 **Orphan session handling:** If `sendBeacon` fires before the first batch response (sessionId is null), a new session is created. This may produce duplicate sessions for the same page visit. Acceptable trade-off — replay player can show both.
 
-**LogEvent pattern** — fire-and-forget. Never block the request. Discard errors. Do NOT reuse the request context in the detached task — it is cancelled when the handler returns and can kill the insert mid-flight (silent event loss):
+**LogEvent pattern** — fire-and-forget. Never block the request. Log a failed insert with the project's logger, so a broken event store is visible; never return the error to the request. Do NOT reuse the request context in the detached task — it is cancelled when the handler returns and can kill the insert mid-flight (silent event loss):
 
 ```go
 // Go — fresh context, NOT the request ctx (which is cancelled on handler return)
 go func() {
     ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
     defer cancel()
-    s.pool.Exec(ctx, "INSERT INTO ...", args...)
+    if _, err := s.pool.Exec(ctx, "INSERT INTO ...", args...); err != nil {
+        s.log.Error("audit event insert failed", "err", err)
+    }
 }()
 
-// Node.js — rejection intentionally swallowed
-db.query("INSERT INTO ...", args).catch(() => {});
+// Node.js — log the rejection, do not rethrow into the request
+db.query("INSERT INTO ...", args).catch((err) => logger.error({ err }, "audit event insert failed"));
 
 // Python — keep a reference so the task isn't garbage-collected; needs a running loop
 task = asyncio.create_task(db.execute("INSERT INTO ...", args))
@@ -250,7 +252,8 @@ Download rrweb and create a recorder script:
         xhr.setRequestHeader('Content-Type', 'application/json');
         xhr.onload = function () {
             if (xhr.status === 200) {
-                try { sessionId = JSON.parse(xhr.responseText).sessionId; } catch (e) {}
+                try { sessionId = JSON.parse(xhr.responseText).sessionId; }
+                catch (e) { console.error('replay: invalid session response', e); }
             }
         };
         xhr.send(body);

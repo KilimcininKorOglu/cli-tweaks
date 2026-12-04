@@ -35,21 +35,21 @@ All must set: `Path=/`, `Max-Age=1 year`, `HttpOnly`, `SameSite=Lax`, `Secure` i
 | ASP.NET Core        | `Response.Cookies.Append("visitor_id", id, new CookieOptions{ MaxAge=TimeSpan.FromDays(365), HttpOnly=true, SameSite=SameSiteMode.Lax, Secure=isProd, Path="/" })` |
 | Axum / Actix (Rust) | build a `Set-Cookie` header with the same flags (e.g. the `cookie` crate, or `axum-extra` `CookieJar`)                                                             |
 
-## Fire-and-forget LogEvent (never block the request; discard errors)
+## Fire-and-forget LogEvent (never block the request; log errors, never return them to the request)
 
 Critical: in detached tasks, do NOT reuse the request context/scope — it ends when the handler returns and can kill the insert mid-flight.
 
 | Language       | Pattern                                                                                                                                                    |
 |----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Go             | `go func(){ ctx,cancel:=context.WithTimeout(context.Background(),5*time.Second); defer cancel(); pool.Exec(ctx, ...) }()` — fresh ctx, NOT the request ctx |
-| Node.js        | `db.query(...).catch(()=>{})`                                                                                                                              |
+| Go             | `go func(){ ctx,cancel:=context.WithTimeout(context.Background(),5*time.Second); defer cancel(); if _,err:=pool.Exec(ctx, ...); err!=nil { log.Error("audit insert failed","err",err) } }()` — fresh ctx, NOT the request ctx |
+| Node.js        | `db.query(...).catch(err=>logger.error({err},'audit insert failed'))`                                                                                      |
 | Python (async) | `t=asyncio.create_task(db.execute(...)); _bg.add(t); t.add_done_callback(_bg.discard)` (keep a ref; needs a running loop)                                  |
 | Python (sync)  | a `ThreadPoolExecutor`: `executor.submit(insert, ...)`                                                                                                     |
 | PHP            | request is synchronous — keep the INSERT minimal, or flush the response first with `fastcgi_finish_request()` then insert, or push to a queue              |
 | Ruby           | `Thread.new { ActiveRecord::Base.connection_pool.with_connection { insert } }`, or enqueue a background job                                                |
 | Java (Spring)  | `@Async` method, or `CompletableFuture.runAsync(() -> repo.insert(...))` (on a dedicated executor)                                                         |
-| C#             | `_ = Task.Run(async () => { try { await db.InsertAsync(...); } catch { } })` — discard the Task                                                            |
-| Rust           | `tokio::spawn(async move { let _ = sqlx::query(...).execute(&pool).await; })` (clone the pool, not request state)                                          |
+| C#             | `_ = Task.Run(async () => { try { await db.InsertAsync(...); } catch (Exception ex) { logger.LogError(ex, "audit insert failed"); } })` — discard the Task, not the error |
+| Rust           | `tokio::spawn(async move { if let Err(e) = sqlx::query(...).execute(&pool).await { tracing::error!(error = %e, "audit insert failed"); } })` (clone the pool, not request state) |
 
 ## Error-event hook (auto-log `error` events)
 
