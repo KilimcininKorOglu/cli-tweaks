@@ -12,7 +12,7 @@ version: "1.0.0"
 metadata:
   author: KilimcininKorOglu
   category: web
-argument-hint: "[audit | fix] <url | path>"
+argument-hint: "[scan | fix] <url | path>"
 disable-model-invocation: true
 ---
 
@@ -24,7 +24,7 @@ Rules for this skill:
 
 - Report only what you measured on the target. Every finding names the command, the file and line, or the response header that shows it.
 - Google publishes no weights for its ranking signals. Never write that a change gives a percentage gain or a ranking boost. Write what the change fixes, such as "the page can be indexed" or "the title is no longer cut off".
-- `audit` is the default mode and changes nothing. `fix` applies edits to project files of a local path. It never changes a live site and never changes server or DNS settings.
+- `scan` is the default mode and changes nothing. `fix` applies edits to project files of a local path. It never changes a live site and never changes server or DNS settings.
 
 ## Phase 1 — Identify the target
 
@@ -227,7 +227,7 @@ For each finding give: the URL or file and line, what was measured, what it shou
 
 ## Fix mode
 
-1. Run the audit first and keep its findings.
+1. Run the `scan` first and keep its findings.
 2. List every edit as file, line and the new text. Wait for no confirmation when the user already named `fix`; apply the whole list in one pass.
 3. Change only what a finding names. Do not rewrite copy, change layout or rename URLs. A URL rename needs redirects and belongs to the user.
 4. After the edits, build or serve the project, run the Phase 2 checks again on the changed pages, and show that each fixed finding is gone.
