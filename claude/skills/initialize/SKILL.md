@@ -17,11 +17,11 @@ disable-model-invocation: true
 
 ## Action
 
-Immediately scan the codebase using the files listed below and create or update AGENTS.md. Do not wait for further instructions. Start scanning now.
+Scan the codebase using the files listed below and create or update AGENTS.md.
 
-## Target File
+## Target Files
 
-AGENTS.md only. Do NOT create or modify CLAUDE.md.
+AGENTS.md holds every project rule. CLAUDE.md holds only its title line and the line `@AGENTS.md`, because Claude Code does not read AGENTS.md without this import. Create CLAUDE.md in this form if it is missing.
 
 ## Required Header
 
@@ -72,9 +72,9 @@ This file provides guidance to AI coding agents (Claude Code, Cursor, Codex, Gem
 
 - If AGENTS.md does not exist: create it directly
 - If AGENTS.md already exists: analyze current content and update it directly
-- If CLAUDE.md or other AI config files exist, incorporate their important parts
+- If CLAUDE.md holds rules, move them into AGENTS.md without loss, then reduce CLAUDE.md to the title and `@AGENTS.md`
+- If other AI config files exist, incorporate their important parts into AGENTS.md
 - If a monorepo is detected, suggest creating nested AGENTS.md files for each subproject
-- You can ONLY edit or create AGENTS.md -- never touch CLAUDE.md
 
 ## Output Guidelines
 
@@ -84,4 +84,4 @@ This file provides guidance to AI coding agents (Claude Code, Cursor, Codex, Gem
 - Use tables for command references
 - No fabricated information
 - Commands verified against project structure
-- IMPORTANT: Always write in English only, regardless of conversation language
+- Write in English, regardless of conversation language
