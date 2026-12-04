@@ -72,6 +72,7 @@ proje belleğini artık enjekte etmez ve kaydetmez.
 | `analytics-admin-kit`          | `/analytics-admin-kit`          | Admin API ile Google Analytics hesap ve mülk ayarlarını okur ve değiştirir: API'yi açar, scope ve sürümü seçer, client library'yi yükler                   |
 | `mcp-plugin-wiring`            | `/mcp-plugin-wiring`            | Bir MCP sunucusunu Claude Code plugin'ine bağlar: transport ve credential yolunu seçer, config'i yazar, plugin'i doğrular, tool adlarını kontrol eder      |
 | `plugin-hook-wiring`           | `/plugin-hook-wiring`           | Claude Code plugin'ine hook ekler: event ve handler tipini seçer, config ile betiği yazar, plugin'i doğrular, engelleyen hook'u headless oturumda kanıtlar |
+| `rust-port-kit`                | `/rust-port-kit`                | Eski programı güvenli Rust crate'ine taşır: baseline, blueprint, legacy binary ile çıktı eşitliği kanıtı, isteğe bağlı PGO testi, ölçülmüş sonuç raporu    |
 | `project-architect`            | `/project-architect`            | Doküman öncelikli planlama: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING ve tek seferlik PROMPT                                                          |
 
 #### `bug-report` audit subcommand'leri
