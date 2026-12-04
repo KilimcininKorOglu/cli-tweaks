@@ -11,7 +11,6 @@ metadata:
   version: "1.0.0"
   category: database
 argument-hint: "[scan | fix]"
-disable-model-invocation: true
 ---
 
 # Postgres Payload Offload (supertoast)

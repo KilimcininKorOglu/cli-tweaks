@@ -12,7 +12,6 @@ metadata:
   version: "1.0.0"
   category: devops
 argument-hint: "[new <task> | scan <script> | fix <script>]"
-disable-model-invocation: true
 ---
 
 # Shell script craft

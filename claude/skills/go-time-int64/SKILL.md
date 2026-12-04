@@ -11,7 +11,6 @@ metadata:
   version: "1.0.0"
   category: performance
 argument-hint: "[scan | fix]"
-disable-model-invocation: true
 ---
 
 # Go time.Time → int64

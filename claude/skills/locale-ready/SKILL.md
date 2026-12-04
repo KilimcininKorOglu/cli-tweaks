@@ -13,7 +13,6 @@ metadata:
   version: "1.0.0"
   category: web
 argument-hint: "[scan | fix] [path]"
-disable-model-invocation: true
 ---
 
 # Internationalization and localization

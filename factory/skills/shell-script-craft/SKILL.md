@@ -12,7 +12,6 @@ metadata:
   author: KilimcininKorOglu
   category: devops
 argument-hint: "[new <task> | scan <script> | fix <script>]"
-disable-model-invocation: true
 ---
 
 # Shell script craft

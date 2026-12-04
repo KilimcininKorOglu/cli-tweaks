@@ -13,7 +13,6 @@ metadata:
   version: "1.0.0"
   category: documentation
 argument-hint: "[flowchart | sequence | er | class | state | c4 | gantt | journey] <what to diagram>"
-disable-model-invocation: true
 ---
 
 # Mermaid author

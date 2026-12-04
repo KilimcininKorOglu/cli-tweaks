@@ -13,7 +13,6 @@ metadata:
   version: "1.0.0"
   category: web
 argument-hint: "[scan | fix] <url | path>"
-disable-model-invocation: true
 ---
 
 # SEO audit and fix

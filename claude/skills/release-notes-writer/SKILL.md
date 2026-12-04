@@ -12,7 +12,6 @@ metadata:
   version: "1.0.0"
   category: documentation
 argument-hint: "[<from>..<to> | since <date> | unreleased] [write]"
-disable-model-invocation: true
 ---
 
 # Release notes writer

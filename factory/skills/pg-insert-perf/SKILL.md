@@ -10,7 +10,6 @@ metadata:
   author: KilimcininKorOglu
   category: database
 argument-hint: "[scan | fix]"
-disable-model-invocation: true
 ---
 
 # Postgres Insert Performance

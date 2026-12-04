@@ -11,7 +11,6 @@ metadata:
   author: KilimcininKorOglu
   category: performance
 argument-hint: "[scan | fix]"
-disable-model-invocation: true
 ---
 
 # Go time.Time → int64

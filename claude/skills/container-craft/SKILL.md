@@ -11,7 +11,6 @@ metadata:
   version: "1.0.0"
   category: devops
 argument-hint: "[scan | fix] [path]"
-disable-model-invocation: true
 ---
 
 # Container craft

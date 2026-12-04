@@ -11,7 +11,6 @@ metadata:
   author: KilimcininKorOglu
   category: writing
 argument-hint: "[scan | fix] [text or file path] [voice sample path]"
-disable-model-invocation: true
 ---
 
 # No AI

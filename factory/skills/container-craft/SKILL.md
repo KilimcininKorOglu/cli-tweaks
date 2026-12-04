@@ -11,7 +11,6 @@ metadata:
   author: KilimcininKorOglu
   category: devops
 argument-hint: "[scan | fix] [path]"
-disable-model-invocation: true
 ---
 
 # Container craft

@@ -11,7 +11,6 @@ metadata:
   author: KilimcininKorOglu
   category: database
 argument-hint: "[scan | fix]"
-disable-model-invocation: true
 ---
 
 # Postgres Payload Offload (supertoast)

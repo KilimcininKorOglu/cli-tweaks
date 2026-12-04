@@ -10,7 +10,6 @@ metadata:
   author: KilimcininKorOglu
   category: web
 argument-hint: "[scan | fix]"
-disable-model-invocation: true
 ---
 
 # HTTP Cache — ETag + Cache-Control
