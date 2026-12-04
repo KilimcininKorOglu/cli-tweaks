@@ -158,9 +158,10 @@ node ${CLAUDE_SKILL_DIR}/scripts/simctlDelete.js --udid $DEVICE_ID --yes
 
 - macOS 12+
 - Xcode Command Line Tools (`xcode-select --install`)
-- Python 3
+- Node.js (every script except `sim_health_check.sh` runs with `node`)
 - IDB (optional — `brew tap facebook/fb && brew install idb-companion`)
-- Pillow (optional — `pip3 install pillow` for visualDiff.js)
+
+`visualDiff.js` uses macOS `sips` and needs no Pillow, although `sim_health_check.sh` still warns when Pillow is missing.
 
 ## References
 
@@ -176,7 +177,7 @@ node ${CLAUDE_SKILL_DIR}/scripts/simctlDelete.js --udid $DEVICE_ID --yes
 
 **Semantic navigation:** Find elements by meaning (text, type, accessibility ID) not pixel coordinates. Survives UI redesigns.
 
-**Token efficiency:** 96% reduction vs raw tools. Default output is 3-5 lines.
+**Token efficiency:** Default output is 3-5 lines.
 
 **Accessibility-first:** Built on iOS accessibility APIs. More reliable than pixel coordinates and better for all users.
 
