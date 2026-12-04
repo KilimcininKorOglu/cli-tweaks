@@ -19,9 +19,6 @@ disable-model-invocation: true
 # AI SEO — Generative Engine Optimization
 
 Optimize websites for AI-powered search engines (ChatGPT, Claude, Perplexity, Gemini, Google AI Overviews) while maintaining traditional SEO foundations.
-
-AI search is eating traditional search. This skill optimizes for where traffic is going, not where it was.
-
 ## Usage
 
 ```bash
@@ -82,7 +79,6 @@ Figures below are directional and dated — verify current numbers before quotin
 | AI-referred traffic | Rising fast — one 2025 report tracked a 527% jump over five months (Previsible), though AI is still a small share of total traffic |
 | AI traffic intent vs organic | Reported as higher-converting (Semrush 2025 modeled ~4.4x; other studies report very different multipliers) |
 | Brand mentions vs backlinks for AI | Mentions correlate more strongly than backlinks (Ahrefs 2025-26) |
-| Gartner: search engine volume | -25% by 2026 |
 | llms.txt adoption | Still low among top sites — early-mover advantage |
 
 ## Subcommands
