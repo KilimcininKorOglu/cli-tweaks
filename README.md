@@ -65,7 +65,6 @@ here therefore no longer inject or save project memory.
 | `i18n-localization`            | `/i18n-localization`            | Audits and fixes internationalization: locale file parity, hardcoded UI text, plurals, formatting, right-to-left layout                                          |
 | `linux-shell-scripting`        | `/linux-shell-scripting`        | Writes, reviews and hardens bash scripts for Linux administration, with 26 tested templates for backups, monitoring, logs, users and services                    |
 | `docker-expert`                | `/docker-expert`                | Audits and fixes Dockerfiles, Compose files and .dockerignore, verified by a real build and a real start                                                         |
-| `ascelerate`                   | `/ascelerate`                   | Drives App Store Connect through the ascelerate CLI, asking before every public or irreversible write                                                            |
 | `project-architect`            | `/project-architect`            | Documentation-first planning: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING and a single-shot PROMPT                                                            |
 
 #### `bug-report` audit subcommands
