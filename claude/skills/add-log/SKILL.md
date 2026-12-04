@@ -22,6 +22,9 @@ This skill is language-agnostic. It implements three independent log tables/coll
   library, per `reference/general-logging-map.md`. Independent of HTTP context; works from
   background jobs, startup code, and any non-HTTP call site.
 
+`audit_logs` records data changes (who changed which row). To record visitor behavior and replay
+sessions, use the `audit-replay` skill instead.
+
 @reference/log-schema-sql.sql
 
 @reference/log-schema-nosql.md

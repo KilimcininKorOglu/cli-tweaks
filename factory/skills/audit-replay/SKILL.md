@@ -23,6 +23,8 @@ Add user action tracking and visual session replay to any web project. Two syste
 
 Both systems share a `visitor_id` cookie for correlation.
 
+This skill records visitor behavior in `audit_events`. To record data changes (who changed which row), use the `add-log` skill instead.
+
 ## Usage
 
 ```
