@@ -1,5 +1,5 @@
 ---
-name: changelog-generator
+name: release-notes-writer
 description: >
   Turns the commit history of a git range into a changelog that readers of the
   product understand. Resolves the range, classifies each commit, drops internal
@@ -7,9 +7,9 @@ description: >
   a Changelog layout. It writes to CHANGELOG.md only when the argument asks for
   it.
 license: MIT
-version: "1.0.0"
 metadata:
   author: KilimcininKorOglu
+  version: "1.0.0"
   category: documentation
 argument-hint: "[<from>..<to> | since <date> | unreleased] [write]"
 disable-model-invocation: true
