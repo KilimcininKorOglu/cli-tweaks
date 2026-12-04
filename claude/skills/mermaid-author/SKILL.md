@@ -1,5 +1,5 @@
 ---
-name: mermaid-diagram-specialist
+name: mermaid-author
 description: >
   Writes Mermaid diagrams as text for markdown documentation: flowcharts,
   sequence diagrams, entity-relationship diagrams, class diagrams, state
