@@ -64,6 +64,7 @@ here therefore no longer inject or save project memory.
 | `seo`                          | `/seo`                          | Audits and fixes classic search optimization: crawling, sitemap, titles, headings, structured data, hreflang, Core Web Vitals                                    |
 | `i18n-localization`            | `/i18n-localization`            | Audits and fixes internationalization: locale file parity, hardcoded UI text, plurals, formatting, right-to-left layout                                          |
 | `linux-shell-scripting`        | `/linux-shell-scripting`        | Writes, reviews and hardens bash scripts for Linux administration, with 26 tested templates for backups, monitoring, logs, users and services                    |
+| `docker-expert`                | `/docker-expert`                | Audits and fixes Dockerfiles, Compose files and .dockerignore, verified by a real build and a real start                                                         |
 | `project-architect`            | `/project-architect`            | Documentation-first planning: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING and a single-shot PROMPT                                                            |
 
 #### `bug-report` audit subcommands
