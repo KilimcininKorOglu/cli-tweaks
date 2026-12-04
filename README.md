@@ -70,6 +70,7 @@ here therefore no longer inject or save project memory.
 | `analytics-reporting-kit`      | `/analytics-reporting-kit`      | Builds Google Analytics reports with the Data API: enables the API, sets up credentials, installs the client library and checks field compatibility              |
 | `analytics-admin-kit`          | `/analytics-admin-kit`          | Reads and changes Google Analytics account and property settings with the Admin API: enables the API, picks scopes and version, installs the client library      |
 | `mcp-plugin-wiring`            | `/mcp-plugin-wiring`            | Connects an MCP server to a Claude Code plugin: picks the transport and credential path, writes the config, validates the plugin, checks the tool names          |
+| `plugin-hook-wiring`           | `/plugin-hook-wiring`           | Adds hooks to a Claude Code plugin: picks the event and handler type, writes the config and script, validates the plugin, proves a blocking hook live            |
 | `project-architect`            | `/project-architect`            | Documentation-first planning: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING and a single-shot PROMPT                                                            |
 
 #### `bug-report` audit subcommands
