@@ -24,7 +24,7 @@ Rewrites git commit dates to distribute them across a specified date range, maki
 /redate-commits 2026-02-01 2026-03-31 --include-weekends
 ```
 
-## Context Gathering (MANDATORY FIRST STEP)
+## Context Gathering (first step)
 
 Before doing anything, gather the commit history:
 
@@ -120,12 +120,6 @@ git push --force
 
 ### macOS: `declare -A` not supported
 Use Python for the date mapping script, not bash associative arrays. macOS default shell (zsh) has issues with `declare -A` in heredocs.
-
-### filter-branch snapshot error
-If Docker was built from the repo, stale image layers can cause snapshot errors. Run:
-```bash
-docker compose build --no-cache
-```
 
 ### Verify Results
 ```bash
