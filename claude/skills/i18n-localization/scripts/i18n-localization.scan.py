@@ -36,6 +36,11 @@ LANG_TAG = re.compile(r"^[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})*$")
 PLACEHOLDER = re.compile(r"\{\{?\s*([A-Za-z_][\w.]*)")
 BLOCKS = re.compile(r"<!--.*?-->|<(script|style)\b.*?</\1\s*>", re.S | re.I)
 TAG_TEXT = re.compile(r"<[A-Za-z][^<>]*>([^<>]+)(?=<)")
+# In TypeScript files a "<" that follows a word character opens a generic
+# such as useState<string>, not a tag.
+TAG_TEXT_TS = re.compile(r"(?<![\w$])<[A-Za-z][^<>]*>([^<>]+)(?=<)")
+TS_SUFFIXES = {".tsx"}
+STRAY_BRACE = re.compile(r"[{}]")
 ATTR_TEXT = re.compile(
     r"""\b(?:title|placeholder|alt|aria-label|label)\s*=\s*["']([^"'{}]+)["']"""
 )
@@ -210,8 +215,14 @@ def scan_locales(root: Path, wanted: Optional[str], findings: list, stats: Stats
 
 
 def has_words(text: str) -> bool:
-    """True when the text holds a word outside template expressions."""
+    """True when the text holds a word outside template expressions.
+
+    A brace left after removing the balanced expressions means the text is a
+    code fragment such as "{items.map((item) = (", not a text node.
+    """
     visible = ENTITY.sub(" ", EXPRESSION.sub(" ", text))
+    if STRAY_BRACE.search(visible):
+        return False
     return WORD.search(visible) is not None
 
 
@@ -224,10 +235,10 @@ def line_of(body: str, offset: int) -> int:
     return body.count("\n", 0, offset) + 1
 
 
-def text_candidates(body: str) -> list:
+def text_candidates(body: str, tag_text: "re.Pattern" = TAG_TEXT) -> list:
     """Return (offset, text) pairs for text nodes and UI attributes."""
     found = []
-    for pattern in (TAG_TEXT, ATTR_TEXT):
+    for pattern in (tag_text, ATTR_TEXT):
         for match in pattern.finditer(body):
             text = match.group(1)
             if has_words(text):
@@ -248,7 +259,8 @@ def scan_ui_file(path: Path, root: Path, findings: list) -> None:
         return
     # "=>" would end a tag early, so blank its ">" without moving offsets.
     body = blank_blocks(content).replace("=>", "= ")
-    for offset, text in text_candidates(body):
+    tag_text = TAG_TEXT_TS if path.suffix in TS_SUFFIXES else TAG_TEXT
+    for offset, text in text_candidates(body, tag_text):
         findings.append(Finding("text", f"{shown(path, root)}:{line_of(body, offset)}", text))
 
 
