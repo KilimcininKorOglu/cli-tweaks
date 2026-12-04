@@ -67,6 +67,7 @@ here therefore no longer inject or save project memory.
 | `docker-expert`                | `/docker-expert`                | Audits and fixes Dockerfiles, Compose files and .dockerignore, verified by a real build and a real start                                                         |
 | `agent-md-refactor`            | `/agent-md-refactor`            | Splits a bloated AGENTS.md into a short root file and on-demand topic files, losing no instruction                                                               |
 | `github-actions-creator`       | `/github-actions-creator`       | Generates GitHub Actions workflows with SHA-pinned actions, least-privilege permissions and actionlint validation                                                |
+| `github-workflow-automation`   | `/github-workflow-automation`   | Sets up GitHub repository automation: AI review and triage, stale cleanup, comment commands, branch reports and protection                                       |
 | `project-architect`            | `/project-architect`            | Documentation-first planning: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING and a single-shot PROMPT                                                            |
 
 #### `bug-report` audit subcommands
