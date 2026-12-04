@@ -16,7 +16,7 @@ argument-hint: "[flowchart | sequence | er | class | state | c4 | gantt | journe
 disable-model-invocation: true
 ---
 
-# Mermaid Diagram Specialist
+# Mermaid author
 
 Turns a description of a process, a data model or an architecture into Mermaid source that renders in markdown viewers. The argument names the diagram type and the subject. Without a type, choose one in Phase 1.
 
