@@ -89,7 +89,7 @@ Compute a content hash at **startup time** (not per-request) for embedded/static
 | Rust     | `sha2::Sha256`                | `format!("\"{}\"", hex)`            |
 | PHP      | `hash_file('sha256', $path)`  | `'"' . hash_file('sha256', $p) . '"'` |
 
-ETag value MUST be wrapped in double quotes per RFC 7232: `"abc123..."`.
+ETag value MUST be wrapped in double quotes per RFC 9110 §8.8.3: `"abc123..."`.
 
 **Strong vs Weak ETags:**
 - Strong ETag (`"abc123"`) — bytewise identical content guarantee.
@@ -122,7 +122,7 @@ func matchETag(ifNoneMatch, etag string) bool {
     }
     for _, tag := range strings.Split(ifNoneMatch, ",") {
         tag = strings.TrimSpace(tag)
-        // Compare ignoring weak prefix per RFC 7232 §2.3.2 weak comparison
+        // Compare ignoring weak prefix per RFC 9110 §8.8.3.2 weak comparison
         tag = strings.TrimPrefix(tag, "W/")
         candidate := strings.TrimPrefix(etag, "W/")
         if tag == candidate {
@@ -139,7 +139,7 @@ Set these headers on ALL cacheable responses (both 200 and 304):
 - `Vary: <relevant axes>` (see Vary section below)
 - `Last-Modified: <RFC 1123 date>` (optional but recommended for static files — improves proxy/CDN compatibility)
 
-**Last-Modified is advertised, not honored, by the manual handlers here.** The handlers in this skill validate on `ETag` / `If-None-Match` only. A client sending *only* `If-Modified-Since` (some proxies, older clients) will get a full `200`, not a `304`, from these handlers. This is acceptable whenever an ETag is present — modern clients send `If-None-Match` and revalidate correctly. Add an explicit `If-Modified-Since` check only if you must serve date-only revalidators. `http.ServeContent` honors both `If-None-Match` and `If-Modified-Since` only when given a NON-zero modtime — the Go example above passes the zero value (stable ETag across restarts), so it is ETag-only too; pass a real file mtime there if you need date-based revalidation. The native framework mechanisms below handle both.
+**Last-Modified is advertised, not honored, by the manual handlers here.** The handlers in this skill validate on `ETag` / `If-None-Match` only. A client sending *only* `If-Modified-Since` (some proxies, older clients) will get a full `200`, not a `304`, from these handlers. This is acceptable whenever an ETag is present — modern clients send `If-None-Match` and revalidate correctly. Add an explicit `If-Modified-Since` check only if you must serve date-only revalidators. `http.ServeContent` honors both `If-None-Match` and `If-Modified-Since` only when given a NON-zero modtime — the Go `http.ServeContent` example below passes the zero value (stable ETag across restarts), so it is ETag-only too; pass a real file mtime there if you need date-based revalidation. The native framework mechanisms below handle both.
 
 #### Vary Header
 
@@ -166,12 +166,11 @@ Never use a strong ETag with multiple encoded variants and no `Vary` — this is
 The standard library already handles `If-None-Match`, `If-Modified-Since`, Range requests, and Content-Type detection. Use it instead of manual implementation when possible:
 
 ```go
-func cachedFileHandler(content fs.FS, filename, cacheControl string) http.HandlerFunc {
+// Returns an error at startup instead of serving a silent 404 for a missing asset.
+func cachedFileHandler(content fs.FS, filename, cacheControl string) (http.HandlerFunc, error) {
     data, err := fs.ReadFile(content, filename)
     if err != nil {
-        return func(w http.ResponseWriter, r *http.Request) {
-            http.Error(w, "not found", http.StatusNotFound)
-        }
+        return nil, fmt.Errorf("read %s: %w", filename, err)
     }
     etag := fmt.Sprintf(`"%x"`, sha256.Sum256(data))
     // Use a STABLE modTime, never time.Now(): time.Now() changes on every process
@@ -187,7 +186,7 @@ func cachedFileHandler(content fs.FS, filename, cacheControl string) http.Handle
         // ServeContent handles If-None-Match, If-Modified-Since, Range, HEAD,
         // and sets Content-Type from filename.
         http.ServeContent(w, r, filename, modTime, bytes.NewReader(data))
-    }
+    }, nil
 }
 ```
 
@@ -363,7 +362,10 @@ For PHP/Go/server-rendered projects without a bundler, append a version query st
 ```php
 function asset($path) {
     $file = __DIR__ . '/' . $path;
-    $version = file_exists($file) ? filemtime($file) : time();
+    $version = filemtime($file);
+    if ($version === false) {
+        throw new RuntimeException("asset not found: $path");
+    }
     return $path . '?v=' . $version;
 }
 
@@ -383,10 +385,11 @@ function asset(filePath) {
 **Go (html/template):**
 ```go
 funcMap := template.FuncMap{
-    "asset": func(path string) string {
+    // html/template stops rendering when a func returns a non-nil error.
+    "asset": func(path string) (string, error) {
         info, err := os.Stat(filepath.Join("static", path))
-        if err != nil { return path }
-        return fmt.Sprintf("%s?v=%d", path, info.ModTime().Unix())
+        if err != nil { return "", fmt.Errorf("asset %s: %w", path, err) }
+        return fmt.Sprintf("%s?v=%d", path, info.ModTime().Unix()), nil
     },
 }
 // Template: <script src="{{ asset "js/app.js" }}"></script>
@@ -455,7 +458,7 @@ curl -sI -H 'Accept-Encoding: identity' <url> | grep -iE 'etag|vary|content-enco
 - NEVER give a cacheable max-age to endpoints whose response is intentionally random/per-request (random selection, shuffle, sampling, rotation) — the browser will replay the same "random" payload until max-age expires. Use `no-store`. ETag does not help here either: with `no-cache` + ETag the revalidation always misses (the tag differs every time), wasting a round-trip for nothing.
 - When one route mixes deterministic and random variants by query parameter, set Cache-Control inside each handler branch, never as a blanket route-level or pre-middleware header.
 - Use `private, no-cache` only for non-sensitive personalized HTML (e.g., user dashboard with public-ish data).
-- ALWAYS wrap ETag values in double quotes (RFC 7232).
+- ALWAYS wrap ETag values in double quotes (RFC 9110).
 - ALWAYS parse `If-None-Match` as a comma-separated list and support `*` and weak validators (`W/`).
 - Use weak ETags (`W/"..."`) when:
   - Computing from metadata (mtime + size)
