@@ -16,7 +16,7 @@ argument-hint: "[scan | fix] <url | path>"
 disable-model-invocation: true
 ---
 
-# SEO
+# SEO audit and fix
 
 Checks how well a site can be crawled, indexed and shown in classic web search, and reports what to change. Search through AI assistants is a separate topic and belongs to the `ai-seo` skill.
 
