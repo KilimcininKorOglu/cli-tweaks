@@ -1,7 +1,7 @@
 ---
 name: frontend-design
 description: >
-  Builds distinctive production-grade frontend interfaces and provides a 27-site
+  Builds distinctive production-grade frontend interfaces and provides a 28-site
   design system catalog with a URL-based generator.
 license: MIT
 version: "1.0.0"
@@ -63,13 +63,13 @@ Then implement working code (HTML/CSS/JS, React, Vue, etc.) that is:
 
 - **Typography**: Choose fonts that are beautiful, unique, and interesting. Avoid generic fonts like Arial and Inter; opt for distinctive choices that elevate the design. Pair a distinctive display font with a refined body font.
 - **Color & Theme**: Commit to a cohesive aesthetic. Use CSS variables for consistency. Dominant colors with sharp accents outperform timid, evenly-distributed palettes.
-- **Motion**: Use animations for effects and micro-interactions. Prioritize CSS-only solutions. Focus on high-impact moments: one well-orchestrated page load with staggered reveals creates more delight than scattered micro-interactions. Use scroll-triggering and hover states that surprise.
+- **Motion**: Use animations for effects and micro-interactions. Prioritize CSS-only solutions. Focus on high-impact moments: one well-orchestrated page load with staggered reveals creates more delight than scattered micro-interactions. Use scroll-triggering where it serves the content.
 - **Spatial Composition**: Unexpected layouts. Asymmetry. Overlap. Diagonal flow. Grid-breaking elements. Generous negative space OR controlled density.
-- **Backgrounds & Visual Details**: Create atmosphere and depth rather than defaulting to solid colors. Noise textures, geometric patterns, layered transparencies, dramatic shadows, decorative borders, custom cursors, grain overlays.
+- **Backgrounds & Visual Details**: Use flat solid colors. Create depth with geometric patterns, dramatic shadows, decorative borders, custom cursors and grain overlays, never with gradients.
 
 ### Anti-Patterns (NEVER)
 
-- Generic AI aesthetics: overused fonts (Inter, Roboto, Arial), cliched purple gradients on white, predictable layouts
+- Generic AI aesthetics: overused fonts (Inter, Roboto, Arial), predictable layouts, and these default styles: a cream background, italic accent words in headlines, numbered "01/02/03" section labels, monospace labels, pill-shaped buttons
 - Cookie-cutter design that lacks context-specific character
 - Same choices across generations (vary themes, fonts, aesthetics every time)
 - Holding back — show what can truly be created when committing fully to a distinctive vision
