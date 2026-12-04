@@ -15,7 +15,7 @@ argument-hint: "[automation description]"
 disable-model-invocation: true
 ---
 
-# GitHub workflow automation
+# Repository autopilot
 
 Creates workflow files in `.github/workflows/` for work that happens around the code: reviews, issues, comments and branches. The argument is a short description of the automation. Ready-made templates are in [references/automation-templates.md](references/automation-templates.md). Read that file before you write a workflow of a kind that it covers.
 
