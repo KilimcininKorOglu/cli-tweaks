@@ -1,8 +1,10 @@
 ---
 name: bug-report
 description: >
-  Use `/bug-report` for full audit, `/bug-report [subcommand]` for focused audits,
-  `/bug-report security-sweep` for security-only scans with a rolling 2-worker pool.
+  Audits a codebase for bugs, security flaws and technical debt through focused
+  subcommands and writes the findings to BUG-REPORT.md. It runs a full audit,
+  one subcommand, or the security-only sweep, and its `fix` mode repairs
+  reported bugs one at a time.
 license: MIT
 version: "1.0.0"
 metadata:
