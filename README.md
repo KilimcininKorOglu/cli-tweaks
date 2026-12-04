@@ -59,6 +59,7 @@ here therefore no longer inject or save project memory.
 | `pg-insert-perf`               | `/pg-insert-perf`               | Speeds up Postgres inserts with buffered batches or COPY and a right-sized pool                                                                                  |
 | `pg-payload-offload`           | `/pg-payload-offload`           | Offloads cold Postgres payloads to object storage by partition write-and-swap                                                                                    |
 | `rust-mem-layout`              | `/rust-mem-layout`              | Shrinks bulk-instantiated Rust structs' footprint and allocation count                                                                                           |
+| `changelog-generator`          | `/changelog-generator`          | Turns a git range into a user-facing changelog: classifies commits, drops internal noise, rewrites entries                                                       |
 | `project-architect`            | `/project-architect`            | Documentation-first planning: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING and a single-shot PROMPT                                                            |
 
 #### `bug-report` audit subcommands

@@ -60,6 +60,7 @@ proje belleğini artık enjekte etmez ve kaydetmez.
 | `pg-insert-perf`               | `/pg-insert-perf`               | Buffer'lı batch veya COPY ve doğru boyutlu pool ile Postgres insert'lerini hızlandırır                                                                     |
 | `pg-payload-offload`           | `/pg-payload-offload`           | Soğuk Postgres payload'larını partition write-and-swap ile object storage'a taşır                                                                          |
 | `rust-mem-layout`              | `/rust-mem-layout`              | Toplu oluşturulan Rust struct'larının bellek ayak izini ve allocation sayısını düşürür                                                                     |
+| `changelog-generator`          | `/changelog-generator`          | Bir git aralığındaki commit'leri sınıflandırır, iç değişiklikleri eler ve kullanıcıya yönelik changelog girdileri yazar                                    |
 | `project-architect`            | `/project-architect`            | Doküman öncelikli planlama: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING ve tek seferlik PROMPT                                                          |
 
 #### `bug-report` audit subcommand'leri
