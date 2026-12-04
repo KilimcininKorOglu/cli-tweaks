@@ -100,7 +100,7 @@ Test the allowed case, the blocked case and an input that lacks the field. Read 
 A piped test shows what the script returns. It does not show that Claude Code ran it. Run one tool call that the hook must block:
 
 ```bash
-print -r -- 'Run this shell command with the Bash tool: echo blocked-word' | claude -p --model haiku --plugin-dir <plugin directory> --allowedTools Bash --output-format json
+printf '%s\n' 'Run this shell command with the Bash tool: echo blocked-word' | claude -p --model haiku --plugin-dir <plugin directory> --allowedTools Bash --output-format json
 ```
 
 The tool result must show `PreToolUse:Bash hook error` followed by the stderr text of the script. A run that completes the command means the hook did not fire. This run costs one model call, so run it once for each blocking hook.

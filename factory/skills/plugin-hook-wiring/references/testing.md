@@ -30,7 +30,7 @@ An empty field must not crash the script. The template reads the command with `j
 ## Headless session
 
 ```bash
-print -r -- 'Run this shell command with the Bash tool: echo blocked-word' | claude -p --model haiku --plugin-dir <plugin directory> --allowedTools Bash --output-format json
+printf '%s\n' 'Run this shell command with the Bash tool: echo blocked-word' | claude -p --model haiku --plugin-dir <plugin directory> --allowedTools Bash --output-format json
 ```
 
 Pass the prompt on stdin. A prompt that follows `--allowedTools` as an argument is read as a tool name. The `json` output is an array of events. Read the tool result with:
