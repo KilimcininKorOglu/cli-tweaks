@@ -51,7 +51,7 @@ Always prefer the accessibility tree over screenshots:
 | `navigator.js --find-*` | ~5 tokens | High | Interact with elements |
 | Screenshot | 1,600-6,300 tokens | Medium | Visual verification, bug reports, diff only |
 
-## 21 Scripts by Category
+## Scripts by Category
 
 ### Build and Development (2)
 
