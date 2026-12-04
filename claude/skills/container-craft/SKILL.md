@@ -1,14 +1,14 @@
 ---
-name: docker-expert
+name: container-craft
 description: >
   Audits and fixes Dockerfiles, Compose files and .dockerignore files for
   build correctness, image size, container security and Compose behavior. It
   checks every change with a real build and, for Compose, a real start with
   health checks.
 license: MIT
-version: "1.0.0"
 metadata:
   author: KilimcininKorOglu
+  version: "1.0.0"
   category: devops
 argument-hint: "[scan | fix] [path]"
 disable-model-invocation: true
