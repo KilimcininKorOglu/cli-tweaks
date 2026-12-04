@@ -1,5 +1,5 @@
 ---
-name: github-actions-creator
+name: actions-workflow-writer
 description: >
   Generates GitHub Actions workflows for CI, deployment, release, scheduled
   jobs, Docker builds and security scanning. It reads the project stack, pins
@@ -7,9 +7,9 @@ description: >
   least-privilege and script-injection rules, and validates each file with
   actionlint.
 license: MIT
-version: "1.0.0"
 metadata:
   author: KilimcininKorOglu
+  version: "1.0.0"
   category: devops
 argument-hint: "[workflow description]"
 disable-model-invocation: true
@@ -54,7 +54,7 @@ Read the project before you write any YAML.
 
 ## 2. Ask one question when the request is ambiguous
 
-Use `AskUser`. Ask one question, and skip it when the intent is clear. Typical gaps:
+Use `AskUserQuestion`. Ask one question, and skip it when the intent is clear. Typical gaps:
 
 - "Create a CI pipeline": run tests only, or lint and type-check too?
 - "Add deployment": which target (Vercel, AWS, Cloudflare, Docker registry)?
