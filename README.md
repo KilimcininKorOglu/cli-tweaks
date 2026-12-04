@@ -60,6 +60,7 @@ here therefore no longer inject or save project memory.
 | `pg-payload-offload`           | `/pg-payload-offload`           | Offloads cold Postgres payloads to object storage by partition write-and-swap                                                                                    |
 | `rust-mem-layout`              | `/rust-mem-layout`              | Shrinks bulk-instantiated Rust structs' footprint and allocation count                                                                                           |
 | `changelog-generator`          | `/changelog-generator`          | Turns a git range into a user-facing changelog: classifies commits, drops internal noise, rewrites entries                                                       |
+| `mermaid-diagram-specialist`   | `/mermaid-diagram-specialist`   | Writes Mermaid diagrams for markdown docs and checks that each block parses: flowchart, sequence, ER, class, state, C4, Gantt, journey                           |
 | `project-architect`            | `/project-architect`            | Documentation-first planning: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING and a single-shot PROMPT                                                            |
 
 #### `bug-report` audit subcommands

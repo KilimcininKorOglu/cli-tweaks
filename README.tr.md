@@ -61,6 +61,7 @@ proje belleğini artık enjekte etmez ve kaydetmez.
 | `pg-payload-offload`           | `/pg-payload-offload`           | Soğuk Postgres payload'larını partition write-and-swap ile object storage'a taşır                                                                          |
 | `rust-mem-layout`              | `/rust-mem-layout`              | Toplu oluşturulan Rust struct'larının bellek ayak izini ve allocation sayısını düşürür                                                                     |
 | `changelog-generator`          | `/changelog-generator`          | Bir git aralığındaki commit'leri sınıflandırır, iç değişiklikleri eler ve kullanıcıya yönelik changelog girdileri yazar                                    |
+| `mermaid-diagram-specialist`   | `/mermaid-diagram-specialist`   | Markdown dokümanları için Mermaid diyagramları yazar ve her bloğun ayrıştırıldığını doğrular: flowchart, sequence, ER, class, state, C4, Gantt, journey    |
 | `project-architect`            | `/project-architect`            | Doküman öncelikli planlama: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING ve tek seferlik PROMPT                                                          |
 
 #### `bug-report` audit subcommand'leri
