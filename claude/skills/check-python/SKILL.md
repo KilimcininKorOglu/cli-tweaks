@@ -1,15 +1,14 @@
 ---
 name: check-python
 description: >
-  Python security and code-quality scan of the whole project. Runs FOUR tools by default — pip-audit (CVEs), bandit plus Semgrep
-  (security static analysis), ruff (lint), and ruff's pyupgrade rules
-  (modernization) — into a throwaway virtualenv,
-  installs any that are missing, scans every source path, classifies each
-  finding, and produces a ranked combined report with fix guidance.
-  The ruff `C901` complexity gate runs with them, and mypy runs when the
-  project configures it.
-  Requires a Python project (`.py` files present, usually with `pyproject.toml`,
-  `requirements*.txt`, `setup.py` or `setup.cfg`); check-golang, check-js, check-php, check-rust and check-swift cover the other languages.
+  Scans a Python project for known vulnerabilities, security flaws and lint
+  problems with pip-audit (CVEs), bandit and Semgrep (security static
+  analysis), and ruff (lint and pyupgrade modernization), all installed into a
+  throwaway virtualenv. A ruff C901 complexity gate runs with them, and mypy
+  runs when the project configures it. It scans every source path, classifies
+  each finding and writes a ranked report with fix guidance. It needs `.py`
+  files and works with or without a dependency manifest; check-golang,
+  check-js, check-php, check-rust and check-swift cover the other languages.
 license: MIT
 metadata:
   author: KilimcininKorOglu

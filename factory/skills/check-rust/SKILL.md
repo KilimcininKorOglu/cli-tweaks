@@ -1,12 +1,13 @@
 ---
 name: check-rust
 description: >
-  Rust security and code-quality scan of the whole project. Runs FOUR tools by default — cargo-audit (RustSec CVEs), cargo-deny
-  (advisories, bans, licenses, sources), clippy (lint), and
-  an edition-compatibility lint check (edition modernization) —
-  installs any that are missing, scans every source path, classifies each
-  finding, and produces a ranked combined report with fix guidance.
-  Requires a Rust project (`Cargo.toml` present); check-golang, check-js, check-php, check-python and check-swift cover the other languages.
+  Scans a Rust project for known vulnerabilities, security flaws and lint
+  problems with cargo-audit (RustSec CVEs), cargo-deny (advisories, bans,
+  licenses, sources), clippy (lint) and an edition-compatibility lint check.
+  It installs missing tools, scans every source path, classifies each finding
+  and writes a ranked report with fix guidance. It needs a `Cargo.toml` file;
+  check-golang, check-js, check-php, check-python and check-swift cover the
+  other languages.
 license: MIT
 version: "1.0.0"
 metadata:
