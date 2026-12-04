@@ -98,17 +98,26 @@ type packed struct {
     Ranges map[int64][2]int  // payload id → {offset, length}
 }
 
-func pack(rows []Row) packed {
+func pack(rows []Row) (packed, error) {
     var buf bytes.Buffer
     p := packed{Ranges: make(map[int64][2]int, len(rows))}
     for _, r := range rows {
         start := buf.Len()
-        w := zstd.NewWriter(&buf) // or gzip
-        w.Write(r.Content); w.Close()
+        w, err := zstd.NewWriter(&buf) // or gzip
+        if err != nil {
+            return packed{}, err
+        }
+        if _, err := w.Write(r.Content); err != nil {
+            w.Close()
+            return packed{}, fmt.Errorf("compress payload %d: %w", r.ID, err)
+        }
+        if err := w.Close(); err != nil {
+            return packed{}, fmt.Errorf("flush payload %d: %w", r.ID, err)
+        }
         p.Ranges[r.ID] = [2]int{start, buf.Len() - start}
     }
     p.Body = buf.Bytes()
-    return p
+    return p, nil
 }
 
 func key(tenant string, t time.Time, batchID string, off, ln int) string {
