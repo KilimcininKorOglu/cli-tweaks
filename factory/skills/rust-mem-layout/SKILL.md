@@ -52,7 +52,7 @@ Never estimate when you can measure.
 ```bash
 # Exact size/alignment/padding per type (nightly only)
 RUSTFLAGS="-Zprint-type-sizes" cargo +nightly build --release 2>&1 \
-  | grep -A20 'type: `crate::path::TypeName`'
+  | rg -F -A20 'type: `crate::path::TypeName`'
 
 # Clippy layout lints (stable)
 cargo clippy --all-targets -- -W clippy::large_enum_variant -W clippy::box_collection -W clippy::vec_box
@@ -207,7 +207,8 @@ impl<'a> Iterator for Frames<'a> {
     fn next(&mut self) -> Option<&'a [u8]> {
         if self.0.len() < 2 { return None; }
         let n = u16::from_le_bytes([self.0[0], self.0[1]]) as usize;
-        let (frame, rest) = self.0[2..].split_at(n);
+        // A truncated frame ends iteration instead of panicking in split_at.
+        let (frame, rest) = self.0[2..].split_at_checked(n)?;
         self.0 = rest;
         Some(frame)
     }
@@ -283,7 +284,7 @@ Stop and report (do not fix) when:
 
 ```bash
 # Sizes before/after
-RUSTFLAGS="-Zprint-type-sizes" cargo +nightly build --release 2>&1 | grep -E 'type: `.*(Entry|Record|Data)`' -A3
+RUSTFLAGS="-Zprint-type-sizes" cargo +nightly build --release 2>&1 | rg -A3 'type: `.*(Entry|Record|Data)`'
 
 # No behavior change
 cargo test --all
