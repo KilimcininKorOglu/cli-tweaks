@@ -14,7 +14,7 @@ argument-hint: "[scan | fix] [path]"
 disable-model-invocation: true
 ---
 
-# Docker expert
+# Container craft
 
 Audits and repairs the container setup of one project: every Dockerfile, every Compose file and the `.dockerignore`.
 
