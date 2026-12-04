@@ -15,7 +15,7 @@ argument-hint: "[new <task> | scan <script> | fix <script>]"
 disable-model-invocation: true
 ---
 
-# Linux shell scripting
+# Shell script craft
 
 Builds and audits bash scripts for Linux hosts. The templates assume bash (not POSIX `sh`), the GNU userland, `/proc` and systemd. They do not run on macOS or the BSDs.
 
