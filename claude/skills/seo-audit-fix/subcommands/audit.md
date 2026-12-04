@@ -115,9 +115,9 @@ Each agent returns a category score (0-100) and top findings. The 7 agents map o
 
 ## Recommendations (Prioritized)
 
-| # | Priority | Action   | Category   | Impact                 |
+| # | Priority | Action   | Category   | Finding it resolves    |
 |---|----------|----------|------------|------------------------|
-| 1 | Critical | [action] | [category] | [expected improvement] |
+| 1 | Critical | [action] | [category] | [finding it resolves]  |
 | 2 | High     | ...      | ...        | ...                    |
 ```
 

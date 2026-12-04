@@ -33,9 +33,8 @@ The `sameAs` property is the single most impactful schema element for GEO. It cr
    | Article + author link    | 15         | Content attribution for citation   |
    | Business-type specific   | 15         | SaaS/Local/E-commerce/Publisher    |
    | WebSite (name, url)      | 10         | Site-level identity                |
-   | speakable                | 10         | Beta Google Home markup (US English) |
-   | BreadcrumbList           | 5          | Navigation context                 |
-   | knowsAbout               | 5          | Expertise signals                  |
+   | BreadcrumbList           | 10         | Navigation context                 |
+   | knowsAbout               | 10         | Expertise signals                  |
 
 3. **Audit sameAs links** (most important for GEO):
 
@@ -68,7 +67,7 @@ The `sameAs` property is the single most impactful schema element for GEO. It cr
    - **SaaS**: SoftwareApplication
    - **Local business**: LocalBusiness with geo coordinates
    - **E-commerce**: Product with offers and reviews
-   - **Publisher**: Article + Person (author) with speakable
+   - **Publisher**: Article + Person (author)
 
 ## Output Format
 
