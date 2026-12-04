@@ -21,24 +21,24 @@ disable-model-invocation: true
 
 # Python Security & Quality Scanner
 
-## THESE DIRECTIVES ARE ABSOLUTE
+## These directives are absolute
 
-Every instruction in this file is binding and MUST be executed exactly as
-written. They are NOT defaults, NOT suggestions, and NOT a starting point for
+Every instruction in this file is binding and must be executed exactly as
+written. They are not defaults, not suggestions, and not a starting point for
 your own judgement.
 
-- NEVER substitute your own assessment for a directive here, however confident
-  you are that yours is better. Your analysis of a finding decides WHAT the
-  finding is; this file decides WHAT IS DONE ABOUT IT.
-- NEVER skip a step because you judged it unnecessary in this specific case.
-- NEVER silently narrow the scope of a step, drop a tool, or omit a category of
+- Never substitute your own assessment for a directive here, however confident
+  you are that yours is better. Your analysis of a finding decides what the
+  finding is; this file decides what is done about it.
+- Never skip a step because you judged it unnecessary in this specific case.
+- Never silently narrow the scope of a step, drop a tool, or omit a category of
   finding from the confirmation you present to the user.
-- NEVER record your own preference as if it were the user's rule, in memory
-  files or anywhere else, and NEVER cite such a record back as authority for
+- Never record your own preference as if it were the user's rule, in memory
+  files or anywhere else, and never cite such a record back as authority for
   departing from this file.
 - If a directive here appears wrong, conflicts with another instruction, or
-  cannot be carried out, STOP and tell the user what the conflict is. Do NOT
-  resolve it yourself and do NOT proceed on your own reading.
+  cannot be carried out, stop and tell the user what the conflict is. Do not
+  resolve it yourself and do not proceed on your own reading.
 
 The user wrote this file so it would be followed. Following it is the whole job.
 
@@ -127,7 +127,8 @@ Verify this is a Python project, determine its shape, and get the tools.
    is NOT required — a plain script tree still gets the three static-analysis
    tiers:
    ```bash
-   find . -name '*.py' -not -path './.git/*' -not -path './.venv/*' -not -path './venv/*' | head -1 \
+   # head exits 0 on empty input, so test the output itself, not the pipeline status
+   [ -n "$(find . -name '*.py' -not -path './.git/*' -not -path './.venv/*' -not -path './venv/*' -print -quit)" ] \
      || echo "NO .py files — not a Python project"
    ls pyproject.toml requirements*.txt setup.py setup.cfg Pipfile poetry.lock uv.lock pylock.*.toml 2>/dev/null \
      || echo "NO manifest — plain script mode"
@@ -149,12 +150,11 @@ Verify this is a Python project, determine its shape, and get the tools.
    is itself a finding. This scans whatever exists without depending on shell
    glob expansion (unmatched globs abort the command under zsh):
    ```bash
-   grep -E 'requires-python|python_requires' pyproject.toml setup.cfg setup.py 2>/dev/null   # the floor
+   rg 'requires-python|python_requires' -g 'pyproject.toml' -g 'setup.cfg' -g 'setup.py' .   # the floor
    cat .python-version runtime.txt 2>/dev/null
    # every other declaration, across whatever config files the repo actually has:
-   grep -rniE 'python-version"?:|python:[0-9]|PYTHON_VERSION|basepython|envlist' \
-     --include='*.yml' --include='*.yaml' --include='Dockerfile*' \
-     --include='*.Dockerfile' --include='tox.ini' --include='Makefile*' . 2>/dev/null
+   rg -n -i --hidden 'python-version"?:|python:[0-9]|PYTHON_VERSION|basepython|envlist' \
+     -g '*.yml' -g '*.yaml' -g 'Dockerfile*' -g '*.Dockerfile' -g 'tox.ini' -g 'Makefile*' .
    ```
    Flag any source whose Python version differs from the `requires-python` floor
    — `Dockerfile` base images, `python-version` in EVERY workflow (`ci`,
@@ -172,8 +172,8 @@ Verify this is a Python project, determine its shape, and get the tools.
 4. Decide whether mypy runs. It runs ONLY when the project already configures it:
    ```bash
    ls mypy.ini .mypy.ini 2>/dev/null
-   grep -lE '^\[mypy\]' setup.cfg 2>/dev/null
-   grep -lE '^\[tool\.mypy\]' pyproject.toml 2>/dev/null
+   rg -l '^\[mypy\]' -g 'setup.cfg' .
+   rg -l '^\[tool\.mypy\]' -g 'pyproject.toml' .
    ```
    With no config, skip the type tier and write "mypy: not configured" in the
    report. Never invent a mypy configuration for the project, and never run
@@ -243,7 +243,7 @@ docker run --rm -v "$PWD":/src:ro -v "$RUNDIR/semgrep":/out semgrep/semgrep \
 # Cyclomatic complexity gate: every function must stay at or below 10.
 # C901 is off by default, so select it explicitly; max-complexity defaults to 10.
 "$RUFF" check . --no-cache --select C901 --config "lint.mccabe.max-complexity = 10" \
-  | tee "$RUNDIR/complexity.txt" ; echo "complexity exit: $?"
+  | tee "$RUNDIR/complexity.txt" ; echo "complexity exit: ${pipestatus[1]}"   # $? would be tee's status
 
 # Type tier, ONLY when Step 1.4 found a config:
 # mypy . ; echo "mypy exit: $?"

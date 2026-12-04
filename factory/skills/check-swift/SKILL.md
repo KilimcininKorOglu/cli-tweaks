@@ -18,24 +18,24 @@ disable-model-invocation: true
 
 # Swift Security & Quality Scanner
 
-## THESE DIRECTIVES ARE ABSOLUTE
+## These directives are absolute
 
-Every instruction in this file is binding and MUST be executed exactly as
-written. They are NOT defaults, NOT suggestions, and NOT a starting point for
+Every instruction in this file is binding and must be executed exactly as
+written. They are not defaults, not suggestions, and not a starting point for
 your own judgement.
 
-- NEVER substitute your own assessment for a directive here, however confident
-  you are that yours is better. Your analysis of a finding decides WHAT the
-  finding is; this file decides WHAT IS DONE ABOUT IT.
-- NEVER skip a step because you judged it unnecessary in this specific case.
-- NEVER silently narrow the scope of a step, drop a tool, or omit a category of
+- Never substitute your own assessment for a directive here, however confident
+  you are that yours is better. Your analysis of a finding decides what the
+  finding is; this file decides what is done about it.
+- Never skip a step because you judged it unnecessary in this specific case.
+- Never silently narrow the scope of a step, drop a tool, or omit a category of
   finding from the confirmation you present to the user.
-- NEVER record your own preference as if it were the user's rule, in memory
-  files or anywhere else, and NEVER cite such a record back as authority for
+- Never record your own preference as if it were the user's rule, in memory
+  files or anywhere else, and never cite such a record back as authority for
   departing from this file.
 - If a directive here appears wrong, conflicts with another instruction, or
-  cannot be carried out, STOP and tell the user what the conflict is. Do NOT
-  resolve it yourself and do NOT proceed on your own reading.
+  cannot be carried out, stop and tell the user what the conflict is. Do not
+  resolve it yourself and do not proceed on your own reading.
 
 The user wrote this file so it would be followed. Following it is the whole job.
 
@@ -56,7 +56,7 @@ Code quality:
 - **swift-format lint** (`brew install swift-format`) — style and idiom
   violations; honors a repo `.swift-format`.
 
-**Default behavior is `scan`** — run ALL FOUR tools and report every finding.
+**Default behavior is `scan`** — run ALL FOUR tools plus the SwiftLint complexity gate and report every finding.
 `fix` additionally proposes and (with confirmation) applies remediation.
 
 ## Key facts you must not forget
@@ -83,9 +83,10 @@ Never commit a key; read it from the environment.
 **semgrep Community Edition sees less Swift than the marketing implies.** Swift
 parsing is GA, but much of the Swift rule coverage is Pro-only and needs
 `semgrep login`. A clean CE run is therefore weak evidence on its own — state
-which mode was used in the report. `semgrep scan --config=p/default` works
-offline-ish and unauthenticated; `semgrep login && semgrep ci` gives full
-coverage.
+which mode was used in the report. `semgrep scan --config=p/default` runs
+unauthenticated but fetches its rules from the registry, so it needs network;
+without network, report that the tier did not run. `semgrep login && semgrep ci`
+gives full coverage.
 
 **SwiftLint has two modes and the useful one needs a build log.** `swiftlint lint`
 is syntactic only. `swiftlint analyze --compiler-log-path <log>` enables analyzer
@@ -115,7 +116,8 @@ Verify this is a Swift project and inventory the build surface.
 1. Confirm Swift sources and identify the project shape:
    ```bash
    ls Package.swift *.xcodeproj *.xcworkspace project.yml Podfile Cartfile 2>/dev/null
-   find . -name '*.swift' -not -path './.build/*' -not -path './.git/*' | head -1 \
+   # head exits 0 on empty input, so test the output itself, not the pipeline status
+   [ -n "$(find . -name '*.swift' -not -path './.build/*' -not -path './.git/*' -print -quit)" ] \
      || echo "NO Swift sources — not a Swift project"
    ```
    If there are no `.swift` files, STOP and tell the user this is not a Swift
@@ -138,10 +140,10 @@ Verify this is a Swift project and inventory the build surface.
 4. Inventory every declared Swift/Xcode version and deployment target, then flag
    drift between them:
    ```bash
-   grep -nE 'swift-tools-version|platforms:|\.macOS\(|\.iOS\(' Package.swift 2>/dev/null
-   grep -nE 'SWIFT_VERSION|DEPLOYMENT_TARGET|xcodeVersion' project.yml *.xcconfig 2>/dev/null
-   grep -rniE 'xcode-version|macos-[0-9]+|swift-version|runs-on' \
-     --include='*.yml' --include='*.yaml' .github/ 2>/dev/null
+   rg -n 'swift-tools-version|platforms:|\.macOS\(|\.iOS\(' -g 'Package.swift' .
+   rg -n 'SWIFT_VERSION|DEPLOYMENT_TARGET|xcodeVersion' -g 'project.yml' -g '*.xcconfig' .
+   rg -n -i --hidden 'xcode-version|macos-[0-9]+|swift-version|runs-on' \
+     -g '*.yml' -g '*.yaml' .github/
    ```
    Flag any CI runner or Xcode version that differs from what the project
    declares. A newer local Xcode than CI hides errors CI will hit, and a stricter
@@ -182,8 +184,9 @@ RUNDIR="$(mktemp -d /tmp/check-swift.XXXXXXXX)"; echo "run dir: $RUNDIR"
 
 # --- Security ---
 # CVEs in declared dependencies (skip with a stated reason if no manifest exists)
-dependency-check --scan . --format JSON --out "$RUNDIR/depcheck" \
-  ${NVD_API_KEY:+--nvdApiKey "$NVD_API_KEY"} ; echo "depcheck exit: $?"
+# zsh passes ${VAR:+a b} as ONE argument, so build the optional flag as an array
+depargs=(); [ -n "$NVD_API_KEY" ] && depargs=(--nvdApiKey "$NVD_API_KEY")
+dependency-check --scan . --format JSON --out "$RUNDIR/depcheck" "${depargs[@]}" ; echo "depcheck exit: $?"
 
 semgrep scan --config=p/default --json --output="$RUNDIR/semgrep.json" . ; echo "semgrep exit: $?"
 semgrep scan --config=p/default .                  # human-readable
@@ -196,13 +199,13 @@ swift-format lint --recursive --parallel . ; echo "swift-format exit: $?"
 # SwiftLint's cyclomatic_complexity rule is on by default at warning 10 / error
 # 20, but a repo .swiftlint.yml may disable it or raise the thresholds. Run the
 # gate from its own config so the project's config cannot weaken it.
-cat > "$RUNDIR/complexity.swiftlint.yml" <<'YAML'
-only_rules: [cyclomatic_complexity]
-cyclomatic_complexity:
-  warning: 10
-  error: 10
-excluded: [.build, Pods, Carthage, DerivedData]
-YAML
+# Write "$RUNDIR/complexity.swiftlint.yml" with the Write tool (not a heredoc),
+# with exactly this content:
+#   only_rules: [cyclomatic_complexity]
+#   cyclomatic_complexity:
+#     warning: 10
+#     error: 10
+#   excluded: [.build, Pods, Carthage, DerivedData]
 swiftlint lint --config "$RUNDIR/complexity.swiftlint.yml" --quiet
 echo "complexity exit: $?"
 ```
@@ -222,7 +225,9 @@ file path MUST fall under the current repo root, and none may sit inside
 a fresh `$RUNDIR` — never report another project's issues as this one's.
 
 Notes:
-- Exit codes: SwiftLint `2` = violations found (`3` with `--strict` on warnings);
+- Exit codes: SwiftLint `2` = error-level violations; warning-level violations
+  exit `0` unless `--strict` is passed, so count warnings from the output, never
+  from the status;
   swift-format lint `1` = violations; semgrep `1` = findings; dependency-check
   returns non-zero only with `--failOnCVSS`. None of these are tool errors —
   parse the findings.
@@ -371,7 +376,8 @@ xcodebuild -scheme <Scheme> -destination 'platform=macOS' clean build
 xcodebuild -scheme <TestScheme> -destination 'platform=macOS' test
 swiftlint lint --quiet && swift-format lint --recursive .   # both must exit 0
 semgrep scan --config=p/default .                           # 0 findings
-dependency-check --scan . --format JSON --out "$RUNDIR/depcheck" ${NVD_API_KEY:+--nvdApiKey "$NVD_API_KEY"}
+depargs=(); [ -n "$NVD_API_KEY" ] && depargs=(--nvdApiKey "$NVD_API_KEY")
+dependency-check --scan . --format JSON --out "$RUNDIR/depcheck" "${depargs[@]}"
 ```
 Expect a clean build, tests passing, SwiftLint and swift-format exit 0, no
 semgrep findings, and no remaining CVEs. A clean build must start from deleted

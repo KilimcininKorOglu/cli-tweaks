@@ -19,24 +19,24 @@ disable-model-invocation: true
 
 # PHP Security & Quality Scanner
 
-## THESE DIRECTIVES ARE ABSOLUTE
+## These directives are absolute
 
-Every instruction in this file is binding and MUST be executed exactly as
-written. They are NOT defaults, NOT suggestions, and NOT a starting point for
+Every instruction in this file is binding and must be executed exactly as
+written. They are not defaults, not suggestions, and not a starting point for
 your own judgement.
 
-- NEVER substitute your own assessment for a directive here, however confident
-  you are that yours is better. Your analysis of a finding decides WHAT the
-  finding is; this file decides WHAT IS DONE ABOUT IT.
-- NEVER skip a step because you judged it unnecessary in this specific case.
-- NEVER silently narrow the scope of a step, drop a tool, or omit a category of
+- Never substitute your own assessment for a directive here, however confident
+  you are that yours is better. Your analysis of a finding decides what the
+  finding is; this file decides what is done about it.
+- Never skip a step because you judged it unnecessary in this specific case.
+- Never silently narrow the scope of a step, drop a tool, or omit a category of
   finding from the confirmation you present to the user.
-- NEVER record your own preference as if it were the user's rule, in memory
-  files or anywhere else, and NEVER cite such a record back as authority for
+- Never record your own preference as if it were the user's rule, in memory
+  files or anywhere else, and never cite such a record back as authority for
   departing from this file.
 - If a directive here appears wrong, conflicts with another instruction, or
-  cannot be carried out, STOP and tell the user what the conflict is. Do NOT
-  resolve it yourself and do NOT proceed on your own reading.
+  cannot be carried out, stop and tell the user what the conflict is. Do not
+  resolve it yourself and do not proceed on your own reading.
 
 The user wrote this file so it would be followed. Following it is the whole job.
 
@@ -159,7 +159,8 @@ Verify this is a PHP project and the tools are available.
    required — a plain PHP project still gets the four static-analysis tools:
    ```bash
    test -f composer.json && head -30 composer.json || echo "NO composer.json — plain PHP mode"
-   find . -name '*.php' -not -path './vendor/*' -not -path './.git/*' | head -1 \
+   # head exits 0 on empty input, so test the output itself, not the pipeline status
+   [ -n "$(find . -name '*.php' -not -path './vendor/*' -not -path './.git/*' -print -quit)" ] \
      || echo "NO .php files — not a PHP project"
    ```
    STOP only when there are no `.php` files at all. Record the mode:
@@ -193,12 +194,11 @@ Verify this is a PHP project and the tools are available.
    itself a finding. This scans whatever exists without depending on shell glob
    expansion (unmatched globs abort the command under zsh):
    ```bash
-   grep -E '"php"' composer.json                                   # the floor
-   grep -E -A3 '"platform"' composer.json 2>/dev/null              # what Composer pretends
+   rg '"php"' composer.json                                        # the floor
+   rg -A3 '"platform"' composer.json                               # what Composer pretends
    # every other declaration, across whatever config files the repo actually has:
-   grep -rniE 'php-version"?:|php:[0-9]|PHP_VERSION' \
-     --include='*.yml' --include='*.yaml' --include='Dockerfile*' \
-     --include='*.Dockerfile' . 2>/dev/null
+   rg -n -i --hidden 'php-version"?:|php:[0-9]|PHP_VERSION' \
+     -g '*.yml' -g '*.yaml' -g 'Dockerfile*' -g '*.Dockerfile' .
    ```
    Flag any source whose PHP version differs from the `require.php` floor —
    `config.platform.php`, `Dockerfile` base images, `php-version` in EVERY
@@ -254,7 +254,9 @@ composer audit --format=json > "$RUNDIR/composer-audit.json" 2>/dev/null
 
 # Progpilot takes the files as ARGUMENTS, not a directory. Exit 1 means findings.
 find . -name '*.php' -not -path './vendor/*' -not -path './.git/*' > "$RUNDIR/phpfiles.txt"
-php -d memory_limit=6G "$PHARDIR/progpilot.phar" $(cat "$RUNDIR/phpfiles.txt" | tr '\n' ' ') \
+# zsh does not word-split an unquoted $(...), so load the list into an array (one element per line)
+phpfiles=("${(@f)$(<"$RUNDIR/phpfiles.txt")}")
+php -d memory_limit=6G "$PHARDIR/progpilot.phar" "${phpfiles[@]}" \
   > "$RUNDIR/progpilot.json" 2>"$RUNDIR/progpilot.err" ; echo "progpilot exit: $?"
 
 # Semgrep: mount the repo READ-ONLY and write the JSON outside it, so the scan
@@ -287,7 +289,7 @@ composer audit --no-dev          # production-only advisories; label these separ
 If step 4 showed the runtime differs from the declared floor, ALSO run the
 analysis pinned to the floor — that is what CI/production actually execute:
 ```bash
-FLOOR=$(grep -E '"php"' composer.json | head -1 | grep -oE '[0-9]+\.[0-9]+' | head -1)
+FLOOR=$(rg -m1 '"php"' composer.json | rg -o -m1 '[0-9]+\.[0-9]+' | head -1)
 vendor/bin/phpstan analyse --no-progress --php-version "${FLOOR/./0}"   # e.g. 8.1 -> 801
 ```
 Report the floor-pinned result as the real one; a green scan on a newer local
@@ -314,7 +316,7 @@ Notes:
   in the report — and whether a baseline is suppressing findings:
   ```bash
   ls -1 phpstan-baseline.neon 2>/dev/null
-  grep -c '' phpstan-baseline.neon 2>/dev/null      # rough size of what is hidden
+  wc -l < phpstan-baseline.neon                      # rough size of what is hidden
   ```
 
 ## Step 3: Classify every finding

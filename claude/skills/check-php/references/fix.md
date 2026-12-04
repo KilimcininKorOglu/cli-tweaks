@@ -97,7 +97,8 @@ A dependency bump changes runtime behavior, so a green scanner is not enough:
 ```bash
 composer install                              # prove the lockfile resolves clean
 composer audit && composer audit --no-dev     # both must exit 0
-php "$PHARDIR/progpilot.phar" $(cat "$RUNDIR/phpfiles.txt" | tr '\n' ' ')   # the fixed finding must be gone
+phpfiles=("${(@f)$(<"$RUNDIR/phpfiles.txt")}")  # zsh: one array element per line
+php "$PHARDIR/progpilot.phar" "${phpfiles[@]}"   # the fixed finding must be gone
 docker run --rm -v "$PWD":/src:ro semgrep/semgrep semgrep scan --config=p/php /src
 vendor/bin/phpstan analyse --no-progress      # must exit 0
 vendor/bin/rector process --dry-run           # no remaining suggestions you agreed to apply

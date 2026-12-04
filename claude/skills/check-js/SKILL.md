@@ -18,24 +18,24 @@ disable-model-invocation: true
 
 # JavaScript & TypeScript Security & Quality Scanner
 
-## THESE DIRECTIVES ARE ABSOLUTE
+## These directives are absolute
 
-Every instruction in this file is binding and MUST be executed exactly as
-written. They are NOT defaults, NOT suggestions, and NOT a starting point for
+Every instruction in this file is binding and must be executed exactly as
+written. They are not defaults, not suggestions, and not a starting point for
 your own judgement.
 
-- NEVER substitute your own assessment for a directive here, however confident
-  you are that yours is better. Your analysis of a finding decides WHAT the
-  finding is; this file decides WHAT IS DONE ABOUT IT.
-- NEVER skip a step because you judged it unnecessary in this specific case.
-- NEVER silently narrow the scope of a step, drop a tool, or omit a category of
+- Never substitute your own assessment for a directive here, however confident
+  you are that yours is better. Your analysis of a finding decides what the
+  finding is; this file decides what is done about it.
+- Never skip a step because you judged it unnecessary in this specific case.
+- Never silently narrow the scope of a step, drop a tool, or omit a category of
   finding from the confirmation you present to the user.
-- NEVER record your own preference as if it were the user's rule, in memory
-  files or anywhere else, and NEVER cite such a record back as authority for
+- Never record your own preference as if it were the user's rule, in memory
+  files or anywhere else, and never cite such a record back as authority for
   departing from this file.
 - If a directive here appears wrong, conflicts with another instruction, or
-  cannot be carried out, STOP and tell the user what the conflict is. Do NOT
-  resolve it yourself and do NOT proceed on your own reading.
+  cannot be carried out, stop and tell the user what the conflict is. Do not
+  resolve it yourself and do not proceed on your own reading.
 
 The user wrote this file so it would be followed. Following it is the whole job.
 
@@ -96,8 +96,10 @@ parent's declared range and silently go stale. Use one only with the user's
 agreement, and record in the report that it must be revisited.
 
 **ESLint config format decides whether it runs at all.** ESLint v9+ defaults to
-flat config (`eslint.config.js|mjs|ts`); a project still on `.eslintrc.*` needs
-`ESLINT_USE_FLAT_CONFIG=false` or the compatibility layer. Both cases exit `2`,
+flat config (`eslint.config.js|mjs|ts`). ESLint v9 runs a project still on
+`.eslintrc.*` only with `ESLINT_USE_FLAT_CONFIG=false`; ESLint v10 removed eslintrc
+support, so such a project must migrate (`npx @eslint/migrate-config`). Check the
+installed major with `npx eslint --version` first. Both failure cases exit `2`,
 so classify by cause, never by the exit code alone: no config file anywhere is a
 project finding (the project has no agreed lint standard), while a config that
 exists but fails to load is a tool error. Report which config actually applied.
@@ -139,7 +141,7 @@ are available.
 2. Detect the package manager from the lockfile — never guess:
    ```bash
    ls -1 package-lock.json pnpm-lock.yaml yarn.lock bun.lockb bun.lock 2>/dev/null
-   grep -E '"packageManager"' package.json 2>/dev/null
+   rg '"packageManager"' package.json
    ```
    Exactly one lockfile should be present. If several exist, that is a finding
    (the repo builds differently depending on who installs). If none exists,
@@ -156,12 +158,11 @@ are available.
    itself a finding. This scans whatever exists without depending on shell glob
    expansion (unmatched globs abort the command under zsh):
    ```bash
-   grep -E '"engines"' -A3 package.json 2>/dev/null                   # the floor
+   rg -A3 '"engines"' package.json                                    # the floor
    cat .nvmrc 2>/dev/null
    # every other declaration, across whatever config files the repo actually has:
-   grep -rniE 'node-version"?:|node:[0-9]|NODE_VERSION' \
-     --include='*.yml' --include='*.yaml' --include='Dockerfile*' \
-     --include='*.Dockerfile' . 2>/dev/null
+   rg -n -i --hidden 'node-version"?:|node:[0-9]|NODE_VERSION' \
+     -g '*.yml' -g '*.yaml' -g 'Dockerfile*' -g '*.Dockerfile' .
    ```
    Flag any source whose Node version differs from the `engines` floor —
    `Dockerfile` base images, `node-version` in EVERY workflow (`ci`, `release`,
@@ -176,7 +177,7 @@ are available.
 
 5. Ensure all four tools are available; install whichever is missing:
    ```bash
-   command -v semgrep >/dev/null 2>&1 || python3 -m pip install --user semgrep
+   command -v semgrep >/dev/null 2>&1 || brew install semgrep   # Homebrew Python rejects pip --user (PEP 668)
    npx --yes eslint --version >/dev/null 2>&1 || echo "eslint not resolvable — check devDependencies"
    npx --yes knip --version   >/dev/null 2>&1 || echo "knip will be fetched by npx"
    # the audit ships with the package manager; no install needed
@@ -243,9 +244,10 @@ Notes:
   `1` = issues. `0` = clean for all. Every `1` means "parse the findings". ESLint
   `2` needs its cause read from stderr: no config file anywhere is a project
   finding, a config that exists but fails to load is a real tool error.
-- `semgrep --config auto` fetches the community rule packs. Offline, fall back to
-  the local packs `--config p/javascript --config p/typescript --config p/react
-  --config p/nodejs` and say which ran.
+- `semgrep --config auto` fetches the community rule packs from the registry.
+  The named packs (`p/javascript`, `p/typescript`, `p/react`, `p/nodejs`) come
+  from the same registry, so they do not work offline either. Without network,
+  stop and report that semgrep could not run; do not mark the tier clean.
 - ESLint only covers the file types its config targets. Confirm TypeScript files
   are actually linted (`--ext` on legacy configs, or the `files` globs on flat
   config); a green ESLint that never opened a `.ts` file is a false negative.

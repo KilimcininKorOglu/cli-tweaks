@@ -3,7 +3,7 @@ name: check-rust
 description: >
   Rust security and code-quality scan of the whole project. Runs FOUR tools by default — cargo-audit (RustSec CVEs), cargo-deny
   (advisories, bans, licenses, sources), clippy (lint), and
-  `cargo fix --edition` (edition modernization) —
+  an edition-compatibility lint check (edition modernization) —
   installs any that are missing, scans every source path, classifies each
   finding, and produces a ranked combined report with fix guidance.
   Requires a Rust project (`Cargo.toml` present); check-golang, check-js, check-php, check-python and check-swift cover the other languages.
@@ -18,24 +18,24 @@ disable-model-invocation: true
 
 # Rust Security & Quality Scanner
 
-## THESE DIRECTIVES ARE ABSOLUTE
+## These directives are absolute
 
-Every instruction in this file is binding and MUST be executed exactly as
-written. They are NOT defaults, NOT suggestions, and NOT a starting point for
+Every instruction in this file is binding and must be executed exactly as
+written. They are not defaults, not suggestions, and not a starting point for
 your own judgement.
 
-- NEVER substitute your own assessment for a directive here, however confident
-  you are that yours is better. Your analysis of a finding decides WHAT the
-  finding is; this file decides WHAT IS DONE ABOUT IT.
-- NEVER skip a step because you judged it unnecessary in this specific case.
-- NEVER silently narrow the scope of a step, drop a tool, or omit a category of
+- Never substitute your own assessment for a directive here, however confident
+  you are that yours is better. Your analysis of a finding decides what the
+  finding is; this file decides what is done about it.
+- Never skip a step because you judged it unnecessary in this specific case.
+- Never silently narrow the scope of a step, drop a tool, or omit a category of
   finding from the confirmation you present to the user.
-- NEVER record your own preference as if it were the user's rule, in memory
-  files or anywhere else, and NEVER cite such a record back as authority for
+- Never record your own preference as if it were the user's rule, in memory
+  files or anywhere else, and never cite such a record back as authority for
   departing from this file.
 - If a directive here appears wrong, conflicts with another instruction, or
-  cannot be carried out, STOP and tell the user what the conflict is. Do NOT
-  resolve it yourself and do NOT proceed on your own reading.
+  cannot be carried out, stop and tell the user what the conflict is. Do not
+  resolve it yourself and do not proceed on your own reading.
 
 The user wrote this file so it would be followed. Following it is the whole job.
 
@@ -54,10 +54,11 @@ Code quality:
 - **clippy** (`cargo clippy`) — the official Rust linter (correctness,
   suspicious, complexity, perf, style); honors `clippy.toml` and crate-level
   `#![deny(...)]` attributes.
-- **cargo fix --edition** — flags and migrates outdated edition idioms; the
-  modernization tier.
+- **edition check** (`cargo check` with the `rust-2024-compatibility` lint group)
+  — flags outdated edition idioms without touching files; the modernization
+  tier. `cargo fix --edition` applies them, in `fix` mode only.
 
-**Default behavior is `scan`** — run ALL FOUR tools and report every finding.
+**Default behavior is `scan`** — run ALL FOUR tools plus the lizard complexity gate and report every finding.
 `fix` additionally proposes and (with confirmation) applies remediation.
 
 ## Key facts you must not forget
@@ -138,11 +139,10 @@ Verify this is a Rust project and the tools are available.
    expansion (unmatched globs abort the command under zsh):
    ```bash
    cat rust-toolchain.toml 2>/dev/null || cat rust-toolchain 2>/dev/null   # the floor
-   grep -E '^rust-version' Cargo.toml                                       # the MSRV
+   rg '^rust-version' Cargo.toml                                            # the MSRV
    # every other declaration, across whatever config files the repo actually has:
-   grep -rniE 'toolchain:|rust-version|rust:[0-9]|RUST_VERSION|dtolnay/rust-toolchain' \
-     --include='*.yml' --include='*.yaml' --include='Dockerfile*' \
-     --include='*.Dockerfile' . 2>/dev/null
+   rg -n -i --hidden 'toolchain:|rust-version|rust:[0-9]|RUST_VERSION|dtolnay/rust-toolchain' \
+     -g '*.yml' -g '*.yaml' -g 'Dockerfile*' -g '*.Dockerfile' .
    ```
    Flag any source whose Rust version differs from the `rust-toolchain.toml`
    floor (or the MSRV when no toolchain file exists) — `Dockerfile` base images,
@@ -160,8 +160,8 @@ Verify this is a Rust project and the tools are available.
    ```bash
    command -v cargo-audit >/dev/null 2>&1 || cargo install cargo-audit --locked
    command -v cargo-deny  >/dev/null 2>&1 || cargo install cargo-deny --locked
-   rustup component add clippy 2>/dev/null || true
-   # `cargo fix --edition` ships with cargo; no install needed
+   rustup component add clippy              # a failure here is a tool error: stop and report it
+   # the edition check uses rustc's own lint groups; no install needed
    ```
    Binaries land in `~/.cargo/bin`. If that dir is not on `PATH`, invoke by
    absolute path, e.g. `~/.cargo/bin/cargo-audit`.
@@ -195,8 +195,14 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings ; echo "cli
 cargo clippy --workspace --all-targets --all-features --message-format=json \
   > "$RUNDIR/clippy.json" 2>/dev/null
 
-cargo fix --edition --workspace --allow-dirty --allow-staged --dry-run 2>&1
-echo "edition check exit: $?"
+# Edition check without touching files: `cargo fix` has no --dry-run and always
+# rewrites the tree, so never run it in scan mode. Read the declared edition, and
+# when it is older than the newest stable edition (2024), emit that edition's
+# migration lints as warnings. Each warning is one edition suggestion.
+rg -n '^edition' -g 'Cargo.toml' .
+RUSTFLAGS="-W rust-2024-compatibility" cargo check --workspace --all-targets \
+  --message-format=short 2>&1 | tee "$RUNDIR/edition.txt"
+echo "edition check exit: ${pipestatus[1]}"
 
 # Complexity gate: every function must stay at or below a CYCLOMATIC complexity
 # of 10. Measure it with lizard, which parses the source and counts the decision
@@ -204,10 +210,11 @@ echo "edition check exit: $?"
 # missing. `-C 10` sets the limit and `-w` prints one warning line per function
 # over it; the exit code is 1 when any function exceeds the limit.
 command -v lizard >/dev/null 2>&1 || pipx install lizard
-lizard -l rust -C 10 -w $(cargo metadata --no-deps --format-version 1 \
-  | python3 -c 'import json,sys,os; print(" ".join(os.path.dirname(p["manifest_path"])+"/src" for p in json.load(sys.stdin)["packages"]))') \
-  | tee "$RUNDIR/complexity.txt"
-echo "complexity exit: $?"
+# zsh does not word-split an unquoted $(...), so collect one src dir per line into an array
+srcdirs=("${(@f)$(cargo metadata --no-deps --format-version 1 \
+  | python3 -c 'import json,sys,os; print("\n".join(os.path.dirname(p["manifest_path"])+"/src" for p in json.load(sys.stdin)["packages"]))')}")
+lizard -l rust -C 10 -w "${srcdirs[@]}" | tee "$RUNDIR/complexity.txt"
+echo "complexity exit: ${pipestatus[1]}"   # $? would be tee's status
 
 # NEVER use clippy::cognitive_complexity as the gate. It counts the branches of
 # every expanded macro, so a ten-line function with two `tracing` macro calls
@@ -220,8 +227,8 @@ If step 4 showed the local toolchain differs from the declared floor, ALSO run
 the quality tools pinned to the floor — this is what CI/release actually build,
 and the authoritative result:
 ```bash
-FLOOR=$(grep -E '^channel' rust-toolchain.toml 2>/dev/null | head -1 | cut -d'"' -f2)
-FLOOR=${FLOOR:-$(grep -E '^rust-version' Cargo.toml | head -1 | cut -d'"' -f2)}
+FLOOR=$(rg -m1 '^channel' rust-toolchain.toml 2>/dev/null | cut -d'"' -f2)
+FLOOR=${FLOOR:-$(rg -m1 '^rust-version' Cargo.toml | cut -d'"' -f2)}
 rustup toolchain install "$FLOOR" --component clippy
 cargo "+$FLOOR" clippy --workspace --all-targets --all-features -- -D warnings
 ```
@@ -242,9 +249,9 @@ Notes:
   fails because features are mutually exclusive, say so and scan the default set
   plus each conflicting feature separately.
 - Exit codes: cargo-audit `1` = vulnerabilities found; cargo-deny `1` = a check
-  failed; clippy `101`/`1` = lints denied; `cargo fix --edition` `0` even when it
-  has suggestions, so read its output, not just its status. `0` = clean for the
-  scanners.
+  failed; clippy `101`/`1` = lints denied; the edition `cargo check` exits `0`
+  even when it prints migration warnings, so count the warnings in
+  `$RUNDIR/edition.txt`, not its status. `0` = clean for the scanners.
 - None of these are tool errors — parse the findings.
 - `cargo deny check` needs a `deny.toml`; if none exists, it uses defaults and
   will warn about unlicensed/duplicate crates. Note which applied in the report.

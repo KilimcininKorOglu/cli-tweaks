@@ -17,24 +17,24 @@ disable-model-invocation: true
 
 # Go Security & Quality Scanner
 
-## THESE DIRECTIVES ARE ABSOLUTE
+## These directives are absolute
 
-Every instruction in this file is binding and MUST be executed exactly as
-written. They are NOT defaults, NOT suggestions, and NOT a starting point for
+Every instruction in this file is binding and must be executed exactly as
+written. They are not defaults, not suggestions, and not a starting point for
 your own judgement.
 
-- NEVER substitute your own assessment for a directive here, however confident
-  you are that yours is better. Your analysis of a finding decides WHAT the
-  finding is; this file decides WHAT IS DONE ABOUT IT.
-- NEVER skip a step because you judged it unnecessary in this specific case.
-- NEVER silently narrow the scope of a step, drop a tool, or omit a category of
+- Never substitute your own assessment for a directive here, however confident
+  you are that yours is better. Your analysis of a finding decides what the
+  finding is; this file decides what is done about it.
+- Never skip a step because you judged it unnecessary in this specific case.
+- Never silently narrow the scope of a step, drop a tool, or omit a category of
   finding from the confirmation you present to the user.
-- NEVER record your own preference as if it were the user's rule, in memory
-  files or anywhere else, and NEVER cite such a record back as authority for
+- Never record your own preference as if it were the user's rule, in memory
+  files or anywhere else, and never cite such a record back as authority for
   departing from this file.
 - If a directive here appears wrong, conflicts with another instruction, or
-  cannot be carried out, STOP and tell the user what the conflict is. Do NOT
-  resolve it yourself and do NOT proceed on your own reading.
+  cannot be carried out, stop and tell the user what the conflict is. Do not
+  resolve it yourself and do not proceed on your own reading.
 
 The user wrote this file so it would be followed. Following it is the whole job.
 
@@ -50,12 +50,12 @@ Security:
 Code quality:
 - **golangci-lint** (`github.com/golangci/golangci-lint/v2`) — aggregated linters
   (errcheck, unused, staticcheck, etc.); honors any `.golangci.*` config.
-- **modernize** (`golang.org/x/tools/gopls/internal/analysis/modernize`) — flags
+- **modernize** (`golang.org/x/tools/go/analysis/passes/modernize`) — flags
   outdated idioms replaceable with modern Go equivalents.
 - **gocyclo** (`github.com/fzipp/gocyclo`) — the cyclomatic complexity gate; every
   function must stay at or below 10.
 
-**Default behavior is `scan`** — run ALL FOUR tools and report every finding.
+**Default behavior is `scan`** — run ALL FOUR tools plus the gocyclo gate and report every finding.
 `fix` additionally proposes and (with confirmation) applies remediation.
 
 ## Key facts you must not forget
@@ -125,11 +125,10 @@ Verify this is a Go project and the tool is available.
    whatever exists without depending on shell glob expansion (unmatched globs
    abort the command under zsh):
    ```bash
-   grep -E '^(go|toolchain) ' go.mod                    # the floor
+   rg '^(go|toolchain) ' go.mod                         # the floor
    # every other declaration, across whatever config files the repo actually has:
-   grep -rniE 'go-version"?:|golang:[0-9]|GO_VERSION|GOTOOLCHAIN|golang\.org/dl/go' \
-     --include='*.yml' --include='*.yaml' --include='Dockerfile*' \
-     --include='*.Dockerfile' --include='Makefile*' --include='*.mk' . 2>/dev/null
+   rg -n -i --hidden 'go-version"?:|golang:[0-9]|GO_VERSION|GOTOOLCHAIN|golang\.org/dl/go' \
+     -g '*.yml' -g '*.yaml' -g 'Dockerfile*' -g '*.Dockerfile' -g 'Makefile*' -g '*.mk' .
    ```
    Flag any source whose Go version differs from the `go.mod` floor —
    `Dockerfile` base images, `go-version` / `go-version-file` in every workflow
@@ -194,7 +193,7 @@ gosec -fmt=json -out="$RUNDIR/gosec.json" -quiet ./... ; echo "gosec exit: $?"
 
 # --- Code quality ---
 golangci-lint run ./... ; echo "golangci exit: $?"    # exit 1 if issues
-go run golang.org/x/tools/gopls/internal/analysis/modernize/cmd/modernize@latest ./... ; echo "modernize exit: $?"
+go run golang.org/x/tools/go/analysis/passes/modernize/cmd/modernize@latest ./... ; echo "modernize exit: $?"
 
 # Cyclomatic complexity gate: every function must stay at or below 10.
 # gocyclo prints one line per function ABOVE the threshold, so any output is a finding.
