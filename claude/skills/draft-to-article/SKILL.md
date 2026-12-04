@@ -82,7 +82,7 @@ Every article needs a moment where the specific topic connects to broader implic
 ### Closing
 
 End with one of:
-- A concrete story or anecdote that crystallizes the thesis
+- A concrete story or anecdote from the draft that crystallizes the thesis (never invent one)
 - A framework or checklist the reader can immediately apply
 - A thesis restatement with forward-looking implications
 
