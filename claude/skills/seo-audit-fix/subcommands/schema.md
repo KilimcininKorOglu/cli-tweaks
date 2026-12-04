@@ -32,8 +32,8 @@ The `sameAs` property is the single most impactful schema element for GEO. It cr
    | Person (author) + sameAs | 20         | E-E-A-T author authority           |
    | Article + author link    | 15         | Content attribution for citation   |
    | Business-type specific   | 15         | SaaS/Local/E-commerce/Publisher    |
-   | WebSite + SearchAction   | 10         | Site-level signals                 |
-   | speakable                | 10         | Voice/AI assistant citation target |
+   | WebSite (name, url)      | 10         | Site-level identity                |
+   | speakable                | 10         | Beta Google Home markup (US English) |
    | BreadcrumbList           | 5          | Navigation context                 |
    | knowsAbout               | 5          | Expertise signals                  |
 
@@ -58,13 +58,13 @@ The `sameAs` property is the single most impactful schema element for GEO. It cr
    - Are required properties present?
    - Are values actual content (not placeholder/empty)?
    - Is JSON-LD well-formed?
-   - Are there deprecated schemas? (HowTo, FAQPage lost rich results support in 2023-2024)
+   - Are there schemas without a Google feature? Google stopped showing the HowTo rich result in September 2023, the sitelinks search box (`WebSite` with `SearchAction`) in November 2024, and the FAQ rich result on May 7, 2026. Report them as "no search feature", not as errors.
 
 5. **Score calculation** (0-100): Sum GEO points from detected schemas (full coverage totals 100; cap at 100).
 
 6. **Generate missing schemas** as copy-paste JSON-LD based on business type:
 
-   - **All sites**: Organization + sameAs, WebSite + SearchAction
+   - **All sites**: Organization + sameAs, WebSite (name and url only)
    - **SaaS**: SoftwareApplication
    - **Local business**: LocalBusiness with geo coordinates
    - **E-commerce**: Product with offers and reviews
@@ -126,7 +126,7 @@ The `sameAs` property is the single most impactful schema element for GEO. It cr
 ## Important Notes
 
 - `sameAs` URLs must point to YOUR entity, not generic pages. Verify each link.
-- `speakable` marks content sections AI assistants should quote — add it to your most citable passages (pairs with citability analysis).
+- `speakable` is a beta Google feature for Google Home devices set to English in the U.S. No AI search product documents that it reads this markup, so add it only for that Google use.
 - `knowsAbout` on Person schemas strengthens E-E-A-T signals for author entities.
-- HowTo and FAQPage schemas lost Google rich results but still provide structured signals to AI systems — keep them if they exist, but don't add new ones.
+- Google no longer shows rich results for HowTo or FAQPage. Keep existing markup when it matches visible page content, and do not add new markup for a search benefit.
 - **Local mode is a lower bound:** a static file scan sees only JSON-LD written literally in source. Schema injected at runtime (Next.js `<Head>` / Metadata API, CMS plugins, `react-helmet`) is invisible locally — report the local score as a floor and recommend confirming against the live URL.

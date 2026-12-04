@@ -166,7 +166,7 @@ Use JSON-LD in a `<script type="application/ld+json">` block. The values must ma
 
 - Add `aggregateRating` to a product only when the page shows the real reviews it is computed from.
 - Add `Organization` markup (`name`, `url`, `logo`, `sameAs`) once, on the home page.
-- Google no longer shows the FAQ rich result in search. It limited it to well-known government and health sites in 2023 and stopped showing it in 2026. Existing `FAQPage` markup does no harm, but do not add it for a search benefit.
+- Google no longer shows the FAQ rich result in search: it stopped on May 7, 2026. Existing `FAQPage` markup does no harm, but do not add it for a search benefit.
 - Check every page type with the Rich Results Test and the Schema Markup Validator. A markup block that is not valid JSON, or a required property that is missing, is a finding.
 
 ### Mobile and performance

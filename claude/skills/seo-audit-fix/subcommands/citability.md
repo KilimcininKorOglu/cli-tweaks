@@ -16,7 +16,7 @@ The "GEO: Generative Engine Optimization" research (Aggarwal et al., Princeton +
 - **Answer-shaped** (directly answers an implicit question)
 - **Concise** (tight, single-idea passages extract more cleanly than long ones)
 
-In the paper's experiments, rewriting content along these lines produced measurable visibility gains (up to ~40%). Treat passage length as a guideline, not a fixed target — there is no proven "optimal word count."
+The paper measured visibility changes only in its own experiments, and no AI product publishes how it picks sources. Treat passage length as a guideline, not a fixed target — there is no proven "optimal word count."
 
 ## Scoring Categories
 

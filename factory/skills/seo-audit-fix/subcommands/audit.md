@@ -66,7 +66,7 @@ Each agent returns a category score (0-100) and top findings. The 7 agents map o
 4. Classify all findings by severity:
    - **Critical**: Blocks AI visibility entirely (all Tier 1 crawlers blocked, no SSR, no structured data)
    - **High**: Significantly reduces AI citation potential (poor citability, missing sameAs, broken schema)
-   - **Medium**: Missed optimization opportunity (no llms.txt, weak E-E-A-T signals, no speakable markup)
+   - **Medium**: Missed optimization opportunity (no llms.txt, weak E-E-A-T signals)
    - **Low**: Polish items (suboptimal passage length, missing alt tags, thin content pages)
 
 ## Output Format

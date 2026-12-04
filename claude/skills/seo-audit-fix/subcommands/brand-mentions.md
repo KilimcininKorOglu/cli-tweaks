@@ -1,6 +1,6 @@
 # Brand Mentions on AI-Cited Platforms
 
-Analyze brand presence and authority across platforms that AI systems use as training data and citation sources. Unlinked brand mentions now outperform traditional backlinks for AI search visibility.
+Analyze brand presence and authority across platforms that AI systems use as training data and citation sources. In Ahrefs data, brand mentions correlate more strongly with AI search visibility than backlinks do.
 
 ## Command
 

@@ -22,7 +22,7 @@ These crawlers power live AI search. Blocking them removes your site from AI-gen
 | ClaudeBot        | `ClaudeBot`        | Claude (crawl/index)    | Anthropic's main crawler                 |
 | Claude-User      | `Claude-User`      | Claude browse mode      | User-initiated browsing                  |
 | Claude-SearchBot | `Claude-SearchBot` | Claude search           | Anthropic search features                |
-| PerplexityBot    | `PerplexityBot`    | Perplexity AI           | Strong AI referral traffic               |
+| PerplexityBot    | `PerplexityBot`    | Perplexity AI           | Perplexity answer engine                 |
 
 ### Tier 2 — Recommended (Broader Ecosystem)
 
@@ -115,4 +115,4 @@ These crawl for model training, not live search. Blocking has no immediate searc
 - Blocking `Google-Extended` does NOT affect Google Search ranking — it only controls Gemini/AI training. This is a common misconception.
 - `User-agent: *` with `Disallow: /` blocks ALL crawlers unless specific overrides exist.
 - Some sites block AI crawlers defensively. Recommend allowing Tier 1 crawlers if the business benefits from AI search traffic.
-- `PerplexityBot` generates the highest quality referral traffic among AI crawlers — prioritize allowing it.
+- `PerplexityBot` is the crawler of the Perplexity answer engine. Allow it when you want your pages to appear in Perplexity answers.
