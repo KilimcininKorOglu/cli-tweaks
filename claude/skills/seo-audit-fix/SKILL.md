@@ -13,7 +13,7 @@ metadata:
   author: KilimcininKorOglu
   version: "1.0.0"
   category: web
-argument-hint: "[scan | ai | audit | citability | crawlers | llmstxt | brands | schema | technical | content | fix] <url | path>"
+argument-hint: "[scan | classic | ai | audit | citability | crawlers | llmstxt | brands | schema | technical | content | fix] <url | path>"
 ---
 
 # SEO audit and fix
@@ -23,8 +23,9 @@ Checks how well a site can be crawled, indexed and shown in classic web search, 
 ## Usage
 
 ```bash
-/seo-audit-fix <url|path>             # Classic scan, then the AI sweep, one report
-/seo-audit-fix scan <url|path>        # Classic checks only
+/seo-audit-fix <url|path>             # Full sweep: classic checks, then the seven AI analyses, one report
+/seo-audit-fix scan <url|path>        # Full sweep, same as above
+/seo-audit-fix classic <url|path>     # Classic checks only
 /seo-audit-fix ai <url|path>          # AI sweep only (the seven AI analyses, then the composite score)
 /seo-audit-fix audit <url|path>       # Same coverage as `ai`, dispatched as parallel subagents
 /seo-audit-fix citability <url|path>  # AI citation readiness scoring
@@ -49,19 +50,19 @@ The argument is a live URL (`https://example.com`) or a local project path (`.`,
 
 The first token after `/seo-audit-fix` selects the mode:
 
-- A known keyword (`scan`, `ai`, `audit`, `citability`, `crawlers`, `llmstxt`, `brands`, `schema`, `technical`, `content`, `fix`) runs that subcommand. Read its file in `subcommands/` first: `scan.md`, `audit.md`, `citability.md`, `crawlers.md`, `llmstxt.md`, `brand-mentions.md` (for `brands`), `schema.md`, `technical.md`, `content.md`, `fix.md`. The `ai` keyword needs no file of its own: it runs the AI sweep below.
+- A known keyword (`scan`, `classic`, `ai`, `audit`, `citability`, `crawlers`, `llmstxt`, `brands`, `schema`, `technical`, `content`, `fix`) runs that subcommand. Read its file in `subcommands/` first: `classic.md`, `audit.md`, `citability.md`, `crawlers.md`, `llmstxt.md`, `brand-mentions.md` (for `brands`), `schema.md`, `technical.md`, `content.md`, `fix.md`. The `scan` and `ai` keywords need no file of their own: `scan` runs the full sweep below, and `ai` runs its AI steps.
 - Anything else is the target. Run the full sweep below.
-- No argument: run the full sweep against `.` in Local mode.
+- No argument, or `scan` with no target: run the full sweep against `.` in Local mode.
 
 A keyword always wins: `/seo-audit-fix content` runs the content subcommand, not a sweep of a directory named `content`. To sweep such a path, name it explicitly: `/seo-audit-fix ./content`.
 
-## Full sweep (default mode)
+## Full sweep (default mode and `scan`)
 
 Run these steps yourself, one after another, in this order. Do not launch subagents, and do not drop a step because an earlier one looked healthy.
 
 | # | Step | File | Why it sits here |
 |---|------|------|------------------|
-| 0 | classic scan | `scan.md` | Indexing and crawl blocks decide what every later step can see |
+| 0 | `classic` | `classic.md` | Indexing and crawl blocks decide what every later step can see |
 | 1 | `crawlers` | `crawlers.md` | AI access gates everything else, so a total block reframes every later score |
 | 2 | `llmstxt` | `llmstxt.md` | Second control file, read from the same place as robots.txt |
 | 3 | `technical` | `technical.md` | Rendering decides what later steps can even see |
@@ -70,7 +71,7 @@ Run these steps yourself, one after another, in this order. Do not launch subage
 | 6 | `content` | `content.md` | E-E-A-T judgement, reuses the same page set |
 | 7 | `brands` | `brand-mentions.md` | Off-site and slowest, so it never delays the on-site findings |
 
-The `ai` keyword runs steps 1 to 7 only.
+The `scan` keyword runs every step, 0 to 7. The `classic` keyword runs step 0 only. The `ai` keyword runs steps 1 to 7 only.
 
 Sweep rules:
 
@@ -78,7 +79,7 @@ Sweep rules:
 - Print each step's score and top findings as that step finishes. A later failure must not lose earlier work.
 - If a step fails, record `Unable to assess - <reason>` for that area and continue. Never abort the sweep.
 - After step 7, produce the AI composite with the Phase 3 rules in [subcommands/audit.md](subcommands/audit.md): the same 6 categories, the same weights, the same business-type shift and the same Local-mode exclude-and-renormalize ordering.
-- Report the classic findings from step 0 by severity as `scan.md` defines them, and the AI categories by score. One report holds both.
+- Report the classic findings from step 0 by severity as `classic.md` defines them, and the AI categories by score. One report holds both.
 - The sweep is read-only. Use `fix` to change anything.
 
 The `ai` sweep and `audit` cover the same seven analyses and produce the same composite. `audit` dispatches them as parallel subagents after a discovery pass, so it is faster. The sweep runs them in one context, so each step can use what the earlier steps found. Choose `audit` for speed and the sweep for depth.

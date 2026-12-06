@@ -1,6 +1,6 @@
 # Technical SEO for AI
 
-Audit the technical foundations that affect AI crawler access and content extraction. Page speed, crawlability, canonical, sitemap and mobile checks belong to the classic `scan` subcommand (`scan.md`), so this subcommand does not repeat them.
+Audit the technical foundations that affect AI crawler access and content extraction. Page speed, crawlability, canonical, sitemap and mobile checks belong to the `classic` subcommand (`classic.md`), so this subcommand does not repeat them.
 
 ## Command
 
@@ -116,5 +116,5 @@ Excluded categories (Local mode): [name and reason, or "None"]
 
 - SSR issues are the #1 technical blocker for AI visibility. Flag prominently.
 - This is a static analysis from the HTML response, not a Lighthouse audit. It assesses what AI crawlers see, not browser performance.
-- Page speed, sitemap, canonical and mobile findings come from `scan.md`. Do not report them twice.
+- Page speed, sitemap, canonical and mobile findings come from `classic.md`. Do not report them twice.
 - Google-Extended blocking does NOT affect Google Search ranking. Only affects Gemini and AI Overviews.

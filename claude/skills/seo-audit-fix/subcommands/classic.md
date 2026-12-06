@@ -1,9 +1,9 @@
-# Classic scan
+# Classic checks
 
-Checks how well a site can be crawled, indexed and shown in classic web search, and reports what to change. The AI search checks are the other subcommands of this skill (`crawlers`, `llmstxt`, `technical`, `schema`, `citability`, `content`, `brands`).
+Checks how well a site can be crawled, indexed and shown in classic web search, and reports what to change. The AI search checks are the other subcommands of this skill (`crawlers`, `llmstxt`, `technical`, `schema`, `citability`, `content`, `brands`). This file is step 0 of the full sweep, so `scan` runs it together with all seven AI analyses; the `classic` keyword runs it alone.
 
 ```bash
-/seo-audit-fix scan <url|path>
+/seo-audit-fix classic <url|path>
 ```
 
 The rules in SKILL.md apply: report only measured findings, and this subcommand changes nothing. Resolve the target with the SKILL.md **Input modes** table. The phases below use the evidence from that target, plus a running dev server when one exists.
