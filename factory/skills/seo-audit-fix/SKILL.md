@@ -13,7 +13,7 @@ version: "1.0.0"
 metadata:
   author: KilimcininKorOglu
   category: web
-argument-hint: "[scan | classic | ai | audit | citability | crawlers | llmstxt | brands | schema | technical | content | fix] <url | path>"
+argument-hint: "[scan | classic | ai | citability | crawlers | llmstxt | brands | schema | technical | content | fix] <url | path>"
 ---
 
 # SEO audit and fix
@@ -27,7 +27,6 @@ Checks how well a site can be crawled, indexed and shown in classic web search, 
 /seo-audit-fix scan <url|path>        # Full sweep, same as above
 /seo-audit-fix classic <url|path>     # Classic checks only
 /seo-audit-fix ai <url|path>          # AI sweep only (the seven AI analyses, then the composite score)
-/seo-audit-fix audit <url|path>       # Same coverage as `ai`, dispatched as parallel subagents
 /seo-audit-fix citability <url|path>  # AI citation readiness scoring
 /seo-audit-fix crawlers <url|path>    # AI crawler access check (robots.txt)
 /seo-audit-fix llmstxt <url|path>     # llms.txt analysis or generation
@@ -45,12 +44,13 @@ The argument is a live URL (`https://example.com`) or a local project path (`.`,
 - Report only what you measured on the target. Every finding names the command, the file and line, or the response header that shows it.
 - Google publishes no weights for its ranking signals, and no AI product publishes how it picks sources. Never write that a change gives a percentage gain, a ranking boost or more AI traffic. Write what the change fixes, such as "the page can be indexed" or "the AI crawler can read the page". The 0-100 scores in this skill are review rubrics for ranking findings, not predictions.
 - Every subcommand is read-only except `fix`. `fix` edits project files of a local path. It never changes a live site and never changes server or DNS settings.
+- Never launch subagents. Every mode runs its steps yourself, in this one context, one after another.
 
 ## Routing
 
 The first token after `/seo-audit-fix` selects the mode:
 
-- A known keyword (`scan`, `classic`, `ai`, `audit`, `citability`, `crawlers`, `llmstxt`, `brands`, `schema`, `technical`, `content`, `fix`) runs that subcommand. Read its file in `subcommands/` first: `classic.md`, `audit.md`, `citability.md`, `crawlers.md`, `llmstxt.md`, `brand-mentions.md` (for `brands`), `schema.md`, `technical.md`, `content.md`, `fix.md`. The `scan` and `ai` keywords need no file of their own: `scan` runs the full sweep below, and `ai` runs its AI steps.
+- A known keyword (`scan`, `classic`, `ai`, `citability`, `crawlers`, `llmstxt`, `brands`, `schema`, `technical`, `content`, `fix`) runs that subcommand. Read its file in `subcommands/` first: `classic.md`, `citability.md`, `crawlers.md`, `llmstxt.md`, `brand-mentions.md` (for `brands`), `schema.md`, `technical.md`, `content.md`, `fix.md`. The `scan` and `ai` keywords need no file of their own: `scan` runs the full sweep below, and `ai` runs its AI steps.
 - Anything else is the target. Run the full sweep below.
 - No argument, or `scan` with no target: run the full sweep against `.` in Local mode.
 
@@ -76,13 +76,12 @@ The `scan` keyword runs every step, 0 to 7. The `classic` keyword runs step 0 on
 Sweep rules:
 
 - Read each subcommand file before running its step. Never work from memory of what a subcommand does.
+- Before step 1, run the Discovery section of [subcommands/composite.md](subcommands/composite.md) once. Steps 1 to 7 reuse its page set, so each step can use what the earlier steps found.
 - Print each step's score and top findings as that step finishes. A later failure must not lose earlier work.
 - If a step fails, record `Unable to assess - <reason>` for that area and continue. Never abort the sweep.
-- After step 7, produce the AI composite with the Phase 3 rules in [subcommands/audit.md](subcommands/audit.md): the same 6 categories, the same weights, the same business-type shift and the same Local-mode exclude-and-renormalize ordering.
+- After step 7, produce the AI composite with the Synthesis rules in [subcommands/composite.md](subcommands/composite.md): the same 6 categories, the same weights, the same business-type shift and the same Local-mode exclude-and-renormalize ordering.
 - Report the classic findings from step 0 by severity as `classic.md` defines them, and the AI categories by score. One report holds both.
 - The sweep is read-only. Use `fix` to change anything.
-
-The `ai` sweep and `audit` cover the same seven analyses and produce the same composite. `audit` dispatches them as parallel subagents after a discovery pass, so it is faster. The sweep runs them in one context, so each step can use what the earlier steps found. Choose `audit` for speed and the sweep for depth.
 
 ## AI composite score
 
@@ -107,7 +106,7 @@ In Local mode, any category whose source is not in the repo (CMS-driven content,
 
 ## Business type detection
 
-The AI composite shifts its weights by site type (the shifts are in `audit.md`). Detect the type from these signals:
+The AI composite shifts its weights by site type (the shifts are in `composite.md`). Detect the type from these signals:
 
 | Type | Signals | Adjusted focus |
 |------|---------|----------------|

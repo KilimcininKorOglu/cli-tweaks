@@ -134,7 +134,7 @@ Does the site consistently cover this topic?
 
 ## Analysis Procedure
 
-1. **Get the content.** Web mode: WebFetch the page and extract main content, author info, dates, and structured data. Local mode (see SKILL.md Input Modes): Read the content/template files (`*.md`, `*.mdx`, `*.html`, component templates) plus author/date front-matter. If the page's content is not in the repo — it loads from a CMS or API at runtime — there is nothing to assess locally: report "Content not in repo — run against the live URL" and stop (standalone there is no composite); within a full audit, exclude this category rather than scoring it 0.
+1. **Get the content.** Web mode: WebFetch the page and extract main content, author info, dates, and structured data. Local mode (see SKILL.md Input Modes): Read the content/template files (`*.md`, `*.mdx`, `*.html`, component templates) plus author/date front-matter. If the page's content is not in the repo — it loads from a CMS or API at runtime — there is nothing to assess locally: report "Content not in repo — run against the live URL" and stop (standalone there is no composite); within a full sweep, exclude this category rather than scoring it 0.
 
 2. **Score each E-E-A-T dimension** (0-100) based on the criteria above.
 

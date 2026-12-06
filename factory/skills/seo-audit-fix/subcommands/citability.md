@@ -89,7 +89,7 @@ Does the content offer something AI can only get here?
 
 ## Analysis Procedure
 
-1. **Get the content.** Web mode: WebFetch the page and extract the main content body (ignore nav, footer, sidebar). Local mode (see SKILL.md Input Modes): Read the content/template file (`*.md`, `*.mdx`, `*.html`) for the page and extract the main body. If the page's content is not in the repo — it loads from a CMS or API at runtime — report "Content not in repo — run against the live URL" and stop (standalone there is no composite); within a full audit, exclude citability rather than scoring it 0.
+1. **Get the content.** Web mode: WebFetch the page and extract the main content body (ignore nav, footer, sidebar). Local mode (see SKILL.md Input Modes): Read the content/template file (`*.md`, `*.mdx`, `*.html`) for the page and extract the main body. If the page's content is not in the repo — it loads from a CMS or API at runtime — report "Content not in repo — run against the live URL" and stop (standalone there is no composite); within a full sweep, exclude citability rather than scoring it 0.
 
 2. **Segment into passages** at heading boundaries. Each section under a heading is one passage.
 

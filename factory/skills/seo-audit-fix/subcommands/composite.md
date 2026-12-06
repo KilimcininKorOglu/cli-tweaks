@@ -1,16 +1,8 @@
-# Full GEO Audit
+# AI composite score
 
-Run a comprehensive AI search optimization audit on a website. Produces a composite GEO Score (0-100) across 6 categories using parallel analysis.
+The discovery pass and the composite GEO Score (0-100) across 6 categories that the AI steps of a sweep (`scan`, `ai` and `fix`) share. This file is not a keyword of its own. SKILL.md sends the sweep here twice: run Discovery once before step 1, and Synthesis once after step 7. Every step runs in this one context, one after another; never hand a step to a subagent.
 
-## Command
-
-```bash
-/seo-audit-fix audit <url|path>
-```
-
-## Process
-
-### Phase 1: Discovery (Sequential)
+## Discovery
 
 **Local mode** (argument is a local path — see SKILL.md Input Modes): replace every fetch below with its local equivalent — homepage → the main index/template file via Read + Glob; robots.txt / llms.txt / sitemap.xml → Read from repo root or `public/`/`static/`; page discovery → Glob content/template files instead of crawling the sitemap. Brand mention search still uses WebSearch.
 
@@ -28,32 +20,21 @@ Run a comprehensive AI search optimization audit on a website. Produces a compos
    - Try `Bash(curl -s <domain>/sitemap.xml)` first
    - If no sitemap, extract internal links from homepage
    - Select representative pages: homepage + top content + key landing pages
+   - The `citability` step scores the top 5-10 of these pages passage by passage
 
-### Phase 2: Parallel Analysis
+Steps 1 to 7 reuse this page set and the fetched files instead of fetching them again. Each step returns a category score (0-100) and top findings. In Local mode, each step reads local files per its subcommand's Local Mode section instead of fetching, and returns "Not assessable locally" for any category whose source is not in the repo.
 
-Launch all 7 analysis subagents **in parallel**, each analyzing one dimension. Each subagent receives the Phase 1 discovery data as context.
+## Synthesis
 
-| Agent   | Analysis                                                       | Subcommand Reference |
-|---------|----------------------------------------------------------------|----------------------|
-| Agent 1 | AI Citability — passage-level scoring on top 5-10 pages        | `citability.md`      |
-| Agent 2 | Brand Mentions — platform presence scan                        | `brand-mentions.md`  |
-| Agent 3 | Technical SEO — SSR, CWV, security headers                     | `technical.md`       |
-| Agent 4 | Crawler Access — robots.txt AI crawler rules                   | `crawlers.md`        |
-| Agent 5 | llms.txt — presence and quality                                | `llmstxt.md`         |
-| Agent 6 | Content Quality — E-E-A-T, freshness, topical authority        | `content.md`         |
-| Agent 7 | Structured Data — schema detection, entity recognition, sameAs | `schema.md`          |
+The 7 steps map onto **6 composite categories**: `crawlers` (step 1) and `llmstxt` (step 2) both feed the single Platform category, so the step count never changes the composite formula.
 
-Each agent returns a category score (0-100) and top findings. The 7 agents map onto **6 composite categories**: crawlers (Agent 4) and llms.txt (Agent 5) both feed the single Platform category in Phase 3 — the agent count never changes the composite formula. In Local mode, each agent reads local files per its subcommand's Local Mode section instead of fetching, and returns "Not assessable locally" for any category whose source is not in the repo.
-
-### Phase 3: Synthesis (Sequential)
-
-1. Collect all agent results
+1. Collect the results of steps 1 to 7
 2. Calculate composite GEO Score:
    ```
    GEO = (Citability * 0.25) + (Brand * 0.20) + (Content * 0.20) +
          (Technical * 0.15) + (Schema * 0.10) + (Platform * 0.10)
    ```
-   Platform score = average of the crawler-access score (crawlers.md, Agent 4) and the llms.txt score (llmstxt.md, Agent 5). The composite always has exactly these 6 categories, regardless of how many agents ran.
+   Platform score = average of the crawler-access score (`crawlers.md`, step 1) and the llms.txt score (`llmstxt.md`, step 2). The composite always has exactly these 6 categories.
 
 3. Apply business-type weight adjustments BEFORE the weighted sum — shift the category weights from step 2 by these percentage points (each row nets to zero, so the weights still total 100), then recompute the GEO score with the adjusted weights:
    - SaaS: citability +5, brand -5

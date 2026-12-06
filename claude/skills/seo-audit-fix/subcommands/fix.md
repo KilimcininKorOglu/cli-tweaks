@@ -43,7 +43,7 @@ An out-of-repo finding stays OPEN. It keeps its category non-green, and it appea
 
 Present the fix plan before touching a file:
 
-- Rank it by severity: the classic severities from `classic.md` (blocks indexing, hurts display, improvement) and the Critical, High, Medium, Low definitions from `audit.md` Phase 3 step 4.
+- Rank it by severity: the classic severities from `classic.md` (blocks indexing, hurts display, improvement) and the Critical, High, Medium, Low definitions from `composite.md` Synthesis step 4.
 - Give one line per fix: the file, what changes and which finding it closes. Do not state an expected score gain or ranking effect.
 - Put content edits in their own group, because they change what the site says rather than how it is marked up.
 
