@@ -207,7 +207,7 @@ Launch a subagent with the following instructions:
 
 ### Phase 2: Batched Verify — Judge Exposure Against Purpose
 
-After Phase 1 completes, count numbered resources. If 3 or fewer, use a single subagent. Otherwise split the resources into batches of up to 3 and run them through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
+After Phase 1 completes, count numbered resources. If 3 or fewer, verify them yourself without a subagent. Otherwise split the resources into batches of up to 3 and run them through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 
 > **For each resource, decide whether the declared exposure exceeds its purpose**:
 >
@@ -264,7 +264,7 @@ After all Phase 2 subagents complete:
 
 - Phase 1 returns findings in response — do not write to files.
 - Phase 2 batches run AFTER Phase 1. Phase 3 runs AFTER all batches.
-- Batch size: 3 resources per subagent. If 1-3 total, single subagent. Run the batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
+- Batch size: 3 resources per subagent. If 1-3 total, verify them yourself without a subagent. Run the batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - Read the module caller before judging a module default. A safe default overridden to `public-read` at the call site is a finding against the caller, not the module.
 - A committed `*.tfstate` file is a finding on its own, because state holds resolved secret values.
 - Never run `terraform apply`, `terraform plan`, `kubectl apply`, or `helm install` during this audit. Read the declarations only.

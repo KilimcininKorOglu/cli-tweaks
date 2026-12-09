@@ -147,7 +147,7 @@ Launch a subagent with the following instructions:
 
 After Phase 1 completes, count the numbered candidate sections (`### 1.`, `### 2.`, ...) from Phase 1 findings.
 
-**If 3 or fewer candidates**: Launch a single subagent with all candidates (skip batching).
+**If 3 or fewer candidates**: Verify them yourself in this context with the instructions below (no batching, no subagent).
 
 **If more than 3 candidates**: Split into batches of up to 3 each. Run batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes. Each subagent returns findings in its response (NOT to a file).
 
@@ -225,7 +225,7 @@ After all Phase 2 subagents complete:
 
 - Phase 2 must run AFTER Phase 1 completes -- it depends on the recon output.
 - Phase 3 must run AFTER all Phase 2 batches complete.
-- Batch size is **3 candidates per subagent**. If 1-3 total, use a single subagent.
+- Batch size is **3 candidates per subagent**. If 1-3 total, verify them yourself without a subagent.
 - Run batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - Each batch subagent receives only its assigned candidates, not all findings.
 - **REDACT secrets in output**: Always partially redact secret values (e.g., `AKIA****WXYZ`, `sk_live_****abcd`). Never write full secret values.

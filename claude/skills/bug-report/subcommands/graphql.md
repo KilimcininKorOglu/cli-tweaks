@@ -191,7 +191,7 @@ Launch a subagent with the following instructions:
 
 After Phase 1 completes (and only if both gates passed: GraphQL used and at least one candidate site), count the numbered site sections (`### 1.`, `### 2.`, ...) from Phase 1 findings.
 
-**If 3 or fewer sites**: Launch a single subagent with all sites (skip batching).
+**If 3 or fewer sites**: Verify them yourself in this context with the instructions below (no batching, no subagent).
 
 **If more than 3 sites**: Split into batches of up to 3 each. Run batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes. Each subagent returns findings in its response (NOT to a file).
 

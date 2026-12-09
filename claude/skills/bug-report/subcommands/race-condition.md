@@ -157,7 +157,7 @@ Launch a subagent with the following instructions:
 
 ### Phase 2: Batched Verify — Prove the Window Is Exploitable
 
-After Phase 1 completes, count numbered sequences. If 3 or fewer, use a single subagent. Otherwise split the sequences into batches of up to 3 and run them through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
+After Phase 1 completes, count numbered sequences. If 3 or fewer, verify them yourself without a subagent. Otherwise split the sequences into batches of up to 3 and run them through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 
 > **For each sequence, answer these in order**:
 >
@@ -213,7 +213,7 @@ After all Phase 2 subagents complete:
 
 - Phase 1 returns findings in response — do not write to files.
 - Phase 2 batches run AFTER Phase 1. Phase 3 runs AFTER all batches.
-- Batch size: 3 sequences per subagent. If 1-3 total, single subagent. Run the batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
+- Batch size: 3 sequences per subagent. If 1-3 total, verify them yourself without a subagent. Run the batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - A transaction alone is not a guard. `BEGIN` plus a plain `SELECT` still reads a stale value under `READ COMMITTED`.
 - An `async`/`await` handler yields at every I/O call, so a single-threaded runtime interleaves requests inside the window.
 - Never prove a race by firing concurrent requests at a running system. Prove it from the code path and describe the interleaving.

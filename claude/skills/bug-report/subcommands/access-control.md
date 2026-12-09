@@ -129,7 +129,7 @@ Launch a subagent with the following instructions:
 
 After Phase 1 completes, count the total numbered items from both Part A (endpoints) and Part B (IDOR candidates).
 
-**If 3 or fewer items total**: Launch a single subagent with all items (skip batching).
+**If 3 or fewer items total**: Verify them yourself in this context with the instructions below (no batching, no subagent).
 
 **If more than 3 items**: Split into batches of up to 3 each. Run batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes. Each subagent returns findings in its response (NOT to a file).
 
@@ -204,7 +204,7 @@ After all Phase 2 subagents complete:
 
 - Phase 1 returns findings in response — do not write to files.
 - Phase 2 batches run AFTER Phase 1 completes. Phase 3 runs AFTER all batches complete.
-- Batch size is **3 items per subagent**. If 1-3 total, use a single subagent. Run batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
+- Batch size is **3 items per subagent**. If 1-3 total, verify them yourself without a subagent. Run batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - Trace the full code path: route → middleware → controller → service → data access.
 - Middleware order matters: middleware registered AFTER the route handler does not protect it.
 - A missing check on one HTTP method (e.g., DELETE) is a full vulnerability even if GET is protected.
