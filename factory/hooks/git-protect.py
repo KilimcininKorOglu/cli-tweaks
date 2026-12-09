@@ -53,6 +53,7 @@ MUTATORS = {"rm", "mv", "cp", "tee", "truncate", "install", "dd", "ln", "sed", "
 GLOB_CHARS = "*?["
 GIT_TIMEOUT_SECONDS = 5
 TOP_LEVELS = {}
+IGNORE_CASE = {}
 
 # Options that take the next token as their value, per subcommand. The value is
 # a message, a commit or a mode, never a path to check.
@@ -258,17 +259,28 @@ def matchKind(path, entry, rel=None):
     return floatingKind(target, pattern)
 
 
-def protectedEntry(path, entries, rel=None):
+def foldCase(text, ignoreCase):
+    """Lowercase text when case is ignored; None stays None."""
+    if ignoreCase and text is not None:
+        return text.lower()
+    return text
+
+
+def protectedEntry(path, entries, rel=None, ignoreCase=False):
     """Return the gitignore entry that excludes this path, else ''.
 
     The last matching pattern wins. A `!` pattern re-includes the path, but a
-    path under an excluded directory stays excluded, as in git.
+    path under an excluded directory stays excluded, as in git. With
+    ignoreCase, letter case is folded, as git does under core.ignorecase.
     """
+    path = foldCase(path, ignoreCase)
+    rel = foldCase(rel, ignoreCase)
     byPath = ""
     byParent = ""
     for entry in entries:
         negated = entry.startswith("!")
-        kind = matchKind(path, entry[1:] if negated else entry, rel)
+        pattern = entry[1:] if negated else entry
+        kind = matchKind(path, foldCase(pattern, ignoreCase), rel)
         if kind == "parent":
             byParent = "" if negated else entry
         elif kind == "path":
@@ -375,6 +387,31 @@ def repoTopLevel(cwd):
     return TOP_LEVELS[cwd]
 
 
+def repoIgnoresCase(cwd):
+    """Return True when git folds letter case for cwd (core.ignorecase).
+
+    An unset value is false, as in git. A failed lookup returns True, because
+    folding blocks more paths and this hook fails closed.
+    """
+    if cwd not in IGNORE_CASE:
+        try:
+            result = subprocess.run(
+                ["git", "config", "--type=bool", "--get", "core.ignorecase"],
+                cwd=cwd,
+                capture_output=True,
+                text=True,
+                timeout=GIT_TIMEOUT_SECONDS,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            IGNORE_CASE[cwd] = True
+            return True
+        if result.returncode == 1:
+            IGNORE_CASE[cwd] = False
+        else:
+            IGNORE_CASE[cwd] = result.returncode != 0 or result.stdout.strip() == "true"
+    return IGNORE_CASE[cwd]
+
+
 def repoRelative(path, cwd):
     """Return the path relative to the repository root, or None outside it."""
     top = repoTopLevel(cwd)
@@ -390,7 +427,9 @@ def repoRelative(path, cwd):
 def checkOperands(subcommand, operands, entries, cwd):
     """Return the reason one operand names a protected path, else ''."""
     for operand in operands:
-        entry = protectedEntry(operand, entries, repoRelative(operand, cwd))
+        entry = protectedEntry(
+            operand, entries, repoRelative(operand, cwd), repoIgnoresCase(cwd)
+        )
         if entry:
             return f"`git {subcommand}` touches `{operand}`, covered by the gitignore entry `{entry}`"
     return ""
@@ -479,22 +518,23 @@ def checkGlobalIgnoreWrite(command, words):
     return ""
 
 
-def checkGitignoreNegation(command, words, entries):
+def checkGitignoreNegation(command, words, entries, cwd):
     """Block a `!` negation of a protected path written into a .gitignore."""
     if not any(word.endswith(".gitignore") for word in words):
         return ""
     if not isWriting(command, words):
         return ""
+    ignoreCase = repoIgnoresCase(cwd)
     for word in words:
-        if word.startswith("!") and protectedEntry(word[1:].strip(), entries):
+        if word.startswith("!") and protectedEntry(word[1:].strip(), entries, ignoreCase=ignoreCase):
             return f"`{word}` would un-ignore a protected path in a .gitignore"
     return ""
 
 
-def checkIgnoreFileWrite(command, words, entries):
+def checkIgnoreFileWrite(command, words, entries, cwd):
     """Block any Bash route that weakens the ignore rules themselves."""
     return checkGlobalIgnoreWrite(command, words) or checkGitignoreNegation(
-        command, words, entries
+        command, words, entries, cwd
     )
 
 
@@ -507,7 +547,7 @@ def analyzeBash(command, entries, cwd):
     for name, words in segments(tokens):
         reason = checkGit(words, entries, cwd) if name == "git" else ""
         if not reason:
-            reason = checkIgnoreFileWrite(name, words, entries)
+            reason = checkIgnoreFileWrite(name, words, entries, cwd)
         if reason and reason not in reasons:
             reasons.append(reason)
     return reasons
