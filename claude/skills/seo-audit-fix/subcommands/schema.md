@@ -127,5 +127,5 @@ The `sameAs` property is the single most impactful schema element for GEO. It cr
 - `sameAs` URLs must point to YOUR entity, not generic pages. Verify each link.
 - `speakable` is a beta Google feature for Google Home devices set to English in the U.S. No AI search product documents that it reads this markup, so add it only for that Google use.
 - `knowsAbout` on Person schemas strengthens E-E-A-T signals for author entities.
-- Google no longer shows rich results for HowTo or FAQPage. Keep existing markup when it matches visible page content, and do not add new markup for a search benefit.
+- Google does not show rich results for HowTo or FAQPage. Keep existing markup when it matches visible page content, and do not add new markup for a search benefit.
 - **Local mode is a lower bound:** a static file scan sees only JSON-LD written literally in source. Schema injected at runtime (Next.js `<Head>` / Metadata API, CMS plugins, `react-helmet`) is invisible locally — report the local score as a floor and recommend confirming against the live URL.
