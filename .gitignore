@@ -1,6 +1,3 @@
-# Override global gitignore for this project
-!.claude/
-!.factory/
 SOUL.md
 DEAD-CODE.md
 __pycache__/
