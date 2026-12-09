@@ -75,7 +75,7 @@ on their own.
   `java-version`), then re-run the inventory and confirm none still differs.
 
 ## semgrep findings
-- **Real finding**: fix the code — a SHA-256 or stronger digest instead of
+- **Real finding**: fix the code: a SHA-256 or stronger digest instead of
   MD5/SHA-1, an authenticated cipher mode (`AES/GCM/NoPadding`) instead of ECB,
   secrets moved out of source into the environment or the Android Keystore and
   the exposed value rotated, parameterized queries.

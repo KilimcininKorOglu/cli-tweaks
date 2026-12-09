@@ -46,24 +46,24 @@ Scan the entire Kotlin project for security AND code-quality problems and
 produce a full report. Runs four complementary tools by default:
 
 Security:
-- **dependency-check** (OWASP, `brew install dependency-check`) — known CVEs in
+- **dependency-check** (OWASP, `brew install dependency-check`): known CVEs in
   the dependencies Gradle actually resolves, transitive ones included. It runs
   as the `org.owasp:dependency-check-gradle` plugin, applied from an init script
   in the run directory, so no project file changes.
-- **semgrep** (`brew install semgrep`) — static analysis for insecure code
+- **semgrep** (`brew install semgrep`): static analysis for insecure code
   patterns (weak crypto, hardcoded secrets, injection, insecure transport).
 
 Code quality:
-- **detekt** (`brew install detekt`) — Kotlin lint; honors the project's detekt
+- **detekt** (`brew install detekt`): Kotlin lint; honors the project's detekt
   config. A second detekt run is the cyclomatic complexity gate.
-- **ktlint** (`brew install ktlint`) — Kotlin style; honors `.editorconfig`.
+- **ktlint** (`brew install ktlint`): Kotlin style; honors `.editorconfig`.
 
 Deep scan only (`/check-kotlin deep`, or when the user asks for it):
-- **Android Lint** (`./gradlew lint<Variant>`) — Android correctness and
+- **Android Lint** (`./gradlew lint<Variant>`): Android correctness and
   security checks (exported components, insecure WebView settings, unsafe
   intents). It needs a full build of every module.
 
-**Default behavior is `scan`** — run ALL FOUR tools plus the complexity gate and
+**Default behavior is `scan`**: run ALL FOUR tools plus the complexity gate and
 report every finding. `fix` additionally proposes and (with confirmation)
 applies remediation.
 
@@ -183,7 +183,7 @@ vulnerability. ktlint findings are optional style upgrades; apply them only in
    ```bash
    find . -name 'settings.gradle*' -not -path '*/build/*' -not -path '*/.gradle/*' -not -path '*/node_modules/*'
    [ -n "$(find . -name '*.kt' -not -path '*/build/*' -not -path './.git/*' -print -quit)" ] \
-     || echo "NO Kotlin sources — not a Kotlin project"
+     || echo "NO Kotlin sources: not a Kotlin project"
    ```
    The directory of each `settings.gradle(.kts)` is a Gradle root; it is not
    always the repository root. If there are no `.kt` files or no settings file,
@@ -386,7 +386,7 @@ Notes:
 
 ## Step 3: Classify every finding
 
-**dependency-check** — read `$RUNDIR/depcheck-grouped.txt`. For each package
+**dependency-check**: read `$RUNDIR/depcheck-grouped.txt`. For each package
 extract the package URL, the CVE IDs with severity, the matched CPEs, the
 configurations, and the exposure group (runtime, compile, test, build tooling).
 For every runtime package, decide whether the CPE really names the package (see
@@ -394,36 +394,36 @@ Key facts) and read the advisory; mark a mismatch as a **false positive** with
 the reason. Note whether the package is a direct declaration (it appears in a
 `build.gradle(.kts)` or version catalog) or transitive.
 
-**semgrep** — rule ID and CWE, file:line, severity, real risk or false positive,
+**semgrep**: rule ID and CWE, file:line, severity, real risk or false positive,
 and the mode (CE with its Kotlin rule count, or Pro).
 
-**detekt** — file:line, rule set and rule, message.
+**detekt**: file:line, rule set and rule, message.
 
-**complexity** — file:line, function name and complexity for every gate
+**complexity**: file:line, function name and complexity for every gate
 finding. Every one is a function over the limit of 10. The limit is a project
 rule: refactor, never suppress, never raise. Report separately when the
 project's own detekt config disables `CyclomaticComplexMethod` or sets it above
 10, and when its Gradle detekt task leaves test sources out.
 
-**ktlint** — file:line and rule. Optional style improvements, not defects.
+**ktlint**: file:line and rule. Optional style improvements, not defects.
 
-**Android Lint** — issue ID, category, severity, file:line, message.
+**Android Lint**: issue ID, category, severity, file:line, message.
 
 Rank all findings for action (security tier first, always):
-1. **Real CVE in a runtime dependency** — upgrade or constrain the package.
-2. **Wrapper and version findings** — missing `distributionSha256Sum`, no
+1. **Real CVE in a runtime dependency**: upgrade or constrain the package.
+2. **Wrapper and version findings**: missing `distributionSha256Sum`, no
    wrapper validation, JDK/Kotlin/AGP drift between sources.
-3. **semgrep ERROR real finding** — fix in code.
-4. **Real CVE in a compile, test or build-tooling dependency** — upgrade the
+3. **semgrep ERROR real finding**: fix in code.
+4. **Real CVE in a compile, test or build-tooling dependency**: upgrade the
    plugin or library that pulls it in; a build-time risk, not a shipped one.
 5. **Android Lint security issue** (deep scan).
-6. **semgrep WARNING/INFO or false positive** — fix if cheap, else annotate.
-7. **CPE false positive** — record it with the reason; suppress only in `fix`
+6. **semgrep WARNING/INFO or false positive**: fix if cheap, else annotate.
+7. **CPE false positive**: record it with the reason; suppress only in `fix`
    mode with the user's agreement.
-8. **detekt issue** and **Android Lint correctness issue** — quality.
-9. **Function over the complexity limit** — refactor; ranked above style
+8. **detekt issue** and **Android Lint correctness issue**: quality.
+9. **Function over the complexity limit**: refactor; ranked above style
    because it is a limit, not a suggestion.
-10. **ktlint violation** — lowest; optional, behavior-preserving.
+10. **ktlint violation**: lowest; optional, behavior-preserving.
 
 ## Step 4: Produce the report
 
@@ -432,7 +432,7 @@ Always print a ranked summary to the user, most severe first. Read
 shape exactly.
 
 **Verdict rule:** Quality is 🟢 green ONLY when detekt, the complexity gate AND
-ktlint all report zero. Any finding means quality is NOT clean — mark it 🟡
+ktlint all report zero. Any finding means quality is NOT clean; mark it 🟡
 yellow and list the outstanding items.
 
 **Coverage rule:** A green security verdict MUST name what was not scanned: the
