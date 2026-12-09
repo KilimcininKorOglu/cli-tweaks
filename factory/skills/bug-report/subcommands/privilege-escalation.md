@@ -42,7 +42,7 @@ Do not flag these:
 ### Patterns That Prevent Privilege Escalation
 
 ```javascript
-// Node — build the record from an allowlist, never from the body
+// Node: build the record from an allowlist, never from the body
 const user = await User.create({
   name: req.body.name,
   email: req.body.email,
@@ -51,7 +51,7 @@ const user = await User.create({
 ```
 
 ```python
-# Python — authorize on the stored account, not on the token claim
+# Python: authorize on the stored account, not on the token claim
 @login_required
 def admin_panel():
     account = User.query.get(current_user.id)
@@ -60,7 +60,7 @@ def admin_panel():
 ```
 
 ```go
-// Go — every admin route inherits the guard from the group
+// Go: every admin route inherits the guard from the group
 admin := r.Group("/admin", authMiddleware, requireRole("admin"))
 admin.GET("/users", handlers.ListAllUsers)
 ```
@@ -69,7 +69,7 @@ admin.GET("/users", handlers.ListAllUsers)
 
 ## Vulnerable vs. Secure Examples
 
-### Node.js — role accepted from the body
+### Node.js: role accepted from the body
 
 ```javascript
 // VULNERABLE: mass assignment reaches the role column
@@ -85,7 +85,7 @@ app.post("/api/users", async (req, res) => {
 });
 ```
 
-### Python — token claim trusted as authority
+### Python: token claim trusted as authority
 
 ```python
 # VULNERABLE: the claim decides, and the claim travels with the client
@@ -100,7 +100,7 @@ if account.role != "admin":
     abort(403)
 ```
 
-### Go — unguarded admin route
+### Go: unguarded admin route
 
 ```go
 // VULNERABLE: registered outside the guarded group
@@ -131,7 +131,7 @@ Launch a subagent with the following instructions:
 >
 > **What to skip**: response serializers that only return a role, and role assignment inside tests.
 >
-> **Output format** — return in your response:
+> **Output format**: return in your response:
 >
 > ```markdown
 > # Privilege Escalation Recon: [Project Name]
@@ -156,18 +156,18 @@ Launch a subagent with the following instructions:
 >   ```
 > ```
 
-### Phase 2: Batched Verify — Trace Who Controls the Authority
+### Phase 2: Batched Verify: Trace Who Controls the Authority
 
 After Phase 1 completes, count numbered sites. If 3 or fewer, verify them yourself without a subagent. Otherwise split the sites into batches of up to 3 and run them through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 
 > **For each site, answer these in order**:
 >
-> 1. **Reachability**: which caller reaches this site — anonymous, any authenticated user, or an existing admin?
+> 1. **Reachability**: which caller reaches this site: anonymous, any authenticated user, or an existing admin?
 > 2. **Input control**: can that caller set the authority value? Check the serializer, the allowlist, the ORM call, and any `strong_parameters`, `fillable`, `guarded`, or schema validation between the request and the write.
 > 3. **Verification**: for a read site, is the authority re-read from the server's record before the sensitive action, or is the transported value final?
 > 4. **Guard coverage**: for a route, walk the registration and confirm the role middleware applies. A guard on a sibling group does not cover this route.
 > 5. **Production reach**: for a seeded account, does the guard on the seeder prevent it from running in production, and is the password fixed?
-> 6. **Result**: what does the caller gain — admin panel, another tenant's data, billing tier, moderation powers?
+> 6. **Result**: what does the caller gain: admin panel, another tenant's data, billing tier, moderation powers?
 >
 > **Classification**:
 > - **Vulnerable**: a lower-authority caller sets or forges the authority, and a privileged action follows
@@ -175,7 +175,7 @@ After Phase 1 completes, count numbered sites. If 3 or fewer, verify them yourse
 > - **Not Vulnerable**: authority is server-set and re-verified, or the caller already holds that authority
 > - **Needs Manual Review**: enforcement happens outside the repository, such as in an API gateway or a service mesh policy
 >
-> **Output format** — return in your response:
+> **Output format**: return in your response:
 >
 > ```markdown
 > # Privilege Escalation Batch [N] Results
@@ -213,7 +213,7 @@ After all Phase 2 subagents complete:
 
 ## Important Reminders
 
-- Phase 1 returns findings in response — do not write to files.
+- Phase 1 returns findings in response; do not write to files.
 - Phase 2 batches run AFTER Phase 1. Phase 3 runs AFTER all batches.
 - Batch size: 3 sites per subagent. If 1-3 total, verify them yourself without a subagent. Run the batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - Read the framework's mass-assignment defaults before judging an assignment site. Some ORMs ignore unknown fields, and some write every key they receive.

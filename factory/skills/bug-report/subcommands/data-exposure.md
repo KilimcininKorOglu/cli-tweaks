@@ -206,11 +206,11 @@ module.exports = {
 
 Launch a subagent with the following instructions:
 
-> **Goal**: Find every location in the codebase where sensitive data might be exposed — through logs, error responses, debug config, API responses, URL parameters, or served files. Write results to `Phase 1 findings`.
+> **Goal**: Find every location in the codebase where sensitive data might be exposed: through logs, error responses, debug config, API responses, URL parameters, or served files. Write results to `Phase 1 findings`.
 >
 > **Context**: You will be given the project's architecture summary. Use it to understand the web framework, logging setup, error handling, API response patterns, and build configuration.
 >
-> **What to search for — data exposure patterns**:
+> **What to search for: data exposure patterns**:
 >
 > 1. **PII in log statements**:
 >    - `logger.*password`, `log.*email`, `console.log.*token`, `print.*secret`
@@ -252,7 +252,7 @@ Launch a subagent with the following instructions:
 > - Test/development configuration clearly scoped by environment
 > - Intentionally public data in API responses
 >
-> **Output format** — return findings in your response in this format:
+> **Output format**: return findings in your response in this format:
 >
 > ```markdown
 > # Data Exposure Recon: [Project Name]
@@ -262,11 +262,11 @@ Launch a subagent with the following instructions:
 >
 > ## Exposure Sites
 >
-> ### 1. [Descriptive name — e.g., "Password logged in auth controller"]
+> ### 1. [Descriptive name: e.g., "Password logged in auth controller"]
 > - **File**: `path/to/file.ext` (lines X-Y)
 > - **Function / endpoint**: [function name or route]
 > - **Exposure type**: [PII in logs / stack trace in response / debug mode / excessive API data / URL leak / file exposure]
-> - **Sensitive data**: [what data is exposed — password, email, stack trace, etc.]
+> - **Sensitive data**: [what data is exposed: password, email, stack trace, etc.]
 > - **Channel**: [log output / HTTP response / URL / served file]
 > - **Code snippet**:
 >   ```
@@ -276,7 +276,7 @@ Launch a subagent with the following instructions:
 > [Repeat for each site]
 > ```
 
-### Phase 2: Batched Verify — Confirm Actual Exposure
+### Phase 2: Batched Verify: Confirm Actual Exposure
 
 After Phase 1 completes, count the numbered site sections (`### 1.`, `### 2.`, ...) from Phase 1 findings.
 
@@ -317,7 +317,7 @@ Give each batch subagent the following instructions (include assigned sites from
 > - **Not Vulnerable**: Proper environment guards, redaction, or internal-only exposure with access control.
 > - **Needs Manual Review**: Cannot determine deployment configuration or log access controls.
 >
-> **Output format** — return findings in your response using this format:
+> **Output format**: return findings in your response using this format:
 >
 > ```markdown
 > # Data Exposure Batch [N] Results
@@ -331,7 +331,7 @@ Give each batch subagent the following instructions (include assigned sites from
 > - **Data exposed**: [what specific data leaks]
 > - **Impact**: Credential theft, PII breach, attack surface mapping
 > - **Remediation**: Add production error handler, redact sensitive fields from logs, disable debug mode
-> - **Dynamic test**: `curl -v https://target.com/api/nonexistent` — check if response includes stack trace
+> - **Dynamic test**: `curl -v https://target.com/api/nonexistent`; check if response includes stack trace
 >
 > ### [LIKELY VULNERABLE] / [NOT VULNERABLE] / [NEEDS MANUAL REVIEW]
 > [Similar format with appropriate fields]
@@ -361,17 +361,17 @@ After all Phase 2 subagents complete:
 
 ## Important Reminders
 
-- Phase 1 returns findings in response — do not write to files.
+- Phase 1 returns findings in response; do not write to files.
 - Phase 2 batches run AFTER Phase 1 completes. Phase 3 runs AFTER all batches complete.
 - Batch size is **3 sites per subagent**. If 1-3 total, verify them yourself without a subagent. Run batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - Each batch subagent receives only its assigned sites, not all Phase 1 findings.
-- **Phase 1 is purely structural**: find all sites where sensitive data might be exposed, regardless of whether protections exist. Do not evaluate safety in Phase 1 — that is Phase 2's job.
+- **Phase 1 is purely structural**: find all sites where sensitive data might be exposed, regardless of whether protections exist. Do not evaluate safety in Phase 1; that is Phase 2's job.
 - **Phase 2 is verification**: for each site, check environment guards, reachability, data sensitivity, and redaction.
-- The most common data exposure is **stack traces in error responses** — many frameworks send detailed errors by default and developers forget to add production error handlers.
+- The most common data exposure is **stack traces in error responses**: many frameworks send detailed errors by default and developers forget to add production error handlers.
 - PII in logs is often overlooked because developers add logging during debugging and forget to remove it. Check all `console.log`, `logger.info`, `print` statements near authentication, payment, and user management code.
 - Debug mode in production is a classic misconfiguration. Django `DEBUG = True` exposes full stack traces, SQL queries, template context, and installed apps to any visitor.
 - Source maps are frequently deployed to production accidentally. Check webpack/vite/rollup config for production build settings.
-- `.env` files in web-accessible directories is a critical finding — it exposes all environment secrets.
+- `.env` files in web-accessible directories is a critical finding: it exposes all environment secrets.
 - API responses that return full ORM objects often include fields like `passwordHash`, `resetToken`, `internalId` that should never reach the client.
-- Sensitive data in URL query parameters is logged in web server access logs, browser history, and sent in `Referer` headers — even over HTTPS.
+- Sensitive data in URL query parameters is logged in web server access logs, browser history, and sent in `Referer` headers, even over HTTPS.
 - When in doubt, classify as "Needs Manual Review" rather than "Not Vulnerable". False negatives are worse than false positives in security assessment.

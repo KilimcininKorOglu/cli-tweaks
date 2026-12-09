@@ -15,7 +15,7 @@ You are performing a focused security assessment to find GraphQL injection vulne
 
 ## What is GraphQL Injection
 
-GraphQL injection occurs when user-controlled data is embedded into the **GraphQL document** (the query, mutation, or subscription string) rather than passed only through the **variables** map. The parser then interprets attacker-controlled syntax — new fields, aliases, directives, or fragments — which can bypass intent, reach unauthorized resolvers, or change server-side behavior when that document is executed or forwarded.
+GraphQL injection occurs when user-controlled data is embedded into the **GraphQL document** (the query, mutation, or subscription string) rather than passed only through the **variables** map. The parser then interprets attacker-controlled syntax (new fields, aliases, directives, or fragments), which can bypass intent, reach unauthorized resolvers, or change server-side behavior when that document is executed or forwarded.
 
 The core pattern: *unvalidated user input alters the structure or text of the GraphQL operation string passed to `execute`, `graphql`, a gateway client, or an HTTP body `query` field built from string operations.*
 
@@ -32,12 +32,12 @@ The core pattern: *unvalidated user input alters the structure or text of the Gr
 
 Do not flag these as GraphQL injection:
 
-- **SQL injection in resolvers**: Resolver code that builds SQL from `args` — that is **SQL injection** (`sqli`), not this skill
-- **NoSQL / command injection in resolvers**: Same — use the appropriate security scan skill
-- **IDOR via GraphQL arguments**: Passing another user's ID in a **variables** JSON with a **static** document — authorization flaw, not document injection
-- **Normal variable binding**: Static document with `{"query": "query($id: ID!) { user(id: $id) { name } }", "variables": {"id": userInput}}` — values are bound as variables; the document structure is fixed (still verify authorization in resolvers)
+- **SQL injection in resolvers**: Resolver code that builds SQL from `args`; that is **SQL injection** (`sqli`), not this skill
+- **NoSQL / command injection in resolvers**: Same; use the appropriate security scan skill
+- **IDOR via GraphQL arguments**: Passing another user's ID in a **variables** JSON with a **static** document; authorization flaw, not document injection
+- **Normal variable binding**: Static document with `{"query": "query($id: ID!) { user(id: $id) { name } }", "variables": {"id": userInput}}`; values are bound as variables; the document structure is fixed (still verify authorization in resolvers)
 - **Introspection / field suggestion enabled**: Information disclosure and hardening topic; only flag as GraphQL injection if the finding is specifically about **injecting into the operation string**
-- **Query depth / complexity DoS**: Rate limiting and cost analysis — different class
+- **Query depth / complexity DoS**: Rate limiting and cost analysis; different class
 
 ### Patterns That Prevent GraphQL Injection
 
@@ -54,7 +54,7 @@ const GET_USER = gql`
 
 **2. Server uses standard HTTP handler; client sends document; server parses once**
 
-The risk is not the mere presence of `req.body.query` on the server if the server only parses and executes it as the client's operation — injection in *that* path is client-side. Flag **server-side** construction of a **new** document that incorporates user strings before `execute` or before forwarding.
+The risk is not the mere presence of `req.body.query` on the server if the server only parses and executes it as the client's operation; injection in *that* path is client-side. Flag **server-side** construction of a **new** document that incorporates user strings before `execute` or before forwarding.
 
 **3. Persisted queries / allowlisted operation IDs**
 
@@ -70,7 +70,7 @@ graphql({ schema, source: staticQueryString, variableValues: { id: userId } });
 
 ## Vulnerable vs. Secure Examples
 
-### Node.js — dynamic document for downstream API
+### Node.js: dynamic document for downstream API
 
 ```javascript
 // VULNERABLE: user input in operation text
@@ -93,7 +93,7 @@ app.post('/proxy', async (req, res) => {
 });
 ```
 
-### Python — string format into execute
+### Python: string format into execute
 
 ```python
 # VULNERABLE
@@ -120,7 +120,7 @@ Launch a subagent with the following instructions:
 >
 > **Context**: You will be given the project's architecture summary. Use it for stack, API layout, and BFF/gateway patterns.
 >
-> **Part A — Is GraphQL used?**
+> **Part A: Is GraphQL used?**
 >
 > Search for:
 > - Dependencies: `graphql`, `@apollo/server`, `apollo-server-express`, `@nestjs/graphql`, `graphql-yoga`, `@graphql-yoga/node`, `mercurius`, `strawberry-graphql`, `graphene`, `sangria`, `gqlgen`, `async-graphql`, `juniper`, `graphql-ruby`, Hot Chocolate / `GraphQL.Server`, etc.
@@ -131,7 +131,7 @@ Launch a subagent with the following instructions:
 > - `GraphQL is used in this codebase.` (list libraries and main entry points)
 > - `GraphQL is not used in this codebase.`
 >
-> **Part B — Injection candidate sites (only if GraphQL is used)**
+> **Part B: Injection candidate sites (only if GraphQL is used)**
 >
 > If GraphQL is **not** used, omit the "Injection Candidate Sites" section or state there are none. Do not invent candidates.
 >
@@ -156,7 +156,7 @@ Launch a subagent with the following instructions:
 > - Schema definition with `buildSchema` / SDL files with no user interpolation
 > - Resolver implementations that only use args with parameterized DB APIs (optional: note "resolver uses ORM" but not a GraphQL injection candidate unless the **document** is built unsafely)
 >
-> **Output format** — return findings in your response in this format:
+> **Output format**: return findings in your response in this format:
 >
 > ```markdown
 > # GraphQL Recon: [Project Name]
@@ -187,7 +187,7 @@ Launch a subagent with the following instructions:
 > [Repeat for each site; if none, write "No injection candidate sites found." under the heading]
 > ```
 
-### Phase 2: Batched Verify — Trace User Input to Injection Candidate Sites
+### Phase 2: Batched Verify: Trace User Input to Injection Candidate Sites
 
 After Phase 1 completes (and only if both gates passed: GraphQL used and at least one candidate site), count the numbered site sections (`### 1.`, `### 2.`, ...) from Phase 1 findings.
 
@@ -201,10 +201,10 @@ Give each batch subagent the following instructions (include assigned sites from
 >
 > **For each site, trace dynamic values backward**:
 >
-> 1. **Direct user input** — query params, path params, JSON body fields (including nested `query` if re-wrapped), headers, cookies
-> 2. **Indirect user input** — helpers, middleware, context builders
-> 3. **Second-order** — stored preferences or DB fields later used to build a document; trace write path
-> 4. **Server-only** — config, env, hardcoded fragments — not exploitable from the client
+> 1. **Direct user input**: query params, path params, JSON body fields (including nested `query` if re-wrapped), headers, cookies
+> 2. **Indirect user input**: helpers, middleware, context builders
+> 3. **Second-order**: stored preferences or DB fields later used to build a document; trace write path
+> 4. **Server-only**: config, env, hardcoded fragments; not exploitable from the client
 >
 > **Mitigations**:
 > - Allowlist of fields or operation IDs before any string assembly
@@ -216,7 +216,7 @@ Give each batch subagent the following instructions (include assigned sites from
 > - **Not Vulnerable**: Server-side-only or effective allowlist / static document path
 > - **Needs Manual Review**: Opaque flow
 >
-> **Output format** — return findings in your response using this format:
+> **Output format**: return findings in your response using this format:
 >
 > ```markdown
 > # GraphQL Batch [N] Results

@@ -53,11 +53,11 @@ target BEFORE any code change, and say out loud which target you resolved to.
 1. If `BUG-REPORT.md` exists, read it and score every `NEW`/`OPEN` finding
    against the user's text, comparing against the title, `Problem:`, `File:`,
    and `Component:` fields.
-2. **Exactly one clear match** — announce `Matched BUG-<ID>: <title>` with the
+2. **Exactly one clear match**: announce `Matched BUG-<ID>: <title>` with the
    one-line reason it matched, then run single-bug mode for that ID.
-3. **Several plausible matches** — do NOT guess. Use `AskUserQuestion` to let the
+3. **Several plausible matches**: do NOT guess. Use `AskUserQuestion` to let the
    user pick the intended finding, then run single-bug mode for the chosen ID.
-4. **No match, or no `BUG-REPORT.md`** — run ad-hoc mode below.
+4. **No match, or no `BUG-REPORT.md`**: run ad-hoc mode below.
 
 #### Ad-hoc mode (the described bug is not in the report)
 
@@ -99,8 +99,8 @@ and keep it as the run's state:
 
 ```
 Fix queue (N total)
-1. BUG-007 — <title>   [pending]
-2. BUG-012 — <title>   [pending]
+1. BUG-007: <title>   [pending]
+2. BUG-012: <title>   [pending]
 ...
 ```
 
@@ -177,8 +177,8 @@ Keep the two kinds of question apart:
 
 | Question                                                  | Rule                      |
 |-----------------------------------------------------------|---------------------------|
-| Queue progression ("continue?", "next one?")              | FORBIDDEN — just continue |
-| Blocker resolution ("this tree is dirty, stash or skip?") | REQUIRED — ask and wait   |
+| Queue progression ("continue?", "next one?")              | FORBIDDEN: just continue  |
+| Blocker resolution ("this tree is dirty, stash or skip?") | REQUIRED: ask and wait    |
 
 The ban is on asking for permission to do what was already requested. It is not a
 ban on asking for a decision you genuinely cannot make.
@@ -382,10 +382,10 @@ Status: FIXED
 
 The `Status:` line may hold EXACTLY ONE of these four values and NOTHING else:
 
-- `NEW` — the bug is unresolved.
-- `FIXED` — done and verified.
-- `WONTFIX` — will not be fixed.
-- `DEFERRED` — not handled this run, may be revisited later.
+- `NEW`: the bug is unresolved.
+- `FIXED`: done and verified.
+- `WONTFIX`: will not be fixed.
+- `DEFERRED`: not handled this run, may be revisited later.
 
 `OPEN` is a synonym for `NEW` and `SKIPPED` is a synonym for `DEFERRED`; both synonyms are
 merged away, so use only the four values above.

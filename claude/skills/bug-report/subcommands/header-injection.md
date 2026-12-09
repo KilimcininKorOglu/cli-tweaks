@@ -75,7 +75,7 @@ app.get('/lang', (req, res) => {
 });
 ```
 
-### Host Header Poisoning — Password Reset
+### Host Header Poisoning: Password Reset
 
 ```python
 # VULNERABLE: Host header used to build password reset URL
@@ -155,11 +155,11 @@ if ($redirect && parse_url($redirect, PHP_URL_HOST) === 'example.com') {
 
 Launch a subagent with the following instructions:
 
-> **Goal**: Find every location in the codebase where user input could reach HTTP response headers — header setting, redirects, cookie creation, Content-Disposition, and Host header usage. Write results to `Phase 1 findings`.
+> **Goal**: Find every location in the codebase where user input could reach HTTP response headers: header setting, redirects, cookie creation, Content-Disposition, and Host header usage. Write results to `Phase 1 findings`.
 >
 > **Context**: You will be given the project's architecture summary. Use it to understand the web framework and HTTP handling patterns.
 >
-> **What to search for — header manipulation patterns**:
+> **What to search for: header manipulation patterns**:
 >
 > 1. **Response header setting with potential user input**:
 >    - `res.setHeader(`, `res.header(`, `response.addHeader(`, `response.setHeader(`
@@ -190,7 +190,7 @@ Launch a subagent with the following instructions:
 > - Test/mock responses
 > - Static file serving with framework-managed headers
 >
-> **Output format** — return findings in your response in this format:
+> **Output format**: return findings in your response in this format:
 >
 > ```markdown
 > # Header Injection Recon: [Project Name]
@@ -200,12 +200,12 @@ Launch a subagent with the following instructions:
 >
 > ## Manipulation Sites
 >
-> ### 1. [Descriptive name — e.g., "User input in Set-Cookie via language parameter"]
+> ### 1. [Descriptive name: e.g., "User input in Set-Cookie via language parameter"]
 > - **File**: `path/to/file.ext` (lines X-Y)
 > - **Header type**: [Set-Cookie / Location / Content-Disposition / Host usage / custom header]
 > - **User input source**: [query param / path param / request body / Host header]
 > - **Framework**: [Express / Django / Go net/http / Spring / etc.]
-> - **Framework version**: [if determinable — important for auto-CRLF protection]
+> - **Framework version**: [if determinable; important for auto-CRLF protection]
 > - **Code snippet**:
 >   ```
 >   [the header manipulation code]
@@ -214,7 +214,7 @@ Launch a subagent with the following instructions:
 > [Repeat for each site]
 > ```
 
-### Phase 2: Batched Verify — Trace User Input to Headers
+### Phase 2: Batched Verify: Trace User Input to Headers
 
 After Phase 1 completes, count the numbered site sections (`### 1.`, `### 2.`, ...) from Phase 1 findings.
 
@@ -232,7 +232,7 @@ Give each batch subagent the following instructions (include assigned sites from
 >    - Trace user input from source (query param, body, path) to header set call
 >    - Check if ANY sanitization strips `\r` and `\n` characters
 >    - Check if encoding (URL encode, HTML encode) is applied
->    - Check framework version — Node.js 14+, Go, ASP.NET Core reject CRLF automatically
+>    - Check framework version: Node.js 14+, Go, ASP.NET Core reject CRLF automatically
 >    - If user input → header value with no CRLF sanitization + vulnerable framework → VULNERABLE
 >
 > 2. **Host header poisoning**: Is the Host header used to construct URLs?
@@ -265,7 +265,7 @@ Give each batch subagent the following instructions (include assigned sites from
 > - **Not Vulnerable**: Framework auto-rejects CRLF, or input is properly sanitized/encoded.
 > - **Needs Manual Review**: Complex middleware chain or unclear framework version.
 >
-> **Output format** — return findings in your response using this format:
+> **Output format**: return findings in your response using this format:
 >
 > ```markdown
 > # Header Injection Batch [N] Results
@@ -275,12 +275,12 @@ Give each batch subagent the following instructions (include assigned sites from
 > ### [VULNERABLE] Descriptive name
 > - **File**: `path/to/file.ext` (lines X-Y)
 > - **Endpoint / scope**: [route or handler]
-> - **Issue**: [e.g., "Host header used to construct password reset URL — attacker can steal reset tokens"]
+> - **Issue**: [e.g., "Host header used to construct password reset URL: attacker can steal reset tokens"]
 > - **Injection type**: [CRLF / Host poisoning / Content-Disposition / response splitting]
 > - **Input source**: [query param / Host header / path param]
 > - **Impact**: Response splitting (XSS, cache poisoning), session fixation via injected cookies, password reset token theft
 > - **Remediation**: Strip CR/LF from user input before header insertion. Use configured server name instead of Host header. Quote and sanitize Content-Disposition filenames.
-> - **Proof of concept**: [e.g., "`curl -H 'Host: evil.com' target.com/forgot-password` — check if email contains evil.com URL"]
+> - **Proof of concept**: [e.g., "`curl -H 'Host: evil.com' target.com/forgot-password`; check if email contains evil.com URL"]
 >
 > ### [LIKELY VULNERABLE] / [NOT VULNERABLE] / [NEEDS MANUAL REVIEW]
 > [Similar format with appropriate fields]
@@ -311,15 +311,15 @@ After all Phase 2 subagents complete:
 
 ## Important Reminders
 
-- Phase 1 returns findings in response — do not write to files.
+- Phase 1 returns findings in response; do not write to files.
 - Phase 2 batches run AFTER Phase 1 completes. Phase 3 runs AFTER all batches complete.
 - Batch size is **3 sites per subagent**. If 1-3 total, verify them yourself without a subagent. Run batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - Each batch subagent receives only its assigned sites, not all Phase 1 findings.
-- **Phase 1 is purely structural**: find all header manipulation sites regardless of whether they are secure. Do not evaluate safety in Phase 1 — that is Phase 2's job.
+- **Phase 1 is purely structural**: find all header manipulation sites regardless of whether they are secure. Do not evaluate safety in Phase 1; that is Phase 2's job.
 - **Phase 2 is verification**: for each site, trace user input flow and determine whether injection is possible.
 - Most modern web frameworks (Node.js 14+, Go, ASP.NET Core, Tomcat 7+) reject CRLF characters in header values automatically. Always check the framework and version before classifying as vulnerable.
-- Host header poisoning is the most practically exploitable header injection — it does not require CRLF injection and works against all frameworks. Password reset flows are the primary target.
+- Host header poisoning is the most practically exploitable header injection: it does not require CRLF injection and works against all frameworks. Password reset flows are the primary target.
 - CRLF injection is largely mitigated by modern frameworks, but older versions, custom HTTP handling, or proxy configurations may still be vulnerable.
 - Content-Disposition filename injection is often overlooked. Even on modern frameworks, the filename value may not be automatically sanitized.
-- Response splitting (double CRLF to inject body) is the most severe form of header injection — it enables XSS without a reflected input in the page body.
+- Response splitting (double CRLF to inject body) is the most severe form of header injection: it enables XSS without a reflected input in the page body.
 - When in doubt, classify as "Needs Manual Review" rather than "Not Vulnerable". False negatives are worse than false positives in security assessment.

@@ -36,7 +36,7 @@ For each layer: what does it cache, what's the TTL, what's the size limit, what'
 - Is there cache consistency across multiple server instances? (server A is current, server B is stale)
 - Does cache invalidation cover related data? (username changed but comments cache still shows old name)
 - Race condition: can cache and database become inconsistent during read-update-write cycle?
-- Are cache keys separated per user? (user A's data shown to user B — CRITICAL security bug)
+- Are cache keys separated per user? (user A's data shown to user B: CRITICAL security bug)
 - Is post-authorization content being cached? (logged-out user's data still in cache)
 
 ## 3. Performance Pitfalls
@@ -44,10 +44,10 @@ For each layer: what does it cache, what's the TTL, what's the size limit, what'
 - Is cache hit rate measured? (below 50% = cache isn't working)
 - Is there cache stampede/thundering herd protection? (when TTL expires, 1000 requests hit database simultaneously)
 - Is cache size bounded? (unbounded growth = memory exhaustion)
-- What's the eviction policy? (LRU, LFU, FIFO — appropriate for workload?)
+- What's the eviction policy? (LRU, LFU, FIFO: appropriate for workload?)
 - Is there a cold start strategy? (when app restarts, does all traffic hit database)
 - Is there cache warmup? (are critical data pre-loaded after deployment)
-- Dog-pile / cache-aside / write-through / write-behind — which strategy is used, is it appropriate?
+- Dog-pile / cache-aside / write-through / write-behind: which strategy is used, is it appropriate?
 
 ## 4. Cache Security
 

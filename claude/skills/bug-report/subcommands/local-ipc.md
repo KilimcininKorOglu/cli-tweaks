@@ -44,7 +44,7 @@ Do not flag these:
 ### Patterns That Prevent Local Boundary Failures
 
 ```javascript
-// Electron — expose named operations, never a generic channel
+// Electron: expose named operations, never a generic channel
 contextBridge.exposeInMainWorld("api", {
   listProjects: () => ipcRenderer.invoke("projects:list"),
 });
@@ -56,12 +56,12 @@ ipcMain.handle("projects:list", (event) => {
 ```
 
 ```xml
-<!-- Android — keep app-internal components unexported -->
+<!-- Android: keep app-internal components unexported -->
 <service android:name=".SyncService" android:exported="false" />
 ```
 
 ```go
-// Go — read the peer's OS identity from the socket
+// Go: read the peer's OS identity from the socket
 ucred, err := unix.GetsockoptUcred(fd, unix.SOL_SOCKET, unix.SO_PEERCRED)
 if err != nil || ucred.Uid != allowedUID { return errDenied }
 ```
@@ -70,7 +70,7 @@ if err != nil || ucred.Uid != allowedUID { return errDenied }
 
 ## Vulnerable vs. Secure Examples
 
-### Electron — generic bridge
+### Electron: generic bridge
 
 ```javascript
 // VULNERABLE: content picks the channel and the arguments
@@ -84,7 +84,7 @@ contextBridge.exposeInMainWorld("api", {
 });
 ```
 
-### Deep link — unbound callback
+### Deep link: unbound callback
 
 ```swift
 // VULNERABLE: the link completes sign-in with whatever token it carries
@@ -100,7 +100,7 @@ func handle(url: URL) {
 }
 ```
 
-### Privileged helper — caller-selected target
+### Privileged helper: caller-selected target
 
 ```c
 // VULNERABLE: the helper runs what the caller names
@@ -132,7 +132,7 @@ Launch a subagent with the following instructions:
 > 5. **Privileged components**: `SMJobBless` helpers, `launchd` and `systemd` units, Windows services, installers, updaters, `setuid` binaries, polkit actions
 > 6. **Security settings**: `contextIsolation`, `nodeIntegration`, `sandbox`, `webSecurity`, `allowFileAccessFromFileURLs`, entitlements, `android:allowBackup`, ATS exceptions
 >
-> **Output format** — return in your response:
+> **Output format**: return in your response:
 >
 > ```markdown
 > # Local IPC Recon: [Project Name]
@@ -156,19 +156,19 @@ Launch a subagent with the following instructions:
 >   ```
 > ```
 
-### Phase 2: Batched Verify — Test Identity and Authorization
+### Phase 2: Batched Verify: Test Identity and Authorization
 
 After Phase 1 completes, count numbered channels. If 3 or fewer, verify them yourself without a subagent. Otherwise split them into batches of up to 3 and run them through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 
 > **For each channel, answer these in order**:
 >
 > 1. **Reachability**: can the named caller actually reach it? For a bridge, find the navigation path that loads remote, redirected, popup, or subframe content. For an exported component, read the final tracked manifest.
-> 2. **Peer identity**: does the serving side read an operating-system identity — peer credentials, audit token, signature, entitlement, package signature — or does it trust a field in the message?
+> 2. **Peer identity**: does the serving side read an operating-system identity (peer credentials, audit token, signature, entitlement, package signature), or does it trust a field in the message?
 > 3. **Per-operation authorization**: is each operation authorized against the final principal and the final resource, or is the channel authorized once at connect time?
 > 4. **Argument handling**: can the caller select the command, path, URL, account, or service that the privileged side acts on? Follow the value to its final sink, after normalization.
 > 5. **Session binding**: for deep links and callbacks, is the action bound to a one-time value created by the current session, and does it expire?
 > 6. **Lifecycle**: does the data or authority survive logout, account switch, backup, or restore?
-> 7. **Result**: what does the caller obtain — code execution, another account's data, a privileged file write, a stolen authentication callback?
+> 7. **Result**: what does the caller obtain: code execution, another account's data, a privileged file write, a stolen authentication callback?
 >
 > **Classification**:
 > - **Vulnerable**: a named lower-privileged caller reaches a privileged operation with a concrete result
@@ -176,7 +176,7 @@ After Phase 1 completes, count numbered channels. If 3 or fewer, verify them you
 > - **Not Vulnerable**: peer identity and per-operation authorization both hold, or the caller cannot reach the channel
 > - **Needs Manual Review**: the decisive fact is signing, a merged manifest, an installed ACL, or device policy that the repository does not contain
 >
-> **Output format** — return in your response:
+> **Output format**: return in your response:
 >
 > ```markdown
 > # Local IPC Batch [N] Results
@@ -215,7 +215,7 @@ After all Phase 2 subagents complete:
 
 ## Important Reminders
 
-- Phase 1 returns findings in response — do not write to files.
+- Phase 1 returns findings in response; do not write to files.
 - Phase 2 batches run AFTER Phase 1. Phase 3 runs AFTER all batches.
 - Batch size: 3 channels per subagent. If 1-3 total, verify them yourself without a subagent. Run the batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - Name the attacker before writing a finding. "A local user could read this file" is not a boundary crossing unless a less privileged principal is named.

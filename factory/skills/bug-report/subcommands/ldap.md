@@ -37,26 +37,26 @@ Do not flag these:
 ### Patterns That Prevent LDAP Injection
 
 ```java
-// Java — LdapEncoder (Spring LDAP)
+// Java: LdapEncoder (Spring LDAP)
 String safeUser = LdapEncoder.filterEncode(username);
 String filter = "(&(uid=" + safeUser + ")(userPassword=" + safePass + "))";
 ```
 
 ```python
-# Python — ldap3 escape
+# Python: ldap3 escape
 from ldap3.utils.conv import escape_filter_chars
 safe_user = escape_filter_chars(username)
 search_filter = f"(&(uid={safe_user})(userPassword={safe_pass}))"
 ```
 
 ```php
-// PHP — ldap_escape
+// PHP: ldap_escape
 $safe_user = ldap_escape($username, '', LDAP_ESCAPE_FILTER);
 $filter = "(&(uid=$safe_user)(userPassword=$safe_pass))";
 ```
 
 ```csharp
-// C# — manual escaping of special chars
+// C#: manual escaping of special chars
 var safeUser = username.Replace("\\", "\\5c").Replace("*", "\\2a")
     .Replace("(", "\\28").Replace(")", "\\29").Replace("\0", "\\00");
 ```
@@ -70,7 +70,7 @@ Characters requiring escaping in DNs: `,`, `+`, `"`, `\`, `<`, `>`, `;`
 
 ## Vulnerable vs. Secure Examples
 
-### Java — JNDI
+### Java: JNDI
 
 ```java
 // VULNERABLE: String concatenation in LDAP filter
@@ -83,7 +83,7 @@ String safePass = LdapEncoder.filterEncode(password);
 String filter = "(&(uid=" + safeUser + ")(userPassword=" + safePass + "))";
 ```
 
-### Python — ldap3 / python-ldap
+### Python: ldap3 / python-ldap
 
 ```python
 # VULNERABLE: f-string interpolation
@@ -110,7 +110,7 @@ $safe_pass = ldap_escape($password, '', LDAP_ESCAPE_FILTER);
 $filter = "(&(uid=$safe_user)(userPassword=$safe_pass))";
 ```
 
-### C# — DirectorySearcher
+### C#: DirectorySearcher
 
 ```csharp
 // VULNERABLE
@@ -142,7 +142,7 @@ Launch a subagent with the following instructions:
 >
 > **What to skip**: Hardcoded filters with no variables, LDAP connection configuration, schema queries
 >
-> **Output format** — return in your response:
+> **Output format**: return in your response:
 >
 > ```markdown
 > # LDAP Recon: [Project Name]
@@ -164,7 +164,7 @@ Launch a subagent with the following instructions:
 >   ```
 > ```
 
-### Phase 2: Batched Verify — Trace User Input to LDAP Sites
+### Phase 2: Batched Verify: Trace User Input to LDAP Sites
 
 After Phase 1 completes, count numbered sites. If 3 or fewer, verify them yourself without a subagent. Otherwise split the sites into batches of up to 3 and run them through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 
@@ -172,7 +172,7 @@ After Phase 1 completes, count numbered sites. If 3 or fewer, verify them yourse
 >
 > 1. **Direct user input**: HTTP params, request body, headers, cookies
 > 2. **Indirect user input**: Derived through functions, intermediate assignments
-> 3. **Server-side value**: Config, env, constant — NOT exploitable
+> 3. **Server-side value**: Config, env, constant: NOT exploitable
 >
 > **Check for mitigations**:
 > - Language-specific LDAP escape function applied? (`LdapEncoder.filterEncode`, `escape_filter_chars`, `ldap_escape`)
@@ -185,7 +185,7 @@ After Phase 1 completes, count numbered sites. If 3 or fewer, verify them yourse
 > - **Not Vulnerable**: Server-side only or proper escaping in place
 > - **Needs Manual Review**: Cannot determine origin
 >
-> **Output format** — return in your response:
+> **Output format**: return in your response:
 >
 > ```markdown
 > # LDAP Batch [N] Results
@@ -224,12 +224,12 @@ After all Phase 2 subagents complete:
 
 ## Important Reminders
 
-- Phase 1 returns findings in response — do not write to files.
+- Phase 1 returns findings in response; do not write to files.
 - Phase 2 batches run AFTER Phase 1. Phase 3 runs AFTER all batches.
 - Batch size: 3 sites per subagent. If 1-3 total, verify them yourself without a subagent. Run the batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
-- LDAP injection is most critical in authentication flows — prioritize login/bind operations.
-- Custom escaping (replacing only `*` or `(`) is insufficient — all 5 filter special characters must be escaped.
-- DN injection has different special characters than filter injection — check both.
+- LDAP injection is most critical in authentication flows: prioritize login/bind operations.
+- Custom escaping (replacing only `*` or `(`) is insufficient: all 5 filter special characters must be escaped.
+- DN injection has different special characters than filter injection: check both.
 
 ## Shared Audit Rules
 

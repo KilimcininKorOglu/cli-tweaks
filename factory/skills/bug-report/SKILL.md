@@ -65,13 +65,13 @@ that worker if the marker exists.
 
    **BACKFILL-FIRST RULE (mandatory ordering).** The moment a worker-completion
    notification arrives, your VERY FIRST action in that turn must be to launch
-   the next pending worker — before you verify findings, before you write to
+   the next pending worker, before you verify findings, before you write to
    `BUG-REPORT.md`, before any other tool call. Verification and report-writing
    happen only AFTER the replacement worker is in flight, so the pool never
    drops below 2 while you do bookkeeping. Concretely, in the same response:
    (a) launch the next pending worker; (b) then verify + write the just-finished
    worker's findings. Never treat a worker whose result you already hold as
-   "still running" — a held result means that slot is FREE and must be
+   "still running": a held result means that slot is FREE and must be
    backfilled at once. If two workers finish together, backfill BOTH free slots
    before writing anything. Do not end a turn with an idle slot while pending
    workers remain.
@@ -192,7 +192,7 @@ that worker if the marker exists.
 
 This section runs for `/bug-report security-sweep`. It runs ONLY the security scan subcommands (not general audits).
 
-**Resume support:** Same as Full Audit — check completion markers before launching.
+**Resume support:** Same as Full Audit: check completion markers before launching.
 
 **Execution order:**
 
@@ -202,7 +202,7 @@ This section runs for `/bug-report security-sweep`. It runs ONLY the security sc
 
    **BACKFILL-FIRST RULE (mandatory ordering).** On every worker-completion
    notification, your VERY FIRST action that turn is to launch the next pending
-   worker — before verifying findings or writing to `BUG-REPORT.md`. Only after
+   worker, before verifying findings or writing to `BUG-REPORT.md`. Only after
    the replacement is in flight do you verify + write the finished worker's
    results. A result you already hold means that slot is FREE; never treat it as
    "still running". If two finish together, backfill both before writing. Do not
@@ -271,7 +271,7 @@ Last Bug ID: BUG-[XXX]
 
 ## System Architecture
 
-[sec-recon output — only if sec-recon was run]
+[sec-recon output (only if sec-recon was run)]
 
 ## Findings
 
@@ -280,15 +280,15 @@ Last Bug ID: BUG-[XXX]
 
 ## Report Rules
 
-- Zero false positives > completeness — only report verified findings
-- ALL findings under single `## Findings` section — no custom grouping headers
+- Zero false positives > completeness: only report verified findings
+- ALL findings under single `## Findings` section: no custom grouping headers
 - Sorted by severity: CRITICAL, HIGH, MEDIUM, LOW
 - Each finding: `### BUG-[ID]` heading, `---` separator between entries
 - Suggested Commit BEFORE Problem, wrapped in backticks
-- Header fields (Severity, Status, File, Component, Suggested Commit) on consecutive lines — no blank lines between them
+- Header fields (Severity, Status, File, Component, Suggested Commit) on consecutive lines: no blank lines between them
 - One blank line between Suggested Commit and Problem
 - Blank line between each body field (Problem, Expected, Root Cause, Impact, Verification)
-- Bug IDs never reset — increment from highest existing ID
+- Bug IDs never reset: increment from highest existing ID
 - If `bugs.md` or `bug.md` exists, merge and delete old file
 - Suggested Commit messages NEVER include bug IDs
 - Always write report in English only

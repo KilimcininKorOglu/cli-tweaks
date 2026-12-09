@@ -14,7 +14,7 @@ You are performing a focused security assessment to find SSRF vulnerabilities in
 
 ## What is SSRF
 
-SSRF occurs when an attacker can cause the server to make outbound network requests to an arbitrary destination — including internal services, cloud metadata endpoints, or other external targets — by supplying or influencing the URL, hostname, IP, or port used in a server-side request.
+SSRF occurs when an attacker can cause the server to make outbound network requests to an arbitrary destination (including internal services, cloud metadata endpoints, or other external targets) by supplying or influencing the URL, hostname, IP, or port used in a server-side request.
 
 The core pattern: *unvalidated, user-controlled input reaches the destination argument of an outbound network call.*
 
@@ -26,16 +26,16 @@ The core pattern: *unvalidated, user-controlled input reaches the destination ar
 - Raw TCP connections to a host/port derived from user input: `socket.connect((user_host, user_port))`
 - File-fetching functions used with HTTP/FTP URLs from user input: `file_get_contents($user_url)`
 - URL redirectors that forward to a user-supplied destination without validation
-- Webhooks, import-from-URL, screenshot services, PDF renderers, image proxies — any feature that fetches a remote resource on behalf of the user
+- Webhooks, import-from-URL, screenshot services, PDF renderers, image proxies: any feature that fetches a remote resource on behalf of the user
 
 ### What SSRF is NOT
 
 Do not flag these:
 
-- **Open redirects**: Redirecting the browser (HTTP 302) to a user-supplied URL — that's a client-side redirect, not a server-side request
-- **XSS via URL**: Rendering a user-supplied URL in an `<a>` tag without escaping — that's XSS
-- **IDOR**: Accessing another user's data by changing an object ID — separate vulnerability class
-- **Hardcoded outbound calls**: HTTP requests to fixed, fully hardcoded URLs with no user influence — not SSRF
+- **Open redirects**: Redirecting the browser (HTTP 302) to a user-supplied URL; that's a client-side redirect, not a server-side request
+- **XSS via URL**: Rendering a user-supplied URL in an `<a>` tag without escaping; that's XSS
+- **IDOR**: Accessing another user's data by changing an object ID; separate vulnerability class
+- **Hardcoded outbound calls**: HTTP requests to fixed, fully hardcoded URLs with no user influence; not SSRF
 
 ### Patterns That Prevent SSRF
 
@@ -60,17 +60,17 @@ requests.get(user_url)
 
 **3. No user influence on the destination**
 ```python
-# Destination fully hardcoded — no user input involved
+# Destination fully hardcoded: no user input involved
 response = requests.get("https://api.thirdparty.com/data")
 ```
 
-> **Note**: IP blocklists (blocking 169.254.0.0/16, 10.0.0.0/8, etc.) are **not** sufficient protection — they can be bypassed via DNS rebinding, URL encoding, IPv6 notation, decimal IP representation, or redirect chains. Do not treat a blocklist as making a site safe; classify it as Likely Vulnerable.
+> **Note**: IP blocklists (blocking 169.254.0.0/16, 10.0.0.0/8, etc.) are **not** sufficient protection; they can be bypassed via DNS rebinding, URL encoding, IPv6 notation, decimal IP representation, or redirect chains. Do not treat a blocklist as making a site safe; classify it as Likely Vulnerable.
 
 ---
 
 ## Vulnerable vs. Secure Examples
 
-### Python — requests
+### Python: requests
 
 ```python
 # VULNERABLE: URL fully controlled by user
@@ -91,7 +91,7 @@ def fetch():
     return response.text
 ```
 
-### Python — urllib
+### Python: urllib
 
 ```python
 # VULNERABLE: user controls the URL passed to urlopen
@@ -110,7 +110,7 @@ def preview(request):
     return HttpResponse(data)
 ```
 
-### Node.js — fetch / axios
+### Node.js: fetch / axios
 
 ```javascript
 // VULNERABLE: webhook URL comes directly from request body
@@ -131,7 +131,7 @@ app.post('/webhook/test', async (req, res) => {
 });
 ```
 
-### Node.js — http.request
+### Node.js: http.request
 
 ```javascript
 // VULNERABLE: host and path from query string
@@ -141,7 +141,7 @@ app.get('/proxy', (req, res) => {
 });
 ```
 
-### Ruby on Rails — Net::HTTP / OpenURI
+### Ruby on Rails: Net::HTTP / OpenURI
 
 ```ruby
 # VULNERABLE: open() fetches arbitrary URL
@@ -161,7 +161,7 @@ def import
 end
 ```
 
-### PHP — cURL
+### PHP: cURL
 
 ```php
 // VULNERABLE: user-supplied URL piped into curl
@@ -187,7 +187,7 @@ function fetch_preview($url) {
 }
 ```
 
-### PHP — file_get_contents
+### PHP: file_get_contents
 
 ```php
 // VULNERABLE: file_get_contents with http:// wrapper and user input
@@ -195,7 +195,7 @@ $url = $_GET['source'];
 $data = file_get_contents($url);  // fetches remote URL if scheme is http/https/ftp
 ```
 
-### Java — Spring / OkHttp
+### Java: Spring / OkHttp
 
 ```java
 // VULNERABLE: RestTemplate with user-controlled URL
@@ -214,7 +214,7 @@ public String fetch(String host, String path) {
 }
 ```
 
-### Go — net/http
+### Go: net/http
 
 ```go
 // VULNERABLE: user-supplied URL passed to http.Get
@@ -237,7 +237,7 @@ func dialHandler(w http.ResponseWriter, r *http.Request) {
 }
 ```
 
-### C# — HttpClient
+### C#: HttpClient
 
 ```csharp
 // VULNERABLE: user-supplied URL passed to HttpClient
@@ -258,11 +258,11 @@ public async Task<IActionResult> Proxy([FromQuery] string url)
 
 Launch a subagent with the following instructions:
 
-> **Goal**: Find every location in the codebase where the application makes an outbound network request — HTTP, HTTPS, FTP, TCP, or DNS — regardless of whether that destination is user-controlled. Write results to `Phase 1 findings`.
+> **Goal**: Find every location in the codebase where the application makes an outbound network request (HTTP, HTTPS, FTP, TCP, or DNS) regardless of whether that destination is user-controlled. Write results to `Phase 1 findings`.
 >
 > **Context**: You will be given the project's architecture summary. Use it to understand the tech stack, HTTP client libraries in use, and any networking or webhook-related components.
 >
-> **What to search for — outbound request call sites**:
+> **What to search for: outbound request call sites**:
 >
 > You are looking for any code that opens a network connection or fetches a remote resource. Flag ANY call where a non-trivially-hardcoded URL, host, or address value is passed as an argument. You are not yet tracing whether that value is user-controlled; that is Phase 2's job.
 >
@@ -300,7 +300,7 @@ Launch a subagent with the following instructions:
 >
 > 7. **PHP HTTP clients and file functions**:
 >    - `curl_setopt($ch, CURLOPT_URL, $url)` followed by `curl_exec($ch)`
->    - `file_get_contents($url)` — flag when `$url` may be an http/https/ftp URL
+>    - `file_get_contents($url)`: flag when `$url` may be an http/https/ftp URL
 >    - `fopen($url, 'r')` with a remote URL scheme
 >    - `Guzzle`: `$client->request('GET', $url)`, `$client->get($url)`
 >    - `Symfony HttpClient`: `$client->request('GET', $url)`
@@ -329,11 +329,11 @@ Launch a subagent with the following instructions:
 >     - `os.system("curl " + url)`, `exec("wget " + url)`
 >     - Any `curl`, `wget`, `nc`, `ncat`, `nmap` invocation where the target is a variable
 >
-> **What to skip** (these are safe — do not flag):
+> **What to skip** (these are safe; do not flag):
 > - Calls where the entire URL and hostname are fully hardcoded string literals with no dynamic parts: `requests.get("https://api.example.com/data")`
-> - Internal loopback connections to `localhost` or `127.0.0.1` that are clearly part of service-to-service architecture (e.g., connecting to a local queue) — flag these if the address is dynamic
+> - Internal loopback connections to `localhost` or `127.0.0.1` that are clearly part of service-to-service architecture (e.g., connecting to a local queue); flag these if the address is dynamic
 >
-> **Output format** — return findings in your response in this format:
+> **Output format**: return findings in your response in this format:
 >
 > ```markdown
 > # SSRF Recon: [Project Name]
@@ -343,12 +343,12 @@ Launch a subagent with the following instructions:
 >
 > ## Outbound Call Sites
 >
-> ### 1. [Descriptive name — e.g., "HTTP GET in webhook dispatcher"]
+> ### 1. [Descriptive name: e.g., "HTTP GET in webhook dispatcher"]
 > - **File**: `path/to/file.ext` (lines X-Y)
 > - **Function / endpoint**: [function name or route]
 > - **Call type**: [HTTP GET / HTTP POST / TCP dial / DNS lookup / subprocess curl / etc.]
 > - **Library / method**: [requests.get / fetch / http.Get / curl_exec / etc.]
-> - **Destination argument**: `var_name` or `url_expression` — [brief note, e.g., "assembled from query param" or "partially hardcoded path with variable host"]
+> - **Destination argument**: `var_name` or `url_expression` ([brief note, e.g., "assembled from query param" or "partially hardcoded path with variable host"])
 > - **Code snippet**:
 >   ```
 >   [the outbound call and the lines immediately before it that construct the destination]
@@ -357,7 +357,7 @@ Launch a subagent with the following instructions:
 > [Repeat for each site]
 > ```
 
-### Phase 2: Batched Verify — Trace User Input to Outbound Call Sites
+### Phase 2: Batched Verify: Trace User Input to Outbound Call Sites
 
 After Phase 1 completes, count the numbered site sections (`### 1.`, `### 2.`, ...) from Phase 1 findings.
 
@@ -372,28 +372,28 @@ Give each batch subagent the following instructions (include assigned sites from
 >
 > **For each outbound call site, trace the destination argument(s) backwards to their origin**:
 >
-> 1. **Direct user input** — the destination is assigned directly from a request source with no transformation:
+> 1. **Direct user input**: the destination is assigned directly from a request source with no transformation:
 >    - HTTP query params: `request.GET.get('url')`, `req.query.url`, `params[:url]`, `$_GET['url']`, `c.Query("url")`
 >    - Request body / JSON fields: `request.json['webhook_url']`, `req.body.target`, `params[:source]`
 >    - Path parameters: `req.params.host`, `params[:endpoint]`
 >    - HTTP headers: `request.headers.get('X-Forwarded-For')`, `req.headers['destination']`
 >    - Cookies: `req.cookies.redirect_url`
 >
-> 2. **Indirect / assembled destination** — the URL is built by concatenating a hardcoded prefix with a user-supplied suffix or path:
->    - `"https://example.com/" + user_path` — may still be exploitable via path traversal or scheme injection depending on the HTTP client
->    - `base_url + user_query` — user controls the query string, potentially injectable
+> 2. **Indirect / assembled destination**: the URL is built by concatenating a hardcoded prefix with a user-supplied suffix or path:
+>    - `"https://example.com/" + user_path`: may still be exploitable via path traversal or scheme injection depending on the HTTP client
+>    - `base_url + user_query`: user controls the query string, potentially injectable
 >    - Flag these as Likely Vulnerable and note which portion is user-controlled
 >
-> 3. **User input stored and later fetched** — the destination was previously saved from user input (e.g., a stored webhook URL) and is now retrieved from the database to make a request:
->    - Find where the stored value was written — was it accepted from user input without allowlist validation at write time?
+> 3. **User input stored and later fetched**: the destination was previously saved from user input (e.g., a stored webhook URL) and is now retrieved from the database to make a request:
+>    - Find where the stored value was written; was it accepted from user input without allowlist validation at write time?
 >    - Was any validation applied at read time before the request?
 >
-> 4. **Server-side / hardcoded value** — the destination comes from config, an environment variable, a hardcoded constant, or server-side logic with no user influence — this site is NOT exploitable.
+> 4. **Server-side / hardcoded value**: the destination comes from config, an environment variable, a hardcoded constant, or server-side logic with no user influence; this site is NOT exploitable.
 >
 > **For each call site, also check for mitigations**:
-> - **Strict allowlist of hosts/prefixes**: A hardcoded set of permitted hostnames or URL prefixes that the destination is validated against before the request is made — this is an effective mitigation. Mark as Not Vulnerable.
-> - **Scheme-only restriction** (e.g., only allow `https://`): Partial mitigation — reduces impact but does not prevent SSRF to arbitrary HTTPS hosts. Still flag as Likely Vulnerable.
-> - **Blocklist of private IP ranges / metadata endpoints**: `169.254.169.254`, `10.0.0.0/8`, `192.168.0.0/16`, etc. — **not** sufficient. Bypassable via DNS rebinding, alternate IP representations, and redirect chains. Flag as Likely Vulnerable.
+> - **Strict allowlist of hosts/prefixes**: A hardcoded set of permitted hostnames or URL prefixes that the destination is validated against before the request is made; this is an effective mitigation. Mark as Not Vulnerable.
+> - **Scheme-only restriction** (e.g., only allow `https://`): Partial mitigation; reduces impact but does not prevent SSRF to arbitrary HTTPS hosts. Still flag as Likely Vulnerable.
+> - **Blocklist of private IP ranges / metadata endpoints**: `169.254.169.254`, `10.0.0.0/8`, `192.168.0.0/16`, etc.; **not** sufficient. Bypassable via DNS rebinding, alternate IP representations, and redirect chains. Flag as Likely Vulnerable.
 > - **DNS resolution + IP check** (resolve hostname first, then check resolved IP against blocklist): Stronger than a pure blocklist, but still susceptible to DNS rebinding between the check and the request (TOCTOU). Flag as Likely Vulnerable unless the same resolved IP is explicitly pinned for the request.
 >
 > **Classification**:
@@ -402,7 +402,7 @@ Give each batch subagent the following instructions (include assigned sites from
 > - **Not Vulnerable**: The destination is fully server-side, OR a strict host/prefix allowlist is enforced before the request.
 > - **Needs Manual Review**: Cannot determine the destination's origin with confidence (opaque helpers, complex conditional flows, or external libraries that resolve the URL).
 >
-> **Output format** — return findings in your response using this format:
+> **Output format**: return findings in your response using this format:
 >
 > ```markdown
 > # SSRF Batch [N] Results
@@ -444,15 +444,15 @@ After all Phase 2 subagents complete:
 
 ## Important Reminders
 
-- Phase 1 returns findings in response — do not write to files.
+- Phase 1 returns findings in response; do not write to files.
 - Phase 2 batches run AFTER Phase 1 completes. Phase 3 runs AFTER all batches complete.
 - Batch size is **3 sites per subagent**. If 1-3 total, verify them yourself without a subagent. Run batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - Each batch subagent receives only its assigned sites, not all Phase 1 findings.
-- **Phase 1 is purely structural**: flag any call site where the destination argument is dynamic (a variable, expression, or assembled string), regardless of whether user input flows there. Do not attempt to trace user input in Phase 1 — that is Phase 2's job.
+- **Phase 1 is purely structural**: flag any call site where the destination argument is dynamic (a variable, expression, or assembled string), regardless of whether user input flows there. Do not attempt to trace user input in Phase 1; that is Phase 2's job.
 - **Phase 2 is purely taint analysis**: for each site found in Phase 1, trace the destination argument back to its origin. If it comes from a user-controlled source without an effective allowlist, the site is a real vulnerability.
 - **Blocklists are not mitigations**: IP blocklists for private ranges and cloud metadata endpoints are easily bypassed. Always classify such sites as Vulnerable or Likely Vulnerable, not as safe.
-- **Partial URL control is still dangerous**: even if the attacker only controls the path or query string portion of the URL, flag it as Likely Vulnerable — depending on the HTTP client behavior, redirect following, and target service, partial control can be enough.
+- **Partial URL control is still dangerous**: even if the attacker only controls the path or query string portion of the URL, flag it as Likely Vulnerable; depending on the HTTP client behavior, redirect following, and target service, partial control can be enough.
 - **Stored destinations are tainted**: if a URL or hostname was accepted from user input at write time and is later used for an outbound request, trace the write-time acceptance. Lack of allowlist validation at write time makes it SSRF.
 - **Subprocess curl/wget is SSRF too**: shell-outs that run `curl` or `wget` with a user-supplied URL are just as dangerous as HTTP client calls. Check for these, especially in image-processing, import, or download features.
 - When in doubt, classify as "Needs Manual Review" rather than "Not Vulnerable". False negatives are worse than false positives in security assessment.
-- DNS rebinding note: for findings where only a DNS-resolution-then-blocklist check is present, note the TOCTOU window explicitly in the finding — this is a known bypass technique.
+- DNS rebinding note: for findings where only a DNS-resolution-then-blocklist check is present, note the TOCTOU window explicitly in the finding; this is a known bypass technique.

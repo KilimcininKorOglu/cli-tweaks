@@ -39,7 +39,7 @@ Do not flag these:
 ### Patterns That Prevent Race Conditions
 
 ```python
-# Python/Django — row lock plus an in-database expression
+# Python/Django: row lock plus an in-database expression
 with transaction.atomic():
     account = Account.objects.select_for_update().get(pk=pk)
     if account.balance >= amount:
@@ -47,14 +47,14 @@ with transaction.atomic():
 ```
 
 ```sql
--- SQL — enforce the invariant in the write itself
+-- SQL: enforce the invariant in the write itself
 UPDATE accounts SET balance = balance - :amount
  WHERE id = :id AND balance >= :amount;
 -- zero affected rows means the caller must fail the request
 ```
 
 ```go
-// Go — open the file, then act on the descriptor
+// Go: open the file, then act on the descriptor
 f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW, 0)
 if err != nil { return err }
 defer f.Close()
@@ -64,7 +64,7 @@ defer f.Close()
 
 ## Vulnerable vs. Secure Examples
 
-### Node.js — non-atomic counter
+### Node.js: non-atomic counter
 
 ```javascript
 // VULNERABLE: read, add, write
@@ -76,7 +76,7 @@ await post.save();
 await Post.findByIdAndUpdate(id, { $inc: { likes: 1 } });
 ```
 
-### Python — single-use token redeemed twice
+### Python: single-use token redeemed twice
 
 ```python
 # VULNERABLE: check then mark
@@ -92,7 +92,7 @@ if claimed == 1:
     apply_discount(order_id, coupon.discount)
 ```
 
-### Go — TOCTOU on a path
+### Go: TOCTOU on a path
 
 ```go
 // VULNERABLE: the path can be replaced between the two calls
@@ -128,11 +128,11 @@ Launch a subagent with the following instructions:
 > 3. **Single-use state**: `used`, `redeemed`, `consumed`, `claimed`, `invite`, `coupon`, `voucher`, `otp`, `reset_token`, `idempotency`
 > 4. **Counters**: any field read into a variable, modified in application code, and written back
 > 5. **File check-then-use**: `stat`, `exists`, `access`, `lstat`, `isFile` followed by `open`, `read`, `write`, `chmod`, `chown`, `rename`, `unlink` on the same path
-> 6. **Lock vocabulary**: `FOR UPDATE`, `SERIALIZABLE`, `advisory_lock`, `Mutex`, `synchronized`, `atomic`, `Redlock`, `setnx` — record where these ARE used, so the verify phase can tell guarded code from unguarded code
+> 6. **Lock vocabulary**: `FOR UPDATE`, `SERIALIZABLE`, `advisory_lock`, `Mutex`, `synchronized`, `atomic`, `Redlock`, `setnx`: record where these ARE used, so the verify phase can tell guarded code from unguarded code
 >
 > **What to skip**: read-only handlers, single-writer background jobs, in-process caches with no cross-request effect, test fixtures.
 >
-> **Output format** — return in your response:
+> **Output format**: return in your response:
 >
 > ```markdown
 > # Race Recon: [Project Name]
@@ -155,7 +155,7 @@ Launch a subagent with the following instructions:
 >   ```
 > ```
 
-### Phase 2: Batched Verify — Prove the Window Is Exploitable
+### Phase 2: Batched Verify: Prove the Window Is Exploitable
 
 After Phase 1 completes, count numbered sequences. If 3 or fewer, verify them yourself without a subagent. Otherwise split the sequences into batches of up to 3 and run them through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 
@@ -165,7 +165,7 @@ After Phase 1 completes, count numbered sequences. If 3 or fewer, verify them yo
 > 2. **Attacker control**: can one caller issue the two requests, or does the second request need another user?
 > 3. **Guard**: does a transaction wrap BOTH the check and the write? Does the write re-test the condition? Is there a unique constraint, a conditional update with a checked affected-row count, or a distributed lock?
 > 4. **Isolation level**: `READ COMMITTED` does not stop a lost update. Only claim safety when the guard is explicit in the code.
-> 5. **Result**: what does the winner gain — double spend, free item, extra redemption, bypassed rate limit, escalated role?
+> 5. **Result**: what does the winner gain: double spend, free item, extra redemption, bypassed rate limit, escalated role?
 >
 > **Classification**:
 > - **Vulnerable**: unguarded window reachable by a repeatable request with a concrete gain
@@ -173,7 +173,7 @@ After Phase 1 completes, count numbered sequences. If 3 or fewer, verify them yo
 > - **Not Vulnerable**: guarded by a lock, a constraint, an atomic write, or a checked conditional update
 > - **Needs Manual Review**: the guard depends on a runtime fact not visible in the repository, such as the deployed isolation level
 >
-> **Output format** — return in your response:
+> **Output format**: return in your response:
 >
 > ```markdown
 > # Race Batch [N] Results
@@ -211,7 +211,7 @@ After all Phase 2 subagents complete:
 
 ## Important Reminders
 
-- Phase 1 returns findings in response — do not write to files.
+- Phase 1 returns findings in response; do not write to files.
 - Phase 2 batches run AFTER Phase 1. Phase 3 runs AFTER all batches.
 - Batch size: 3 sequences per subagent. If 1-3 total, verify them yourself without a subagent. Run the batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - A transaction alone is not a guard. `BEGIN` plus a plain `SELECT` still reads a stale value under `READ COMMITTED`.

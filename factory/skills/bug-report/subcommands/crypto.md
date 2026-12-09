@@ -25,7 +25,7 @@ Cryptography weakness occurs when an application uses broken or improperly confi
 - Disabled SSL/TLS certificate verification: `verify=False`, `rejectUnauthorized: false`, `InsecureSkipVerify: true`
 - Weak key sizes: RSA < 2048 bits, AES < 128 bits, ECDSA < 256 bits
 - Deprecated algorithms: DES, 3DES, RC4, RC2, Blowfish for encryption
-- AES-CBC without HMAC (no authenticated encryption — vulnerable to padding oracle attacks)
+- AES-CBC without HMAC (no authenticated encryption: vulnerable to padding oracle attacks)
 - Hardcoded encryption keys in source code
 - Comparing a token, signature, MAC, or API key with `==`, `===`, `.equals()`, or `strcmp` instead of a constant-time function
 - TLS with certificate validation on but hostname verification off, or a custom verifier that accepts any chain
@@ -49,7 +49,7 @@ When you see these patterns, the code is likely **not vulnerable**:
 
 **1. Strong password hashing**
 ```python
-# bcrypt, argon2, or scrypt — proper password hashing
+# bcrypt, argon2, or scrypt: proper password hashing
 password_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt(rounds=12))
 ```
 
@@ -133,7 +133,7 @@ Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
 ### Hardcoded IV / Salt
 
 ```javascript
-// VULNERABLE: Static IV — makes encryption deterministic
+// VULNERABLE: Static IV: makes encryption deterministic
 const iv = Buffer.from('0000000000000000');
 const cipher = crypto.createCipheriv('aes-256-cbc', key, iv);
 
@@ -249,11 +249,11 @@ cipher = AES.new(key, AES.MODE_GCM, nonce=nonce)
 
 Launch a subagent with the following instructions:
 
-> **Goal**: Find every location in the codebase where cryptographic operations are performed — hashing, encryption/decryption, random number generation for security, TLS/SSL configuration, and key management. Write results to `Phase 1 findings`.
+> **Goal**: Find every location in the codebase where cryptographic operations are performed: hashing, encryption/decryption, random number generation for security, TLS/SSL configuration, and key management. Write results to `Phase 1 findings`.
 >
 > **Context**: You will be given the project's architecture summary. Use it to understand the tech stack, authentication system, encryption needs, and external service communication.
 >
-> **What to search for — cryptographic usage patterns**:
+> **What to search for: cryptographic usage patterns**:
 >
 > 1. **Hashing operations**:
 >    - `hashlib.md5`, `hashlib.sha1`, `hashlib.sha256`, `crypto.createHash`
@@ -300,7 +300,7 @@ Launch a subagent with the following instructions:
 > - Math.random() for UI effects, animations, or non-security randomness
 > - Test-only crypto configurations in test files
 >
-> **Output format** — return findings in your response in this format:
+> **Output format**: return findings in your response in this format:
 >
 > ```markdown
 > # Crypto Recon: [Project Name]
@@ -310,7 +310,7 @@ Launch a subagent with the following instructions:
 >
 > ## Crypto Sites
 >
-> ### 1. [Descriptive name — e.g., "MD5 password hashing in auth service"]
+> ### 1. [Descriptive name: e.g., "MD5 password hashing in auth service"]
 > - **File**: `path/to/file.ext` (lines X-Y)
 > - **Function / endpoint**: [function name or context]
 > - **Crypto operation**: [hashing / encryption / PRNG / TLS config / key management]
@@ -324,7 +324,7 @@ Launch a subagent with the following instructions:
 > [Repeat for each site]
 > ```
 
-### Phase 2: Batched Verify — Confirm Cryptographic Weaknesses
+### Phase 2: Batched Verify: Confirm Cryptographic Weaknesses
 
 After Phase 1 completes, count the numbered site sections (`### 1.`, `### 2.`, ...) from Phase 1 findings.
 
@@ -389,7 +389,7 @@ Give each batch subagent the following instructions (include assigned sites from
 > - **Not Vulnerable**: Strong algorithm/mode/key used correctly, or non-security usage of weaker primitive.
 > - **Needs Manual Review**: Cannot determine the purpose or context of the crypto operation.
 >
-> **Output format** — return findings in your response using this format:
+> **Output format**: return findings in your response using this format:
 >
 > ```markdown
 > # Crypto Batch [N] Results
@@ -399,7 +399,7 @@ Give each batch subagent the following instructions (include assigned sites from
 > ### [VULNERABLE] Descriptive name
 > - **File**: `path/to/file.ext` (lines X-Y)
 > - **Function / context**: [where the crypto is used]
-> - **Issue**: [e.g., "MD5 used for password hashing — trivially crackable with rainbow tables"]
+> - **Issue**: [e.g., "MD5 used for password hashing: trivially crackable with rainbow tables"]
 > - **Algorithm**: [current] → **Recommended**: [replacement]
 > - **Impact**: Password cracking, data decryption, token prediction, MitM attack
 > - **Remediation**: Replace MD5 with bcrypt for passwords, AES-256-GCM for encryption, crypto.randomBytes for tokens
@@ -435,16 +435,16 @@ After all Phase 2 subagents complete:
 
 ## Important Reminders
 
-- Phase 1 returns findings in response — do not write to files.
+- Phase 1 returns findings in response; do not write to files.
 - Phase 2 batches run AFTER Phase 1 completes. Phase 3 runs AFTER all batches complete.
 - Batch size is **3 sites per subagent**. If 1-3 total, verify them yourself without a subagent. Run batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - Each batch subagent receives only its assigned sites, not all Phase 1 findings.
-- **Phase 1 is purely structural**: find all cryptographic usage sites regardless of whether they are secure. Do not evaluate strength in Phase 1 — that is Phase 2's job.
+- **Phase 1 is purely structural**: find all cryptographic usage sites regardless of whether they are secure. Do not evaluate strength in Phase 1; that is Phase 2's job.
 - **Phase 2 is verification**: for each site, assess algorithm strength, mode, key management, and context.
-- The most critical crypto weakness is **hardcoded encryption keys** — if the key is in source code, all encrypted data is compromised when the repo leaks.
+- The most critical crypto weakness is **hardcoded encryption keys**: if the key is in source code, all encrypted data is compromised when the repo leaks.
 - MD5 and SHA1 for password hashing are trivially crackable. Even SHA-256 without salt is weak for passwords. Only bcrypt, argon2, scrypt, or PBKDF2 with high iteration count are acceptable for password storage.
 - ECB mode is always wrong for multi-block data encryption. It encrypts each block independently, revealing patterns in the plaintext.
-- Static IVs make encryption deterministic — identical plaintexts produce identical ciphertexts, enabling pattern analysis.
+- Static IVs make encryption deterministic: identical plaintexts produce identical ciphertexts, enabling pattern analysis.
 - `Math.random()` in JavaScript is NOT cryptographically secure. It uses a PRNG (often xorshift128+) that is predictable after observing a few outputs.
 - Disabled certificate validation (`verify=False`) enables man-in-the-middle attacks on every request made through that client.
 - Context matters: MD5 for a cache key is fine; MD5 for a password is catastrophic. Always determine the purpose of the cryptographic operation before classifying severity.

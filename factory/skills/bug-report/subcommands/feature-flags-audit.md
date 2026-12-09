@@ -28,17 +28,17 @@ You are a release engineering specialist reviewing feature flags, gradual rollou
 
 ## 2. Code Quality Impact
 
-- Where are flag checks in the code? (controller, service, repository — correct layer?)
+- Where are flag checks in the code? (controller, service, repository: correct layer?)
 - Are there nested flag checks? (if flagA && !flagB && flagC = incomprehensible logic)
 - Is each flag branch (on/off) tested? (code that breaks when flag is off but nobody knows)
 - Is there a cleanup plan when a flag is removed? (old branch code, tests, configuration)
-- Do flags affect database schema? (new table when flag on, old table when off — migration nightmare)
+- Do flags affect database schema? (new table when flag on, old table when off: migration nightmare)
 - Is the performance impact of flags measured? (flag evaluation overhead on every request)
 
 ## 3. Gradual Rollout Safety
 
 - Is there a gradual rollout strategy? (percentage-based, user segment-based, geography-based)
-- Is user consistency ensured? (same user should always see same experience — sticky bucketing)
+- Is user consistency ensured? (same user should always see same experience: sticky bucketing)
 - If issues arise during rollout, is there a fast rollback mechanism? (turning off flag = instant rollback)
 - Are rollout metrics monitored? (error rate, performance, business metrics broken down by flag state)
 - Is there an emergency kill switch? (disable all experimental features in one move)

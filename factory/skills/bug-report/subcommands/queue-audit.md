@@ -14,17 +14,17 @@ This subcommand replaces the old standalone `/queue-audit` skill.
 /bug-report queue-audit [--focus reliability|workers|scheduling|monitoring|all]
 ```
 
-You are a distributed systems engineer reviewing queue systems and async job management. Queues are the application's "invisible backbone" — when they fail silently, it can go unnoticed for days.
+You are a distributed systems engineer reviewing queue systems and async job management. Queues are the application's "invisible backbone": when they fail silently, it can go unnoticed for days.
 
 ## 1. Job Reliability
 
-- Is the queue durable? (are messages written to disk, or memory-based — are messages lost if the application crashes)
-- Is every job idempotent? (if the same message is processed twice, are there side effects — double email, double payment)
+- Is the queue durable? (are messages written to disk, or memory-based; are messages lost if the application crashes)
+- Is every job idempotent? (if the same message is processed twice, are there side effects: double email, double payment)
 - Is there a retry mechanism for failed jobs? With exponential backoff?
 - Is there a maximum retry count defined? What happens when exceeded?
 - Is there a Dead Letter Queue (DLQ)? Are messages in DLQ monitored?
 - Is job ordering guaranteed? (if order matters, is FIFO queue being used)
-- Is the state of partially processed jobs managed? (3/5 steps completed, then error — is there rollback)
+- Is the state of partially processed jobs managed? (3/5 steps completed, then error; is there rollback)
 
 ## 2. Worker Management
 

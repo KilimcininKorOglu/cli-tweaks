@@ -18,13 +18,13 @@ WebSocket provides persistent bidirectional communication, but it does not inher
 
 ### What WebSocket Insecurity IS
 
-- Missing origin validation on WebSocket upgrade — any website can connect
-- No authentication on WebSocket handshake — anonymous access to private data
+- Missing origin validation on WebSocket upgrade: any website can connect
+- No authentication on WebSocket handshake: anonymous access to private data
 - Cross-site WebSocket hijacking: attacker page opens WebSocket to victim's server using victim's cookies
 - Message injection: unsanitized WebSocket messages used in SQL, shell, or template operations
-- Unencrypted `ws://` in production — data visible to network attackers
-- Missing message schema validation — malformed messages cause crashes or unexpected behavior
-- No rate limiting on WebSocket messages — message flood DoS
+- Unencrypted `ws://` in production: data visible to network attackers
+- Missing message schema validation: malformed messages cause crashes or unexpected behavior
+- No rate limiting on WebSocket messages: message flood DoS
 
 ### What WebSocket Insecurity is NOT
 
@@ -75,7 +75,7 @@ ws.on('message', (raw) => {
 
 ## Vulnerable vs. Secure Examples
 
-### Go — Missing Origin Validation
+### Go: Missing Origin Validation
 
 ```go
 // VULNERABLE: Accepts connections from any origin
@@ -94,10 +94,10 @@ var upgrader = websocket.Upgrader{
 }
 ```
 
-### Node.js — Missing Authentication
+### Node.js: Missing Authentication
 
 ```javascript
-// VULNERABLE: No auth check — anyone can connect and receive data
+// VULNERABLE: No auth check: anyone can connect and receive data
 wss.on('connection', (ws, req) => {
   ws.on('message', (msg) => {
     handleMessage(ws, msg);
@@ -137,7 +137,7 @@ ws.on('message', (msg) => {
 });
 ```
 
-### Socket.IO — Permissive CORS
+### Socket.IO: Permissive CORS
 
 ```javascript
 // VULNERABLE: Accepts connections from any origin
@@ -173,7 +173,7 @@ Launch a subagent with the following instructions:
 >
 > **Context**: You will be given the project's architecture summary. Use it to understand the WebSocket library/framework in use.
 >
-> **What to search for — WebSocket patterns**:
+> **What to search for: WebSocket patterns**:
 >
 > 1. **WebSocket server setup**:
 >    - `WebSocket`, `WebSocketServer`, `ws.Server`, `new WebSocket.Server`
@@ -200,7 +200,7 @@ Launch a subagent with the following instructions:
 > - Test/mock WebSocket servers in test files
 > - WebSocket documentation or README references
 >
-> **Output format** — return findings in your response in this format:
+> **Output format**: return findings in your response in this format:
 >
 > ```markdown
 > # WebSocket Recon: [Project Name]
@@ -210,7 +210,7 @@ Launch a subagent with the following instructions:
 >
 > ## Handler Sites
 >
-> ### 1. [Descriptive name — e.g., "Chat WebSocket server without origin check"]
+> ### 1. [Descriptive name: e.g., "Chat WebSocket server without origin check"]
 > - **File**: `path/to/file.ext` (lines X-Y)
 > - **Library / framework**: [ws / socket.io / gorilla / etc.]
 > - **Handler type**: [server setup / connection handler / message handler / client connection]
@@ -225,7 +225,7 @@ Launch a subagent with the following instructions:
 > [Repeat for each site]
 > ```
 
-### Phase 2: Batched Verify — Confirm WebSocket Vulnerabilities
+### Phase 2: Batched Verify: Confirm WebSocket Vulnerabilities
 
 After Phase 1 completes, count the numbered site sections (`### 1.`, `### 2.`, ...) from Phase 1 findings.
 
@@ -271,7 +271,7 @@ Give each batch subagent the following instructions (include assigned sites from
 > - **Not Vulnerable**: Proper origin validation, authentication, and message validation in place.
 > - **Needs Manual Review**: Auth may be handled at proxy/gateway level or in middleware not visible in handler code.
 >
-> **Output format** — return findings in your response using this format:
+> **Output format**: return findings in your response using this format:
 >
 > ```markdown
 > # WebSocket Batch [N] Results
@@ -281,11 +281,11 @@ Give each batch subagent the following instructions (include assigned sites from
 > ### [VULNERABLE] Descriptive name
 > - **File**: `path/to/file.ext` (lines X-Y)
 > - **Endpoint / scope**: [WebSocket path or handler]
-> - **Issue**: [e.g., "WebSocket server accepts connections from any origin with cookie auth — enables cross-site WebSocket hijacking"]
+> - **Issue**: [e.g., "WebSocket server accepts connections from any origin with cookie auth: enables cross-site WebSocket hijacking"]
 > - **Vulnerability type**: [missing origin check / missing auth / message injection / unencrypted transport]
 > - **Impact**: Cross-site WebSocket hijacking, unauthorized data access, SQL/command injection via messages
 > - **Remediation**: Validate origin against allowlist, require token auth on upgrade, validate message schema, use wss://
-> - **Dynamic test**: [e.g., "Open WebSocket from attacker.com to target server — connection should be rejected"]
+> - **Dynamic test**: [e.g., "Open WebSocket from attacker.com to target server; connection should be rejected"]
 >
 > ### [LIKELY VULNERABLE] / [NOT VULNERABLE] / [NEEDS MANUAL REVIEW]
 > [Similar format with appropriate fields]
@@ -318,15 +318,15 @@ After all Phase 2 subagents complete:
 
 ## Important Reminders
 
-- Phase 1 returns findings in response — do not write to files.
+- Phase 1 returns findings in response; do not write to files.
 - Phase 2 batches run AFTER Phase 1 completes. Phase 3 runs AFTER all batches complete.
 - Batch size is **3 sites per subagent**. If 1-3 total, verify them yourself without a subagent. Run batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - Each batch subagent receives only its assigned sites, not all Phase 1 findings.
-- **Phase 1 is purely structural**: find all WebSocket handlers regardless of whether they are secure. Do not evaluate safety in Phase 1 — that is Phase 2's job.
+- **Phase 1 is purely structural**: find all WebSocket handlers regardless of whether they are secure. Do not evaluate safety in Phase 1; that is Phase 2's job.
 - **Phase 2 is verification**: for each handler, determine whether it creates an exploitable vulnerability.
 - Cross-site WebSocket hijacking is the most critical WebSocket vulnerability. Unlike XHR, browsers DO send cookies with WebSocket upgrade requests, and same-origin policy does NOT block cross-origin WebSocket connections. If a server uses cookies for auth and does not validate the Origin header, any website can hijack the connection.
 - Token-based auth via query parameter is the recommended pattern for WebSocket. Cookies are problematic because they are sent automatically with cross-origin upgrade requests.
-- `ws://` is the WebSocket equivalent of `http://` — all traffic is plaintext. Always use `wss://` in production.
+- `ws://` is the WebSocket equivalent of `http://`: all traffic is plaintext. Always use `wss://` in production.
 - Socket.IO 4.x does NOT allow cross-origin connections by default (changed from v2/v3). However, explicit `cors: { origin: '*' }` re-enables the vulnerability.
 - Message validation is as important for WebSocket as input validation is for HTTP. Every message from a WebSocket client is user input and must be treated as untrusted.
 - When in doubt, classify as "Needs Manual Review" rather than "Not Vulnerable". False negatives are worse than false positives in security assessment.

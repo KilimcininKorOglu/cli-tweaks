@@ -67,7 +67,7 @@ const limit = Math.min(parseInt(req.query.limit) || 10, 100);
 
 ## Vulnerable vs. Secure Examples
 
-### Authentication — No Rate Limit
+### Authentication: No Rate Limit
 
 ```javascript
 // VULNERABLE: Unlimited login attempts
@@ -91,7 +91,7 @@ app.post('/api/auth/login', loginLimiter, async (req, res) => {
 });
 ```
 
-### ReDoS — Catastrophic Backtracking
+### ReDoS: Catastrophic Backtracking
 
 ```javascript
 // VULNERABLE: Exponential backtracking on malicious input
@@ -103,10 +103,10 @@ const { isEmail } = require('validator');
 if (!isEmail(req.body.email)) return res.status(400).send('Invalid email');
 ```
 
-### Pagination — Unbounded Limit
+### Pagination: Unbounded Limit
 
 ```javascript
-// VULNERABLE: No upper bound — client can request all records
+// VULNERABLE: No upper bound: client can request all records
 app.get('/api/users', async (req, res) => {
   const limit = parseInt(req.query.limit) || 10;
   const users = await User.find().limit(limit);
@@ -121,7 +121,7 @@ app.get('/api/users', async (req, res) => {
 });
 ```
 
-### Request Body Size — Unbounded
+### Request Body Size: Unbounded
 
 ```javascript
 // VULNERABLE: Default body limit or none set
@@ -131,7 +131,7 @@ app.use(express.json());  // Default 100kb but should be explicit
 app.use(express.json({ limit: '1mb' }));
 ```
 
-### Python — Django/Flask
+### Python: Django/Flask
 
 ```python
 # VULNERABLE: No throttle on password reset
@@ -150,7 +150,7 @@ def password_reset(request):
     return Response({'status': 'ok'})
 ```
 
-### Go — No Rate Limit on API
+### Go: No Rate Limit on API
 
 ```go
 // VULNERABLE: No rate limiting
@@ -177,11 +177,11 @@ http.HandleFunc("/api/search", rateLimitMiddleware(limiter, func(w http.Response
 
 Launch a subagent with the following instructions:
 
-> **Goal**: Find every rate-limit-sensitive endpoint and DoS-prone pattern in the codebase — authentication routes, payment endpoints, search/query handlers, email senders, file upload handlers, regex usage, and pagination logic. Write results to `Phase 1 findings`.
+> **Goal**: Find every rate-limit-sensitive endpoint and DoS-prone pattern in the codebase: authentication routes, payment endpoints, search/query handlers, email senders, file upload handlers, regex usage, and pagination logic. Write results to `Phase 1 findings`.
 >
 > **Context**: You will be given the project's architecture summary. Use it to understand the web framework, middleware stack, and API layer.
 >
-> **What to search for — rate-limit-sensitive patterns**:
+> **What to search for: rate-limit-sensitive patterns**:
 >
 > 1. **Authentication endpoints**:
 >    - Login, signup, password reset, OTP/verification, token refresh
@@ -209,7 +209,7 @@ Launch a subagent with the following instructions:
 >    - GraphQL `first`/`last` arguments without limits
 >
 > 6. **Request body size configuration**:
->    - `express.json()`, `bodyParser.json()` — check for explicit `limit` option
+>    - `express.json()`, `bodyParser.json()`: check for explicit `limit` option
 >    - Framework body size configuration
 >
 > **What to skip**:
@@ -217,7 +217,7 @@ Launch a subagent with the following instructions:
 > - Static file serving
 > - Test/mock endpoints
 >
-> **Output format** — return findings in your response in this format:
+> **Output format**: return findings in your response in this format:
 >
 > ```markdown
 > # Rate Limiting Recon: [Project Name]
@@ -227,7 +227,7 @@ Launch a subagent with the following instructions:
 >
 > ## Sensitive Sites
 >
-> ### 1. [Descriptive name — e.g., "Login endpoint without rate limiting"]
+> ### 1. [Descriptive name: e.g., "Login endpoint without rate limiting"]
 > - **File**: `path/to/file.ext` (lines X-Y)
 > - **Type**: [auth endpoint / payment / search / email / upload / regex / pagination]
 > - **Current rate limiting**: [none / partial / present]
@@ -240,7 +240,7 @@ Launch a subagent with the following instructions:
 > [Repeat for each site]
 > ```
 
-### Phase 2: Batched Verify — Confirm Missing Rate Limits
+### Phase 2: Batched Verify: Confirm Missing Rate Limits
 
 After Phase 1 completes, count the numbered site sections (`### 1.`, `### 2.`, ...) from Phase 1 findings.
 
@@ -255,7 +255,7 @@ Give each batch subagent the following instructions (include assigned sites from
 > **For each sensitive site, verify whether rate limiting is missing or insufficient**:
 >
 > 1. **Auth endpoint without rate limit**: Is there any throttling on login/password reset/OTP?
->    - Trace the full middleware chain — rate limiting might be applied globally or at router level
+>    - Trace the full middleware chain: rate limiting might be applied globally or at router level
 >    - Check for account lockout mechanisms as alternative protection
 >    - If no rate limit AND no lockout on auth endpoint → VULNERABLE
 >
@@ -288,7 +288,7 @@ Give each batch subagent the following instructions (include assigned sites from
 > - **Not Vulnerable**: Rate limiting present at application or infrastructure level, or endpoint is internal-only.
 > - **Needs Manual Review**: Rate limiting may exist at infrastructure level but cannot be confirmed from codebase alone.
 >
-> **Output format** — return findings in your response using this format:
+> **Output format**: return findings in your response using this format:
 >
 > ```markdown
 > # Rate Limiting Batch [N] Results
@@ -302,7 +302,7 @@ Give each batch subagent the following instructions (include assigned sites from
 > - **Missing protection**: [rate limit / body size limit / pagination cap / regex safety]
 > - **Impact**: Credential brute force, denial of service, resource exhaustion, data exfiltration via unbounded queries
 > - **Remediation**: Add rate limiting middleware, cap pagination limits, use validator library for regex, set explicit body size limits
-> - **Dynamic test**: [e.g., "Send 100 rapid POST requests to /api/auth/login — all should succeed without throttling"]
+> - **Dynamic test**: [e.g., "Send 100 rapid POST requests to /api/auth/login; all should succeed without throttling"]
 >
 > ### [LIKELY VULNERABLE] / [NOT VULNERABLE] / [NEEDS MANUAL REVIEW]
 > [Similar format with appropriate fields]
@@ -335,13 +335,13 @@ After all Phase 2 subagents complete:
 
 ## Important Reminders
 
-- Phase 1 returns findings in response — do not write to files.
+- Phase 1 returns findings in response; do not write to files.
 - Phase 2 batches run AFTER Phase 1 completes. Phase 3 runs AFTER all batches complete.
 - Batch size is **3 sites per subagent**. If 1-3 total, verify them yourself without a subagent. Run batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - Each batch subagent receives only its assigned sites, not all Phase 1 findings.
-- **Phase 1 is purely structural**: find all rate-limit-sensitive endpoints regardless of whether they are protected. Do not evaluate safety in Phase 1 — that is Phase 2's job.
+- **Phase 1 is purely structural**: find all rate-limit-sensitive endpoints regardless of whether they are protected. Do not evaluate safety in Phase 1; that is Phase 2's job.
 - **Phase 2 is verification**: for each endpoint, determine whether rate limiting is missing or insufficient.
-- Authentication endpoints without rate limiting are the highest priority — they enable credential brute force attacks that can compromise any account.
+- Authentication endpoints without rate limiting are the highest priority: they enable credential brute force attacks that can compromise any account.
 - ReDoS is often overlooked. A single malicious input string can hang a server process for minutes. Look for nested quantifiers and overlapping alternatives in regex patterns.
 - Pagination without upper bounds is a data exfiltration vector. `?limit=999999` can dump an entire database table in a single request.
 - Rate limiting at infrastructure level (API gateway, nginx, CDN) counts as protection. If you see evidence of infrastructure-level rate limiting, do not flag application-level absence.

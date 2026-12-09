@@ -7,19 +7,19 @@ description: "Audit clickjacking protection using a single-phase comprehensive a
 
 # Clickjacking Protection Audit
 
-You are performing a focused security assessment to find clickjacking vulnerabilities in a codebase. Unlike other scans, this is a **single-phase comprehensive audit** — not the 3-phase recon/verify model — because clickjacking protection is a global configuration concern that requires checking header middleware, CSP policies, and individual page protections holistically.
+You are performing a focused security assessment to find clickjacking vulnerabilities in a codebase. Unlike other scans, this is a **single-phase comprehensive audit**, not the 3-phase recon/verify model, because clickjacking protection is a global configuration concern that requires checking header middleware, CSP policies, and individual page protections holistically.
 
 ---
 
 ## What is Clickjacking
 
-Clickjacking (UI redressing) tricks users into clicking hidden elements by embedding the target application in an invisible iframe on an attacker-controlled page. The user sees the attacker's page but their clicks land on the hidden iframe — performing unintended actions like transferring money, changing settings, or granting permissions. The core pattern: *the application can be embedded in an iframe by any external site because frame protection headers are missing.*
+Clickjacking (UI redressing) tricks users into clicking hidden elements by embedding the target application in an invisible iframe on an attacker-controlled page. The user sees the attacker's page but their clicks land on the hidden iframe, performing unintended actions like transferring money, changing settings, or granting permissions. The core pattern: *the application can be embedded in an iframe by any external site because frame protection headers are missing.*
 
 ### What Clickjacking IS
 
 - Missing `X-Frame-Options` header (no `DENY` or `SAMEORIGIN`)
 - Missing `Content-Security-Policy: frame-ancestors` directive
-- Both headers absent — application can be iframed by any site
+- Both headers absent: application can be iframed by any site
 - JavaScript-only framebusting that can be bypassed with `sandbox` attribute
 - Frame protection missing on pages with sensitive actions (transfers, settings, password change)
 
@@ -28,7 +28,7 @@ Clickjacking (UI redressing) tricks users into clicking hidden elements by embed
 Do not flag these:
 
 - **Embeddable widgets by design**: Applications designed to be embedded (payment forms, maps, analytics widgets)
-- **API-only responses**: JSON APIs do not render UI elements — clickjacking is irrelevant
+- **API-only responses**: JSON APIs do not render UI elements: clickjacking is irrelevant
 - **Static marketing pages**: Public pages with no interactive elements or forms
 - **Proxy-level frame protection**: X-Frame-Options set at nginx/Apache level rather than in application code
 - **CSP frame-ancestors already set**: If `frame-ancestors 'self'` or `frame-ancestors 'none'` is present, X-Frame-Options absence is defense-in-depth, not a vulnerability
@@ -76,7 +76,7 @@ http.headers().contentSecurityPolicy("frame-ancestors 'none'");
 
 ## Vulnerable vs. Secure Examples
 
-### Node.js / Express — No Frame Protection
+### Node.js / Express: No Frame Protection
 
 ```javascript
 // VULNERABLE: No frame protection headers set
@@ -90,7 +90,7 @@ const helmet = require('helmet');
 app.use(helmet());  // Includes frameguard with SAMEORIGIN by default
 ```
 
-### Django — Missing X_FRAME_OPTIONS
+### Django: Missing X_FRAME_OPTIONS
 
 ```python
 # VULNERABLE: X_FRAME_OPTIONS not set or set to ALLOW
@@ -102,7 +102,7 @@ X_FRAME_OPTIONS = 'ALLOW-FROM https://example.com'  # Deprecated, inconsistent b
 X_FRAME_OPTIONS = 'DENY'
 ```
 
-### JavaScript Framebusting — Bypassable
+### JavaScript Framebusting: Bypassable
 
 ```javascript
 // VULNERABLE: Can be defeated by sandbox attribute
@@ -120,10 +120,10 @@ if (top !== self) {
 ### CSP frame-ancestors vs X-Frame-Options
 
 ```
-# X-Frame-Options — older, limited (DENY or SAMEORIGIN only)
+# X-Frame-Options: older, limited (DENY or SAMEORIGIN only)
 X-Frame-Options: DENY
 
-# CSP frame-ancestors — modern, flexible (can specify allowed origins)
+# CSP frame-ancestors: modern, flexible (can specify allowed origins)
 Content-Security-Policy: frame-ancestors 'self' https://trusted.example.com
 
 # Best practice: set BOTH for defense in depth
@@ -131,7 +131,7 @@ X-Frame-Options: DENY
 Content-Security-Policy: frame-ancestors 'none'
 ```
 
-### Spring Boot — Missing Frame Options
+### Spring Boot: Missing Frame Options
 
 ```java
 // VULNERABLE: Frame protection disabled
@@ -207,7 +207,7 @@ Launch a subagent with the following instructions:
 > - **Not Vulnerable**: Global X-Frame-Options DENY or CSP frame-ancestors 'none'/'self' applied to all HTML responses.
 > - **Needs Manual Review**: Frame protection may be set at infrastructure level (nginx/Apache/CDN) but not visible in application code.
 >
-> **Output format** — return findings in your response using this format:
+> **Output format**: return findings in your response using this format:
 >
 > ```markdown
 > # Clickjacking Audit: [Project Name]
@@ -223,7 +223,7 @@ Launch a subagent with the following instructions:
 > ### [VULNERABLE] / [LIKELY VULNERABLE] Descriptive name
 > - **File**: `path/to/file.ext` (lines X-Y)
 > - **Scope**: [global / specific route]
-> - **Issue**: [e.g., "No X-Frame-Options or CSP frame-ancestors set — application can be iframed by any site"]
+> - **Issue**: [e.g., "No X-Frame-Options or CSP frame-ancestors set: application can be iframed by any site"]
 > - **Affected pages**: [list of sensitive pages without protection]
 > - **Impact**: Users tricked into performing unintended actions (transfers, settings changes, permission grants)
 > - **Remediation**: Set `X-Frame-Options: DENY` and `Content-Security-Policy: frame-ancestors 'none'` globally via middleware
@@ -259,7 +259,7 @@ After the audit subagent completes:
 - This is a **single-phase audit**, not the standard 3-phase recon/verify model. No batching is needed.
 - Clickjacking is a **global configuration issue**. If frame protection headers are set globally in middleware, the entire application is protected. Focus on whether global protection exists before checking individual pages.
 - `X-Frame-Options` is the older standard with limited options: `DENY` or `SAMEORIGIN`. `ALLOW-FROM` is deprecated and inconsistently supported.
-- `CSP frame-ancestors` is the modern replacement — it supports multiple origins and has consistent browser support. Best practice is to set both headers for defense in depth.
+- `CSP frame-ancestors` is the modern replacement: it supports multiple origins and has consistent browser support. Best practice is to set both headers for defense in depth.
 - JavaScript framebusting (`if (top !== self)`) is NOT reliable protection. The HTML5 `sandbox` attribute on iframes prevents JavaScript from navigating the top frame, defeating all JS-based framebusting.
 - API-only applications (returning JSON, not HTML) are NOT vulnerable to clickjacking. Only flag HTML-rendering endpoints.
 - Django 3.0+ defaults `X_FRAME_OPTIONS` to `DENY` if not explicitly set. Check the Django version before flagging.

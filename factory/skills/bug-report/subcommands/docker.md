@@ -19,10 +19,10 @@ Containers provide process isolation, but misconfigured containers can expose se
 ### What Container Insecurity IS
 
 - Running containers as root without a `USER` directive in the final stage
-- Secrets embedded in `ENV`, `ARG`, or `COPY`-ed `.env` files — persisted in image layers
+- Secrets embedded in `ENV`, `ARG`, or `COPY`-ed `.env` files: persisted in image layers
 - Using `ADD` instead of `COPY` (auto-extracts archives, fetches URLs)
 - Missing `.dockerignore` allowing `.env`, `.git/`, private keys into build context
-- `privileged: true` in docker-compose — full host kernel access
+- `privileged: true` in docker-compose: full host kernel access
 - Host filesystem mounts (`/:/host`, `/var/run/docker.sock`)
 - Unverified base images without digest pinning (`FROM someuser/image:latest`)
 - `host` network mode or PID namespace sharing
@@ -74,10 +74,10 @@ services:
 
 ## Vulnerable vs. Secure Examples
 
-### Dockerfile — Running as Root
+### Dockerfile: Running as Root
 
 ```dockerfile
-# VULNERABLE: No USER directive — runs as root
+# VULNERABLE: No USER directive: runs as root
 FROM node:18
 COPY . /app
 RUN npm install
@@ -93,10 +93,10 @@ USER app
 CMD ["node", "server.js"]
 ```
 
-### Dockerfile — Secrets in Layers
+### Dockerfile: Secrets in Layers
 
 ```dockerfile
-# VULNERABLE: Secret persists in image layer — visible via docker history
+# VULNERABLE: Secret persists in image layer: visible via docker history
 ENV DATABASE_PASSWORD=mysecretpassword
 ARG API_KEY=sk_live_abc123
 COPY .env /app/.env
@@ -107,18 +107,18 @@ RUN --mount=type=secret,id=db_password \
     setup-db.sh && rm /tmp/pw
 ```
 
-### Dockerfile — ADD vs COPY
+### Dockerfile: ADD vs COPY
 
 ```dockerfile
 # VULNERABLE: ADD auto-extracts and can fetch remote URLs
 ADD https://example.com/app.tar.gz /app/
 ADD . /app/
 
-# SECURE: COPY is explicit — no extraction, no remote fetch
+# SECURE: COPY is explicit: no extraction, no remote fetch
 COPY . /app/
 ```
 
-### Dockerfile — Unverified Base Image
+### Dockerfile: Unverified Base Image
 
 ```dockerfile
 # VULNERABLE: Unverified third-party image, mutable tag
@@ -128,7 +128,7 @@ FROM someuser/myimage:latest
 FROM node:18-alpine@sha256:abc123def456...
 ```
 
-### Docker Compose — Privileged Mode and Host Mounts
+### Docker Compose: Privileged Mode and Host Mounts
 
 ```yaml
 # VULNERABLE: Full host access
@@ -183,11 +183,11 @@ docker-compose*.yml
 
 Launch a subagent with the following instructions:
 
-> **Goal**: Find every Docker-related configuration file in the codebase — Dockerfiles, docker-compose files, .dockerignore files, and container orchestration configs. Write results to `Phase 1 findings`.
+> **Goal**: Find every Docker-related configuration file in the codebase: Dockerfiles, docker-compose files, .dockerignore files, and container orchestration configs. Write results to `Phase 1 findings`.
 >
 > **Context**: You will be given the project's architecture summary. Use it to understand the deployment model and container usage.
 >
-> **What to search for — container configuration patterns**:
+> **What to search for: container configuration patterns**:
 >
 > 1. **Dockerfiles**:
 >    - `Dockerfile`, `Dockerfile.*`, `*.dockerfile`
@@ -216,7 +216,7 @@ Launch a subagent with the following instructions:
 > - Test fixtures or example Dockerfiles in documentation
 > - Kubernetes manifests (separate concern)
 >
-> **Output format** — return findings in your response in this format:
+> **Output format**: return findings in your response in this format:
 >
 > ```markdown
 > # Container Recon: [Project Name]
@@ -226,7 +226,7 @@ Launch a subagent with the following instructions:
 >
 > ## Configuration Files
 >
-> ### 1. [Descriptive name — e.g., "Production Dockerfile"]
+> ### 1. [Descriptive name: e.g., "Production Dockerfile"]
 > - **File**: `path/to/Dockerfile`
 > - **Type**: [Dockerfile / docker-compose / .dockerignore]
 > - **Base image**: [image:tag or image@digest]
@@ -241,7 +241,7 @@ Launch a subagent with the following instructions:
 > [Repeat for each file]
 > ```
 
-### Phase 2: Batched Verify — Confirm Container Misconfigurations
+### Phase 2: Batched Verify: Confirm Container Misconfigurations
 
 After Phase 1 completes, count the numbered site sections (`### 1.`, `### 2.`, ...) from Phase 1 findings.
 
@@ -256,7 +256,7 @@ Give each batch subagent the following instructions (include assigned sites from
 > **For each container configuration, verify whether it creates an exploitable vulnerability**:
 >
 > 1. **Running as root**: Does the final stage lack a `USER` directive?
->    - Check ALL stages in multi-stage builds — only the final stage matters
+>    - Check ALL stages in multi-stage builds: only the final stage matters
 >    - If production Dockerfile runs as root → VULNERABLE
 >    - If build-only stage runs as root but final stage is non-root → NOT VULNERABLE
 >
@@ -292,7 +292,7 @@ Give each batch subagent the following instructions (include assigned sites from
 > - **Not Vulnerable**: Properly configured with non-root user, no secrets, minimal privileges.
 > - **Needs Manual Review**: Complex multi-stage builds or orchestration-level security.
 >
-> **Output format** — return findings in your response using this format:
+> **Output format**: return findings in your response using this format:
 >
 > ```markdown
 > # Container Batch [N] Results
@@ -301,7 +301,7 @@ Give each batch subagent the following instructions (include assigned sites from
 >
 > ### [VULNERABLE] Descriptive name
 > - **File**: `path/to/Dockerfile` (lines X-Y)
-> - **Issue**: [e.g., "Database password embedded in ENV directive — persists in image layer"]
+> - **Issue**: [e.g., "Database password embedded in ENV directive: persists in image layer"]
 > - **Misconfiguration type**: [secrets in layers / running as root / privileged mode / host mount / missing .dockerignore]
 > - **Impact**: Secret exposure via docker history, container escape, host compromise
 > - **Remediation**: Use BuildKit secrets mount, add USER directive, remove privileged mode, add .dockerignore
@@ -339,16 +339,16 @@ After all Phase 2 subagents complete:
 
 ## Important Reminders
 
-- Phase 1 returns findings in response — do not write to files.
+- Phase 1 returns findings in response; do not write to files.
 - Phase 2 batches run AFTER Phase 1 completes. Phase 3 runs AFTER all batches complete.
 - Batch size is **3 sites per subagent**. If 1-3 total, verify them yourself without a subagent. Run batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - Each batch subagent receives only its assigned sites, not all Phase 1 findings.
-- **Phase 1 is purely structural**: find all container configuration files regardless of whether they are secure. Do not evaluate safety in Phase 1 — that is Phase 2's job.
+- **Phase 1 is purely structural**: find all container configuration files regardless of whether they are secure. Do not evaluate safety in Phase 1; that is Phase 2's job.
 - **Phase 2 is verification**: for each configuration file, determine whether it creates an exploitable misconfiguration.
-- Secrets in image layers are the most critical Docker vulnerability — `docker history --no-trunc` reveals every ENV, ARG, and COPY command ever executed, even in "deleted" layers.
+- Secrets in image layers are the most critical Docker vulnerability: `docker history --no-trunc` reveals every ENV, ARG, and COPY command ever executed, even in "deleted" layers.
 - Multi-stage builds are common. Only the final stage matters for runtime security. A build stage running as root to compile code is standard practice.
 - `privileged: true` disables ALL security features (AppArmor, seccomp, capabilities) and gives full access to host devices. It is almost never needed in production.
-- Docker socket mount (`/var/run/docker.sock`) allows container escape — a process inside the container can create new privileged containers on the host.
+- Docker socket mount (`/var/run/docker.sock`) allows container escape: a process inside the container can create new privileged containers on the host.
 - `.dockerignore` is often forgotten. Without it, the entire build context (including `.env`, `.git/`, private keys) is sent to the Docker daemon and potentially embedded in the image.
 - Development docker-compose overrides with relaxed security are expected. Only flag production-targeted configurations.
 - When in doubt, classify as "Needs Manual Review" rather than "Not Vulnerable". False negatives are worse than false positives in security assessment.

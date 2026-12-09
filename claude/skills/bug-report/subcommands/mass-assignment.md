@@ -18,23 +18,23 @@ Mass assignment occurs when HTTP request body fields are bound directly to data 
 
 ### What Mass Assignment IS
 
-- `User.create(req.body)` or `Object.assign(user, req.body)` — all body fields become model attributes
-- Django `ModelForm` with `fields = '__all__'` — includes `is_staff`, `is_superuser`
-- Laravel model without `$fillable` or `$guarded` — all fields mass-assignable
+- `User.create(req.body)` or `Object.assign(user, req.body)`: all body fields become model attributes
+- Django `ModelForm` with `fields = '__all__'`: includes `is_staff`, `is_superuser`
+- Laravel model without `$fillable` or `$guarded`: all fields mass-assignable
 - Spring `@ModelAttribute` binding all request params to entity without `@InitBinder` or DTO
-- ASP.NET `[FromBody] User user` without `[Bind]` attribute — all properties settable
+- ASP.NET `[FromBody] User user` without `[Bind]` attribute: all properties settable
 - `Object.assign()`, spread operator (`...req.body`), or `_.merge()` into model objects
-- Rails `params.permit!` or missing `strong_parameters` — all params accepted
+- Rails `params.permit!` or missing `strong_parameters`: all params accepted
 
 ### What Mass Assignment is NOT
 
 Do not flag these:
 
-- **DTO/ViewModel patterns**: Request bound to a DTO that only has safe fields — the DTO IS the protection
+- **DTO/ViewModel patterns**: Request bound to a DTO that only has safe fields; the DTO IS the protection
 - **Admin endpoints**: Admin users legitimately setting all fields via admin panel
 - **Schema validation stripping unknowns**: Zod `.strict()`, Joi `.options({ stripUnknown: true })`, or similar that reject/strip extra fields BEFORE model binding
-- **Explicit field picking**: `{ name: req.body.name, email: req.body.email }` — manual field selection is the fix
-- **Laravel with restrictive $fillable**: Model with `$fillable = ['name', 'email']` — only listed fields are assignable
+- **Explicit field picking**: `{ name: req.body.name, email: req.body.email }`; manual field selection is the fix
+- **Laravel with restrictive $fillable**: Model with `$fillable = ['name', 'email']`; only listed fields are assignable
 
 ### Patterns That Prevent Mass Assignment
 
@@ -86,7 +86,7 @@ const user = await User.create(data);
 
 ## Vulnerable vs. Secure Examples
 
-### Node.js / Express — Spread into Model
+### Node.js / Express: Spread into Model
 
 ```javascript
 // VULNERABLE: All body fields become model attributes
@@ -112,7 +112,7 @@ app.post('/users', async (req, res) => {
 });
 ```
 
-### Django — ModelForm with All Fields
+### Django: ModelForm with All Fields
 
 ```python
 # VULNERABLE: fields = '__all__' includes is_staff, is_superuser
@@ -134,7 +134,7 @@ class UserForm(ModelForm):
         fields = ['name', 'email', 'bio']
 ```
 
-### Django REST Framework — Serializer
+### Django REST Framework: Serializer
 
 ```python
 # VULNERABLE: All fields exposed
@@ -151,7 +151,7 @@ class UserSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'created_at']
 ```
 
-### Laravel — Missing $fillable
+### Laravel: Missing $fillable
 
 ```php
 // VULNERABLE: No $fillable or $guarded
@@ -171,7 +171,7 @@ class User extends Model {
 }
 ```
 
-### Spring Boot — @ModelAttribute
+### Spring Boot: @ModelAttribute
 
 ```java
 // VULNERABLE: All request params bound to entity
@@ -191,7 +191,7 @@ public User createUser(@RequestBody CreateUserDTO dto) {
 }
 ```
 
-### ASP.NET — Missing Bind Attribute
+### ASP.NET: Missing Bind Attribute
 
 ```csharp
 // VULNERABLE: All properties settable from request
@@ -217,7 +217,7 @@ public IActionResult Create([FromBody] CreateUserDto dto) {
 }
 ```
 
-### Rails — Missing Strong Parameters
+### Rails: Missing Strong Parameters
 
 ```ruby
 # VULNERABLE: permit! allows everything
@@ -246,11 +246,11 @@ end
 
 Launch a subagent with the following instructions:
 
-> **Goal**: Find every location in the codebase where HTTP request body/params are bound to data models — ORM create/update calls, Object.assign, spread operators, ModelForm, Serializer, @ModelAttribute, [FromBody], $fillable/$guarded. Write results to `Phase 1 findings`.
+> **Goal**: Find every location in the codebase where HTTP request body/params are bound to data models: ORM create/update calls, Object.assign, spread operators, ModelForm, Serializer, @ModelAttribute, [FromBody], $fillable/$guarded. Write results to `Phase 1 findings`.
 >
 > **Context**: You will be given the project's architecture summary. Use it to identify the web framework, ORM, and model layer.
 >
-> **What to search for — mass assignment patterns**:
+> **What to search for: mass assignment patterns**:
 >
 > 1. **Direct body-to-model binding**:
 >    - Node.js: `Model.create(req.body)`, `Model.update(req.body)`, `Object.assign(model, req.body)`, `{ ...req.body }`, `_.merge(model, req.body)`
@@ -280,7 +280,7 @@ Launch a subagent with the following instructions:
 > - Test/seed data creation
 > - Internal migration scripts
 >
-> **Output format** — return findings in your response in this format:
+> **Output format**: return findings in your response in this format:
 >
 > ```markdown
 > # Mass Assignment Recon: [Project Name]
@@ -290,7 +290,7 @@ Launch a subagent with the following instructions:
 >
 > ## Binding Sites
 >
-> ### 1. [Descriptive name — e.g., "User creation with full req.body spread"]
+> ### 1. [Descriptive name: e.g., "User creation with full req.body spread"]
 > - **File**: `path/to/file.ext` (lines X-Y)
 > - **Framework / ORM**: [Mongoose / Sequelize / Django ORM / Eloquent / JPA / etc.]
 > - **Binding method**: [req.body spread / ModelForm / $request->all() / @ModelAttribute / etc.]
@@ -305,7 +305,7 @@ Launch a subagent with the following instructions:
 > [Repeat for each site]
 > ```
 
-### Phase 2: Batched Verify — Confirm Unprotected Fields
+### Phase 2: Batched Verify: Confirm Unprotected Fields
 
 After Phase 1 completes, count the numbered site sections (`### 1.`, `### 2.`, ...) from Phase 1 findings.
 
@@ -348,12 +348,12 @@ Give each batch subagent the following instructions (include assigned sites from
 >    - If any layer filters fields before model → NOT VULNERABLE
 >
 > **Classification**:
-> - **Vulnerable**: Confirmed mass assignment — request body reaches model with sensitive fields unfiltered on public endpoint.
+> - **Vulnerable**: Confirmed mass assignment; request body reaches model with sensitive fields unfiltered on public endpoint.
 > - **Likely Vulnerable**: Missing field filtering, but sensitive fields not confirmed or endpoint access unclear.
 > - **Not Vulnerable**: Proper field allowlist, DTO pattern, or schema validation stripping unknowns.
 > - **Needs Manual Review**: Complex middleware chain or dynamic field filtering logic.
 >
-> **Output format** — return findings in your response using this format:
+> **Output format**: return findings in your response using this format:
 >
 > ```markdown
 > # Mass Assignment Batch [N] Results
@@ -364,11 +364,11 @@ Give each batch subagent the following instructions (include assigned sites from
 > - **File**: `path/to/file.ext` (lines X-Y)
 > - **Endpoint / scope**: [route and HTTP method]
 > - **Model**: [model name with sensitive fields listed]
-> - **Issue**: [e.g., "User.create(req.body) allows setting role field — attacker can POST with role:'admin' to escalate privileges"]
+> - **Issue**: [e.g., "User.create(req.body) allows setting role field; attacker can POST with role:'admin' to escalate privileges"]
 > - **Exploitable fields**: [role / isAdmin / price / verified / etc.]
 > - **Impact**: Privilege escalation, price manipulation, bypassing verification, unauthorized data modification
 > - **Remediation**: Use explicit field picking, DTO pattern, or framework-specific protection ($fillable, strong_params, fields=[...])
-> - **Proof of concept**: [e.g., "`curl -X POST /api/users -d '{\"name\":\"test\",\"role\":\"admin\"}'` — check if role is set to admin"]
+> - **Proof of concept**: [e.g., "`curl -X POST /api/users -d '{\"name\":\"test\",\"role\":\"admin\"}'`; check if role is set to admin"]
 >
 > ### [LIKELY VULNERABLE] / [NOT VULNERABLE] / [NEEDS MANUAL REVIEW]
 > [Similar format with appropriate fields]
@@ -399,16 +399,16 @@ After all Phase 2 subagents complete:
 
 ## Important Reminders
 
-- Phase 1 returns findings in response — do not write to files.
+- Phase 1 returns findings in response; do not write to files.
 - Phase 2 batches run AFTER Phase 1 completes. Phase 3 runs AFTER all batches complete.
 - Batch size is **3 sites per subagent**. If 1-3 total, verify them yourself without a subagent. Run batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - Each batch subagent receives only its assigned sites, not all Phase 1 findings.
-- **Phase 1 is purely structural**: find all request-to-model binding sites regardless of whether they are protected. Do not evaluate safety in Phase 1 — that is Phase 2's job.
+- **Phase 1 is purely structural**: find all request-to-model binding sites regardless of whether they are protected. Do not evaluate safety in Phase 1; that is Phase 2's job.
 - **Phase 2 is verification**: for each binding site, determine whether sensitive fields can be mass-assigned.
 - Role escalation is the most critical mass assignment exploit. If a User model has a `role` or `isAdmin` field and `User.create(req.body)` is used, any user can make themselves admin.
 - DTO/ViewModel pattern is the gold standard defense. A dedicated class that only has the fields the endpoint should accept makes mass assignment impossible.
 - `fields = '__all__'` in Django is a common mistake. It exposes every model field including `is_staff` and `is_superuser`. Always use an explicit field list.
-- Laravel `$guarded = []` (empty guarded array) is equivalent to no protection — all fields become mass-assignable.
+- Laravel `$guarded = []` (empty guarded array) is equivalent to no protection: all fields become mass-assignable.
 - Schema validation (Zod, Joi) only protects if it uses strict mode or strips unknown fields. A schema that only validates known fields but passes through unknowns does NOT prevent mass assignment.
 - `Object.assign()` and spread operator (`...`) are the most common Node.js mass assignment vectors. They copy ALL enumerable properties.
 - When in doubt, classify as "Needs Manual Review" rather than "Not Vulnerable". False negatives are worse than false positives in security assessment.

@@ -19,7 +19,7 @@ You are a security and reliability engineer reviewing data serialization, transf
 
 ## 1. Serialization Security
 
-- Is there unsafe deserialization of data from untrusted sources? (pickle, unserialize, yaml.load, Marshal, Java ObjectInputStream, gob — all carry RCE risk)
+- Is there unsafe deserialization of data from untrusted sources? (pickle, unserialize, yaml.load, Marshal, Java ObjectInputStream, gob: all carry RCE risk)
 - Does the XML parser have XXE (XML External Entity) protection?
 - Are JSON parsing errors handled properly? (malformed JSON = uncaught exception)
 - Is there a limit on large/deep structures for JSON parsing? (DoS: very deep JSON = stack overflow)
@@ -30,7 +30,7 @@ You are a security and reliability engineer reviewing data serialization, transf
 ## 2. Data Transformation Correctness
 
 - Are there overflow/truncation issues in numeric conversions? (int64 → int32, float → int, large numbers)
-- Is there floating point precision loss? (monetary amounts stored as float — CRITICAL)
+- Is there floating point precision loss? (monetary amounts stored as float: CRITICAL)
 - Is there data loss in character encoding conversions? (UTF-8 → Latin-1 → UTF-8 round trip)
 - Is timezone information lost during date/time serialization?
 - Is there ambiguity in boolean conversions? (`"false"` string → `true` boolean in some languages)
@@ -65,14 +65,14 @@ XXE occurs when an XML parser processes a document containing an external entity
 ### Patterns That Prevent XXE
 
 ```python
-# Python — defusedxml (always safe)
+# Python: defusedxml (always safe)
 import defusedxml.ElementTree as ET
 tree = ET.parse(source)
 
-# Python — lxml with hardening
+# Python: lxml with hardening
 parser = etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False)
 
-# Java — DocumentBuilderFactory
+# Java: DocumentBuilderFactory
 dbf.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
 dbf.setFeature("http://xml.org/sax/features/external-general-entities", false);
 
@@ -88,11 +88,11 @@ Launch a subagent with the following instructions:
 
 > **Goal**: Find every XML parsing call in the codebase where external entity resolution is NOT explicitly disabled. Return findings in your response.
 >
-> **Flag these patterns (vulnerable — no hardening adjacent)**:
+> **Flag these patterns (vulnerable: no hardening adjacent)**:
 > - Python: `xml.etree.ElementTree.*`, `xml.dom.minidom.*`, `xml.sax.*`, `lxml.etree.*` without `resolve_entities=False`
-> - Java: `DocumentBuilderFactory`, `SAXParserFactory`, `XMLInputFactory`, `TransformerFactory` — any instantiation without the disallow-doctype-decl / external-entity features set
-> - PHP: `simplexml_load_string()`, `DOMDocument::loadXML()` — without `libxml_disable_entity_loader(true)` or `LIBXML_NONET`
-> - .NET: `XmlDocument`, `XmlTextReader`, `XPathDocument` — without `DtdProcessing.Prohibit` and `XmlResolver = null`
+> - Java: `DocumentBuilderFactory`, `SAXParserFactory`, `XMLInputFactory`, `TransformerFactory` (any instantiation without the disallow-doctype-decl / external-entity features set)
+> - PHP: `simplexml_load_string()`, `DOMDocument::loadXML()` (without `libxml_disable_entity_loader(true)` or `LIBXML_NONET`)
+> - .NET: `XmlDocument`, `XmlTextReader`, `XPathDocument` (without `DtdProcessing.Prohibit` and `XmlResolver = null`)
 > - Node.js: `libxmljs.parseXmlString()`, `node-expat`
 > - Ruby: `Nokogiri::XML(...) { |c| c.noent }` (noent enables entity expansion)
 >
@@ -109,11 +109,11 @@ Launch a second subagent **after Phase 1 completes**, providing Phase 1 findings
 > For each parsing site, trace the XML input to its origin:
 > - **Direct**: HTTP request body, file upload, query params
 > - **Indirect**: user-supplied URL fetched and parsed, user input embedded in XML template
-> - **Server-side only**: bundled config file at startup — NOT exploitable
+> - **Server-side only**: bundled config file at startup: NOT exploitable
 >
 > Assess: is the response returned (reflected XXE) or only side effects observable (blind XXE via DNS/HTTP callback)?
 >
-> **Output format** — write confirmed findings to `BUG-REPORT.md` using the shared report format from `../SKILL.md`.
+> **Output format**: write confirmed findings to `BUG-REPORT.md` using the shared report format from `../SKILL.md`.
 >
 > **Severity mapping**:
 > - Local file read or internal SSRF → HIGH
@@ -121,7 +121,7 @@ Launch a second subagent **after Phase 1 completes**, providing Phase 1 findings
 >
 > Do **NOT** write [NOT VULNERABLE] or [NEEDS MANUAL REVIEW] entries to `BUG-REPORT.md`.
 
-**Key reminders**: `LIBXML_NOENT` in PHP EXPANDS entities — it does NOT protect. Blind XXE is still exploitable via DNS/HTTP callbacks. Trace full async pipelines (file uploaded in one handler, parsed in a background job).
+**Key reminders**: `LIBXML_NOENT` in PHP EXPANDS entities; it does NOT protect. Blind XXE is still exploitable via DNS/HTTP callbacks. Trace full async pipelines (file uploaded in one handler, parsed in a background job).
 
 ---
 

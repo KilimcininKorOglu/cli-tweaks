@@ -5,7 +5,7 @@ description: "Audit IDOR and broken access control: authenticated user A reachin
 
 # Access Control Security Audit
 
-This subcommand covers both **IDOR** (horizontal privilege escalation — authenticated user A accessing user B's resources) and **missing authentication / broken function-level authorization** (unauthenticated access + vertical privilege escalation — regular user accessing admin functions). Uses a two-phase subagent approach.
+This subcommand covers both **IDOR** (horizontal privilege escalation: authenticated user A accessing user B's resources) and **missing authentication / broken function-level authorization** (unauthenticated access + vertical privilege escalation: regular user accessing admin functions). Uses a two-phase subagent approach.
 
 ## Command
 
@@ -34,7 +34,7 @@ An endpoint performs a sensitive action with **no login required at all**.
 Authenticated but **no role/permission check** on privileged endpoint. Any logged-in user can call admin functions.
 
 ### Class 4: Bypassable Authorization
-Auth logic exists but can be bypassed — role check only on GET not DELETE, check skipped via `except:` list, middleware mounted after the route.
+Auth logic exists but can be bypassed: role check only on GET not DELETE, check skipped via `except:` list, middleware mounted after the route.
 
 ---
 
@@ -70,13 +70,13 @@ def delete_user(id):
 
 ## Execution
 
-### Phase 1: Recon — Map Endpoints and Object Access Patterns
+### Phase 1: Recon: Map Endpoints and Object Access Patterns
 
 Launch a subagent with the following instructions:
 
 > **Goal**: Build a complete map of (1) all endpoints and their authentication/authorization posture, and (2) all endpoints that fetch, update, or delete objects by user-supplied identifier. Return findings in your response.
 >
-> **Part A — Endpoint inventory for auth/role checks**:
+> **Part A: Endpoint inventory for auth/role checks**:
 >
 > Find every HTTP handler, REST endpoint, GraphQL mutation/query, RPC method, or WebSocket handler. For each:
 > - Route/method/path
@@ -88,7 +88,7 @@ Launch a subagent with the following instructions:
 >
 > Flag sensitive endpoints: paths with `/admin`, `/management`, `/internal`, `/superadmin`; user management; system configuration; financial data for all users; aggregate data.
 >
-> **Part B — Object access patterns for IDOR**:
+> **Part B: Object access patterns for IDOR**:
 >
 > Find every endpoint that retrieves, updates, or deletes a specific object using a user-supplied ID:
 > - Path params: `:id`, `{id}`, `<int:id>`
@@ -99,7 +99,7 @@ Launch a subagent with the following instructions:
 >
 > **What to ignore**: intentionally public endpoints, static assets, `/health`/`/ping`, endpoints where only the authenticated user's own ID is used.
 >
-> **Part C — Privilege escalation patterns**:
+> **Part C: Privilege escalation patterns**:
 >
 > Check for paths where an attacker can elevate from one privilege level to a higher one:
 > - **Role hierarchy traversal**: Can a user with role "editor" access "admin" functions by manipulating role parameters?
@@ -108,7 +108,7 @@ Launch a subagent with the following instructions:
 > - **Admin function access without role check**: Sensitive operations (user deletion, config change, bulk export) that check authentication but not authorization level
 > - **Parameter-based role switching**: Can `role=admin` or `isAdmin=true` be injected in request body to elevate privileges?
 >
-> **Output format** — return findings in your response:
+> **Output format**: return findings in your response:
 >
 > ```markdown
 > # Access Control Recon: [Project Name]
@@ -119,13 +119,13 @@ Launch a subagent with the following instructions:
 > - Roles identified: [admin, user, ...]
 >
 > ## Endpoint Inventory (Auth/Role)
-> ### 1. [name] — METHOD /path — auth: yes/no — role check: yes/no — sensitivity: admin/standard
+> ### 1. [name], METHOD /path, auth: yes/no, role check: yes/no, sensitivity: admin/standard
 >
 > ## Object Access Candidates (IDOR)
-> ### 1. [name] — File: path:lines — Endpoint: METHOD /path/:id — Operation: read/update/delete — Object: [model]
+> ### 1. [name], File: path:lines, Endpoint: METHOD /path/:id, Operation: read/update/delete, Object: [model]
 > ```
 
-### Phase 2: Batched Verify — Check Both IDOR and Auth/Role Issues
+### Phase 2: Batched Verify: Check Both IDOR and Auth/Role Issues
 
 After Phase 1 completes, count the total numbered items from both Part A (endpoints) and Part B (IDOR candidates).
 
@@ -145,7 +145,7 @@ Give each batch subagent the following instructions (include assigned items from
 >
 > **For auth/role candidates (Part A from Phase 1)**, check:
 >
-> 1. Is authentication actually required? Trace middleware chain — confirm it runs BEFORE the handler.
+> 1. Is authentication actually required? Trace middleware chain: confirm it runs BEFORE the handler.
 > 2. Is a role/permission check present on privileged endpoints?
 > 3. Does the check apply to ALL HTTP methods (not just GET)?
 > 4. Is the check conditional on user-controlled input?
@@ -156,7 +156,7 @@ Give each batch subagent the following instructions (include assigned items from
 > - **Likely Vulnerable**: Check exists but incomplete, bypassable, or conditional.
 > - **Not Vulnerable**: Proper checks in place.
 >
-> **Output format** — return findings in your response using this format:
+> **Output format**: return findings in your response using this format:
 >
 > ```markdown
 > # Access Control Batch [N] Results
@@ -202,14 +202,14 @@ After all Phase 2 subagents complete:
 
 ## Important Reminders
 
-- Phase 1 returns findings in response — do not write to files.
+- Phase 1 returns findings in response; do not write to files.
 - Phase 2 batches run AFTER Phase 1 completes. Phase 3 runs AFTER all batches complete.
 - Batch size is **3 items per subagent**. If 1-3 total, verify them yourself without a subagent. Run batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - Trace the full code path: route → middleware → controller → service → data access.
 - Middleware order matters: middleware registered AFTER the route handler does not protect it.
 - A missing check on one HTTP method (e.g., DELETE) is a full vulnerability even if GET is protected.
-- `current_user.orders.find(id)` in Rails is safe — scoped association. `Order.find(id)` alone is not.
-- In Express, having an `auth` middleware does NOT mean ownership is checked — auth only verifies identity.
+- `current_user.orders.find(id)` in Rails is safe: scoped association. `Order.find(id)` alone is not.
+- In Express, having an `auth` middleware does NOT mean ownership is checked: auth only verifies identity.
 
 ## Shared Audit Rules
 

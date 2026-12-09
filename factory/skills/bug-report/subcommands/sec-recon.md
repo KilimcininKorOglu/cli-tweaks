@@ -15,7 +15,7 @@ This subcommand maps the codebase architecture and security posture, writing fin
 /bug-report sec-recon
 ```
 
-You are performing the first phase of a security assessment. Your goal is to understand the codebase deeply. You are NOT looking for specific vulnerabilities yet — this is pure reconnaissance.
+You are performing the first phase of a security assessment. Your goal is to understand the codebase deeply. You are NOT looking for specific vulnerabilities yet; this is pure reconnaissance.
 
 ## What to Explore
 
@@ -40,7 +40,7 @@ You are performing the first phase of a security assessment. Your goal is to und
 **Data flow and trust boundaries**
 - How user input enters the system, gets processed, stored, and returned
 - Where the system transitions between trusted and untrusted contexts
-- PII, credentials, tokens, financial data — where stored and how accessed
+- PII, credentials, tokens, financial data: where stored and how accessed
 
 **High-risk areas**
 - File upload handling
@@ -50,7 +50,7 @@ You are performing the first phase of a security assessment. Your goal is to und
 
 ## Output
 
-Write the reconnaissance findings to `BUG-REPORT.md` under a dedicated section — **NOT as a numbered BUG entry**. Reconnaissance is architectural documentation, not a vulnerability finding.
+Write the reconnaissance findings to `BUG-REPORT.md` under a dedicated section, **NOT as a numbered BUG entry**. Reconnaissance is architectural documentation, not a vulnerability finding.
 
 ### Format
 
@@ -94,7 +94,7 @@ _Last updated: YYYY-MM-DD via /bug-report sec-recon_
 
 ## Findings
 
-(existing BUG entries — sec-recon does NOT add a numbered entry here)
+(existing BUG entries; sec-recon does NOT add a numbered entry here)
 ```
 
 ### Rules

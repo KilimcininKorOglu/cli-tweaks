@@ -7,7 +7,7 @@ description: "Audit project dependencies for supply chain risks: known CVEs in o
 
 # Supply Chain Security Audit (Dependency Audit)
 
-You are performing a comprehensive supply chain security audit of all project dependencies. Unlike other scans, this is a **single-phase comprehensive audit** — not the 3-phase recon/verify model — because dependency analysis requires holistic examination of manifest files, lock files, and their relationships.
+You are performing a comprehensive supply chain security audit of all project dependencies. Unlike other scans, this is a **single-phase comprehensive audit**, not the 3-phase recon/verify model, because dependency analysis requires holistic examination of manifest files, lock files, and their relationships.
 
 ---
 
@@ -19,7 +19,7 @@ Supply chain attacks target the dependency graph rather than application code. A
 
 - Using a package version with a known CVE (e.g., `log4j` < 2.17.1, `lodash` < 4.17.21)
 - Installing a typosquatted package: `lodassh` instead of `lodash`
-- Missing lock file — allows dependency resolution to pull different versions at build time
+- Missing lock file: allows dependency resolution to pull different versions at build time
 - `postinstall` scripts in dependencies that make network calls or execute binaries
 - Dependency confusion: private package name claimed on public registry
 - Packages with no license or copyleft license (GPL, AGPL) in a permissive-licensed project
@@ -62,52 +62,52 @@ Launch a subagent with the following instructions:
 > | gems      | `Gemfile`                                                                | `Gemfile.lock`                                     |
 > | nuget     | `*.csproj`, `packages.config`                                            | `packages.lock.json`                               |
 >
-> Flag any manifest file that lacks a corresponding lock file — this is a supply chain risk (non-deterministic builds).
+> Flag any manifest file that lacks a corresponding lock file; this is a supply chain risk (non-deterministic builds).
 >
 > **Step 2: Known Vulnerability Check**
 >
 > For each dependency, check version against known vulnerable patterns:
 >
 > **npm (critical patterns)**:
-> - `lodash` < 4.17.21 — prototype pollution
-> - `minimist` < 1.2.6 — prototype pollution
-> - `json5` < 2.2.2 — prototype pollution
-> - `node-fetch` < 2.6.7 — SSRF via redirect
-> - `express` < 4.19.2 — open redirect
-> - `jsonwebtoken` < 9.0.0 — algorithm confusion
-> - `axios` < 1.6.0 — SSRF
-> - `shell-quote` < 1.7.3 — command injection
-> - `semver` < 7.5.2 — ReDoS
+> - `lodash` < 4.17.21: prototype pollution
+> - `minimist` < 1.2.6: prototype pollution
+> - `json5` < 2.2.2: prototype pollution
+> - `node-fetch` < 2.6.7: SSRF via redirect
+> - `express` < 4.19.2: open redirect
+> - `jsonwebtoken` < 9.0.0: algorithm confusion
+> - `axios` < 1.6.0: SSRF
+> - `shell-quote` < 1.7.3: command injection
+> - `semver` < 7.5.2: ReDoS
 >
 > **pip (critical patterns)**:
-> - `pyyaml` < 6.0 — arbitrary code execution via `yaml.load()`
-> - `requests` < 2.31.0 — various
-> - `urllib3` < 2.0.6 — header injection
-> - `cryptography` < 41.0.0 — multiple CVEs
-> - `django` — version-specific CVEs (check against known ranges)
+> - `pyyaml` < 6.0: arbitrary code execution via `yaml.load()`
+> - `requests` < 2.31.0: various
+> - `urllib3` < 2.0.6: header injection
+> - `cryptography` < 41.0.0: multiple CVEs
+> - `django`: version-specific CVEs (check against known ranges)
 > - `flask` with `debug=True` in production
-> - `pillow` < 10.0.0 — buffer overflow
+> - `pillow` < 10.0.0: buffer overflow
 >
 > **cargo (critical patterns)**:
 > - Cross-reference with RustSec advisory patterns
-> - `hyper` < 0.14.10 — request smuggling
-> - `regex` < 1.5.5 — ReDoS
+> - `hyper` < 0.14.10: request smuggling
+> - `regex` < 1.5.5: ReDoS
 >
 > **go (critical patterns)**:
-> - `golang.org/x/crypto` — check for known vulnerable versions
-> - `golang.org/x/net` — check for HTTP/2 vulnerabilities
+> - `golang.org/x/crypto`: check for known vulnerable versions
+> - `golang.org/x/net`: check for HTTP/2 vulnerabilities
 > - `replace` directives pointing to local paths or non-standard URLs
 >
 > **maven (critical patterns)**:
-> - `log4j-core` < 2.17.1 — Log4Shell (CVE-2021-44228)
-> - `jackson-databind` — polymorphic typing RCE
-> - `spring-framework` < 5.3.18 — Spring4Shell
-> - `commons-collections` — deserialization gadgets
-> - `fastjson` < 1.2.83 — deserialization RCE
+> - `log4j-core` < 2.17.1: Log4Shell (CVE-2021-44228)
+> - `jackson-databind`: polymorphic typing RCE
+> - `spring-framework` < 5.3.18: Spring4Shell
+> - `commons-collections`: deserialization gadgets
+> - `fastjson` < 1.2.83: deserialization RCE
 >
 > **nuget (critical patterns)**:
-> - `Newtonsoft.Json` with `TypeNameHandling` — deserialization RCE
-> - `System.Text.Json` < 6.0.0 — various
+> - `Newtonsoft.Json` with `TypeNameHandling`: deserialization RCE
+> - `System.Text.Json` < 6.0.0: various
 >
 > **Step 3: Typosquatting Check**
 >
@@ -149,7 +149,7 @@ Launch a subagent with the following instructions:
 > - **Risk**: Typosquatting, dependency confusion, suspicious build scripts, or license issues.
 > - **Informational**: Outdated packages without known CVEs, minor license concerns.
 >
-> **Output format** — return findings in your response using this format:
+> **Output format**: return findings in your response using this format:
 >
 > ```markdown
 > # Dependency Audit: [Project Name]
@@ -161,7 +161,7 @@ Launch a subagent with the following instructions:
 >
 > ## Findings
 >
-> ### [VULNERABLE] Package@version — CVE description
+> ### [VULNERABLE] Package@version: CVE description
 > - **Ecosystem**: [npm / pip / cargo / go / maven / composer / gems / nuget]
 > - **Manifest**: `path/to/package.json`
 > - **Type**: [direct / transitive]
@@ -202,10 +202,10 @@ After the audit subagent completes:
 
 - This is a **single-phase audit**, not the standard 3-phase recon/verify model. No batching is needed.
 - Focus on **resolved versions** in lock files, not version constraints in manifests. A constraint of `^1.0.0` might resolve to a patched `1.2.3`.
-- If no lock file exists, flag this as a separate finding — non-deterministic builds are a supply chain risk.
+- If no lock file exists, flag this as a separate finding; non-deterministic builds are a supply chain risk.
 - Dev dependencies matter less than production dependencies, but still flag CRITICAL CVEs in dev deps (e.g., build tool RCE).
 - Transitive dependency CVEs should be flagged only if the vulnerable code path is reachable from the project's direct usage.
 - Typosquatting detection should compare against the top 1000 packages in each ecosystem. A package differing by 1 character from a popular package is suspicious.
 - Dependency confusion is most relevant for organizations using private registries alongside public ones. Check `.npmrc`, `pip.conf`, and Maven `settings.xml` for mixed registry configuration.
-- Build scripts (`postinstall`, `setup.py`) are the most dangerous supply chain vector — they execute arbitrary code during installation.
+- Build scripts (`postinstall`, `setup.py`) are the most dangerous supply chain vector: they execute arbitrary code during installation.
 - When in doubt about whether a CVE is reachable, classify as "Likely Vulnerable" rather than skip it. False negatives are worse than false positives in security assessment.

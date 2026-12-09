@@ -43,7 +43,7 @@ Do not flag these:
 ### Patterns That Prevent IaC Misconfigurations
 
 ```hcl
-# Terraform — block public access at the account and bucket level
+# Terraform: block public access at the account and bucket level
 resource "aws_s3_bucket_public_access_block" "data" {
   bucket                  = aws_s3_bucket.data.id
   block_public_acls       = true
@@ -52,7 +52,7 @@ resource "aws_s3_bucket_public_access_block" "data" {
   restrict_public_buckets = true
 }
 
-# Terraform — scope the policy to one action set and one resource
+# Terraform: scope the policy to one action set and one resource
 data "aws_iam_policy_document" "reader" {
   statement {
     actions   = ["s3:GetObject"]
@@ -62,7 +62,7 @@ data "aws_iam_policy_document" "reader" {
 ```
 
 ```yaml
-# Kubernetes — drop privileges and lock the root filesystem
+# Kubernetes: drop privileges and lock the root filesystem
 securityContext:
   runAsNonRoot: true
   runAsUser: 10001
@@ -76,7 +76,7 @@ securityContext:
 
 ## Vulnerable vs. Secure Examples
 
-### Terraform — storage exposure
+### Terraform: storage exposure
 
 ```hcl
 # VULNERABLE: public ACL on a data bucket
@@ -96,7 +96,7 @@ resource "aws_s3_bucket_public_access_block" "data" {
 }
 ```
 
-### Terraform — network exposure
+### Terraform: network exposure
 
 ```hcl
 # VULNERABLE: database port open to the internet
@@ -118,7 +118,7 @@ resource "aws_security_group_rule" "db" {
 }
 ```
 
-### Kubernetes — host escape
+### Kubernetes: host escape
 
 ```yaml
 # VULNERABLE: privileged container mounting the host root
@@ -146,7 +146,7 @@ spec:
           drop: ["ALL"]
 ```
 
-### Kubernetes — RBAC breadth
+### Kubernetes: RBAC breadth
 
 ```yaml
 # VULNERABLE: workload ServiceAccount bound to cluster-admin
@@ -182,7 +182,7 @@ Launch a subagent with the following instructions:
 >
 > **What to skip**: `Dockerfile` and `docker-compose*` (the `docker` subcommand owns them), CI workflow files (the `ci-cd` subcommand owns them), `.terraform/` provider caches, `*.tfstate` (report it separately if it is committed), and vendored chart dependencies.
 >
-> **Output format** — return in your response:
+> **Output format**: return in your response:
 >
 > ```markdown
 > # IaC Recon: [Project Name]
@@ -197,7 +197,7 @@ Launch a subagent with the following instructions:
 > - **File**: `path/to/file.tf` (lines X-Y)
 > - **Stack**: [Terraform / Kubernetes / ...]
 > - **Resource type**: [aws_s3_bucket / Deployment / ClusterRoleBinding / ...]
-> - **Environment**: [production / staging / local / unknown — from path, workspace, or variable]
+> - **Environment**: [production / staging / local / unknown; from path, workspace, or variable]
 > - **Security-relevant attributes**: [acl, encryption, cidr_blocks, securityContext, roleRef, ...]
 > - **Code snippet**:
 >   ```
@@ -205,7 +205,7 @@ Launch a subagent with the following instructions:
 >   ```
 > ```
 
-### Phase 2: Batched Verify — Judge Exposure Against Purpose
+### Phase 2: Batched Verify: Judge Exposure Against Purpose
 
 After Phase 1 completes, count numbered resources. If 3 or fewer, verify them yourself without a subagent. Otherwise split the resources into batches of up to 3 and run them through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 
@@ -223,7 +223,7 @@ After Phase 1 completes, count numbered resources. If 3 or fewer, verify them yo
 > - **Not Vulnerable**: exposure matches purpose, or a compensating declaration restricts it
 > - **Needs Manual Review**: the decisive fact lives outside the repository, such as a cloud console setting or a cluster admission policy
 >
-> **Output format** — return in your response:
+> **Output format**: return in your response:
 >
 > ```markdown
 > # IaC Batch [N] Results
@@ -262,7 +262,7 @@ After all Phase 2 subagents complete:
 
 ## Important Reminders
 
-- Phase 1 returns findings in response — do not write to files.
+- Phase 1 returns findings in response; do not write to files.
 - Phase 2 batches run AFTER Phase 1. Phase 3 runs AFTER all batches.
 - Batch size: 3 resources per subagent. If 1-3 total, verify them yourself without a subagent. Run the batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - Read the module caller before judging a module default. A safe default overridden to `public-read` at the call site is a finding against the caller, not the module.

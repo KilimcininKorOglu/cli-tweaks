@@ -30,7 +30,7 @@ Open redirect occurs when an application accepts user-controlled input as a redi
 
 Do not flag these as open redirect:
 
-- **Relative path redirects**: `/dashboard`, `./profile`, `../settings` — cannot redirect to external domains
+- **Relative path redirects**: `/dashboard`, `./profile`, `../settings`; cannot redirect to external domains
 - **Hardcoded redirect URLs**: `res.redirect('/login')` with no dynamic component
 - **Framework-validated redirects**: Some frameworks (Rails `redirect_back` with `fallback_location`) validate by default
 - **Internal route dispatching**: Server-side forwarding between internal routes is not a redirect
@@ -93,7 +93,7 @@ app.get('/redirect', (req, res) => {
 });
 ```
 
-### Python — Django
+### Python: Django
 
 ```python
 # VULNERABLE: Unvalidated redirect
@@ -110,7 +110,7 @@ def login_redirect(request):
     return HttpResponseRedirect('/')
 ```
 
-### Python — Flask
+### Python: Flask
 
 ```python
 # VULNERABLE: redirect to user-supplied URL
@@ -148,7 +148,7 @@ def login
 end
 ```
 
-### Java — Spring
+### Java: Spring
 
 ```java
 // VULNERABLE: Unvalidated redirect
@@ -195,24 +195,24 @@ func redirectHandler(w http.ResponseWriter, r *http.Request) {
 ### Bypass Techniques
 
 ```
-# Protocol-relative — bypasses scheme-only checks
+# Protocol-relative: bypasses scheme-only checks
 //evil.com
 
-# Backslash — some browsers/servers normalize to //
+# Backslash: some browsers/servers normalize to //
 \/evil.com
 \evil.com
 
-# URL encoding — bypasses naive string checks
+# URL encoding: bypasses naive string checks
 %2f%2fevil.com
 %5cevil.com
 
-# @ in URL — confuses URL parsers
+# @ in URL: confuses URL parsers
 https://example.com@evil.com
 
-# Data URI — triggers local code execution in some contexts
+# Data URI: triggers local code execution in some contexts
 data:text/html,<script>location='https://evil.com'</script>
 
-# JavaScript URI — if redirect is client-side
+# JavaScript URI: if redirect is client-side
 javascript:document.location='https://evil.com'
 
 # CRLF injection into Location header
@@ -227,11 +227,11 @@ javascript:document.location='https://evil.com'
 
 Launch a subagent with the following instructions:
 
-> **Goal**: Find every location in the codebase where a redirect is performed with any dynamic component — URL from parameters, variables, function returns, or computed values. Write results to `Phase 1 findings`.
+> **Goal**: Find every location in the codebase where a redirect is performed with any dynamic component: URL from parameters, variables, function returns, or computed values. Write results to `Phase 1 findings`.
 >
 > **Context**: You will be given the project's architecture summary. Use it to understand the web framework, routing, authentication flow, and common redirect patterns.
 >
-> **What to search for — redirect patterns**:
+> **What to search for: redirect patterns**:
 >
 > 1. **Server-side redirect calls with dynamic URL**:
 >    - `res.redirect(variable)`, `response.sendRedirect(variable)`, `http.Redirect(w, r, variable, code)`
@@ -258,7 +258,7 @@ Launch a subagent with the following instructions:
 > - Internal route forwarding (server-side dispatch, not HTTP redirect)
 > - Relative paths that are provably internal-only
 >
-> **Output format** — return findings in your response in this format:
+> **Output format**: return findings in your response in this format:
 >
 > ```markdown
 > # Open Redirect Recon: [Project Name]
@@ -268,7 +268,7 @@ Launch a subagent with the following instructions:
 >
 > ## Redirect Sites
 >
-> ### 1. [Descriptive name — e.g., "Post-login redirect from 'next' param"]
+> ### 1. [Descriptive name: e.g., "Post-login redirect from 'next' param"]
 > - **File**: `path/to/file.ext` (lines X-Y)
 > - **Function / endpoint**: [function name or route]
 > - **Redirect method**: [res.redirect / HttpResponseRedirect / Location header / window.location / etc.]
@@ -281,7 +281,7 @@ Launch a subagent with the following instructions:
 > [Repeat for each site]
 > ```
 
-### Phase 2: Batched Verify — Trace User Input to Redirect Targets
+### Phase 2: Batched Verify: Trace User Input to Redirect Targets
 
 After Phase 1 completes, count the numbered site sections (`### 1.`, `### 2.`, ...) from Phase 1 findings.
 
@@ -323,7 +323,7 @@ Give each batch subagent the following instructions (include assigned sites from
 > - **Not Vulnerable**: Strict allowlist, proper URL parsing with host check, or relative-only enforcement.
 > - **Needs Manual Review**: Validation logic is in external middleware or helper function that cannot be fully traced.
 >
-> **Output format** — return findings in your response using this format:
+> **Output format**: return findings in your response using this format:
 >
 > ```markdown
 > # Open Redirect Batch [N] Results
@@ -337,7 +337,7 @@ Give each batch subagent the following instructions (include assigned sites from
 > - **Bypass vector**: [e.g., "//evil.com bypasses startsWith('/') check"]
 > - **Impact**: Phishing via trusted domain, OAuth token theft, SSRF chaining
 > - **Remediation**: Validate redirect URL against domain allowlist using proper URL parser. Reject protocol-relative URLs.
-> - **Dynamic test**: `curl -v "https://target.com/redirect?next=//evil.com"` — check Location header
+> - **Dynamic test**: `curl -v "https://target.com/redirect?next=//evil.com"`; check Location header
 >
 > ### [LIKELY VULNERABLE] / [NOT VULNERABLE] / [NEEDS MANUAL REVIEW]
 > [Similar format with appropriate fields]
@@ -367,16 +367,16 @@ After all Phase 2 subagents complete:
 
 ## Important Reminders
 
-- Phase 1 returns findings in response — do not write to files.
+- Phase 1 returns findings in response; do not write to files.
 - Phase 2 batches run AFTER Phase 1 completes. Phase 3 runs AFTER all batches complete.
 - Batch size is **3 sites per subagent**. If 1-3 total, verify them yourself without a subagent. Run batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - Each batch subagent receives only its assigned sites, not all Phase 1 findings.
-- **Phase 1 is purely structural**: find all redirect sites with dynamic URL components, regardless of whether validation exists. Do not evaluate safety in Phase 1 — that is Phase 2's job.
+- **Phase 1 is purely structural**: find all redirect sites with dynamic URL components, regardless of whether validation exists. Do not evaluate safety in Phase 1; that is Phase 2's job.
 - **Phase 2 is verification**: for each redirect site, trace the URL source and test whether validation can be bypassed.
 - Protocol-relative URLs (`//evil.com`) are the most common bypass. A `startsWith('/')` check alone does NOT prevent open redirect.
 - Backslash tricks (`\/evil.com`) work in some browsers and server frameworks. Always test this vector.
 - URL encoding (`%2f%2fevil.com`) may bypass string-level checks when the framework decodes before redirecting.
-- The `@` symbol in URLs (`https://example.com@evil.com`) confuses users and some validation logic — the actual destination is `evil.com`.
-- Client-side redirects (`window.location`) are equally dangerous — DOM-based open redirect enables phishing and XSS chaining.
+- The `@` symbol in URLs (`https://example.com@evil.com`) confuses users and some validation logic: the actual destination is `evil.com`.
+- Client-side redirects (`window.location`) are equally dangerous: DOM-based open redirect enables phishing and XSS chaining.
 - Post-login redirects are high-value targets because users have just entered credentials and trust the flow.
 - When in doubt, classify as "Needs Manual Review" rather than "Not Vulnerable". False negatives are worse than false positives in security assessment.

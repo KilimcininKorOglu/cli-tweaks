@@ -16,7 +16,7 @@ You are performing a focused security assessment to find business logic vulnerab
 
 ## What are Business Logic Vulnerabilities
 
-Business logic vulnerabilities arise when an application's intended workflow, rules, or constraints can be manipulated to produce unintended outcomes — without exploiting technical flaws like injection or memory corruption. The attacker operates within the application's own features but uses them in ways the developers did not anticipate.
+Business logic vulnerabilities arise when an application's intended workflow, rules, or constraints can be manipulated to produce unintended outcomes, without exploiting technical flaws like injection or memory corruption. The attacker operates within the application's own features but uses them in ways the developers did not anticipate.
 
 The core pattern: *the application accepts input that is syntactically valid and passes authentication/authorization, but violates a business rule that was never enforced in code.*
 
@@ -37,7 +37,7 @@ The core pattern: *the application accepts input that is syntactically valid and
 
 Do not flag these as business logic issues:
 
-- **SQL injection, XSS, RCE, XXE, SSRF, SSTI**: These are injection/technical flaws — separate skills cover them
+- **SQL injection, XSS, RCE, XXE, SSRF, SSTI**: These are injection/technical flaws: separate skills cover them
 - **Missing authentication**: Endpoint requires no login at all → that's "Unauthenticated Access"
 - **IDOR**: Accessing another user's resource by changing an ID → that's a separate access-control class
 - **Brute-force / rate limiting**: Generic rate-limit bypass on login → that's not a business logic flaw unless it enables specific business rule circumvention
@@ -46,7 +46,7 @@ Do not flag these as business logic issues:
 
 ## Business Logic Attack Categories
 
-Use these categories to guide threat modeling. Not all categories apply to every application — identify which ones are relevant based on the architecture summary.
+Use these categories to guide threat modeling. Not all categories apply to every application: identify which ones are relevant based on the architecture summary.
 
 ### 1. Price & Payment Manipulation
 - Negative prices or zero prices on purchase endpoints
@@ -124,15 +124,15 @@ Use these categories to guide threat modeling. Not all categories apply to every
 
 ## Execution
 
-### Phase 1: Threat Modeling — Domain Analysis & Attack Scenario Generation
+### Phase 1: Threat Modeling: Domain Analysis & Attack Scenario Generation
 
 Launch a subagent with the following instructions:
 
 > **Goal**: Analyze the codebase to understand its business domain and generate a concrete, prioritized list of business logic attack scenarios specific to this application. Return findings in your response.
 >
-> **Context**: You will be given the project's architecture summary. Use it to understand what the application does, what features it has, and what business rules it is supposed to enforce. Focus entirely on understanding the domain — do not verify vulnerabilities yet.
+> **Context**: You will be given the project's architecture summary. Use it to understand what the application does, what features it has, and what business rules it is supposed to enforce. Focus entirely on understanding the domain; do not verify vulnerabilities yet.
 >
-> **Step 1 — Identify the business domain and features**:
+> **Step 1: Identify the business domain and features**:
 >
 > - What does this application do? (e-commerce, marketplace, SaaS, social platform, fintech, gaming, booking, etc.)
 > - What financial or transactional features exist? (payments, subscriptions, credits, tokens, wallets, invoices, refunds)
@@ -148,12 +148,12 @@ Launch a subagent with the following instructions:
 > - Business-rule-related field names (price, quantity, balance, rating, score, limit, quota, expiry, status)
 > - Validation logic or constraint-related code
 >
-> **Step 2 — Generate attack scenarios**:
+> **Step 2: Generate attack scenarios**:
 >
 > For each relevant business domain area found, generate specific attack scenarios. Each scenario must be:
-> - **Specific to this codebase** — name the actual endpoint, model, or feature involved
-> - **Actionable** — describe exactly what an attacker would send/do
-> - **Grounded** — reference the code or data model that makes this scenario plausible
+> - **Specific to this codebase**: name the actual endpoint, model, or feature involved
+> - **Actionable**: describe exactly what an attacker would send/do
+> - **Grounded**: reference the code or data model that makes this scenario plausible
 >
 > Use the attack categories below as a checklist. Only include categories that are relevant to this application:
 >
@@ -169,7 +169,7 @@ Launch a subagent with the following instructions:
 > - **Time/date logic**: Are time-limited offers enforced server-side?
 > - **Inventory logic**: Is stock validated atomically before reservation?
 >
-> **Output format** — return findings in your response in this format:
+> **Output format**: return findings in your response in this format:
 >
 > ```markdown
 > # Business Logic Threat Model: [Project Name]
@@ -197,7 +197,7 @@ Launch a subagent with the following instructions:
 > [List any categories from the checklist that are not relevant to this application and why]
 > ```
 
-### Phase 2: Batched Verify — Check Whether Scenarios Are Exploitable
+### Phase 2: Batched Verify: Check Whether Scenarios Are Exploitable
 
 After Phase 1 completes, count the numbered scenario sections (`### Scenario 1`, `### Scenario 2`, ...) from Phase 1 findings.
 
@@ -238,9 +238,9 @@ Give each batch subagent the following instructions (include assigned scenarios 
 > - Is there any idempotency key or deduplication logic to prevent duplicate concurrent requests?
 >
 > **Database-level protections to look for:**
-> - `SELECT ... FOR UPDATE` (row-level lock) — prevents concurrent reads of same resource
+> - `SELECT ... FOR UPDATE` (row-level lock): prevents concurrent reads of same resource
 > - Transaction isolation level: `SERIALIZABLE` prevents phantom reads, `READ COMMITTED` doesn't prevent TOCTOU
-> - Optimistic locking: version column (`WHERE version = ?` then `SET version = version + 1`) — check if version mismatch is handled
+> - Optimistic locking: version column (`WHERE version = ?` then `SET version = version + 1`); check if version mismatch is handled
 > - Unique constraints: database-level uniqueness prevents duplicate creation
 > - `INSERT ... ON CONFLICT DO NOTHING` (PostgreSQL) / `INSERT IGNORE` (MySQL)
 >
@@ -253,7 +253,7 @@ Give each batch subagent the following instructions (include assigned scenarios 
 > **Framework-specific patterns:**
 > - Django: `select_for_update()`, `F()` expressions for atomic updates
 > - Rails: `with_lock`, `lock!`, optimistic locking via `lock_version`
-> - Express/Node: No built-in locking — must use Redis or DB locks
+> - Express/Node: No built-in locking; must use Redis or DB locks
 > - Spring: `@Transactional(isolation = Isolation.SERIALIZABLE)`, `@Lock(LockModeType.PESSIMISTIC_WRITE)`
 >
 > **6. For entitlement/subscription scenarios**:
@@ -271,7 +271,7 @@ Give each batch subagent the following instructions (include assigned scenarios 
 > - **Not Exploitable**: Proper server-side enforcement exists and covers edge cases.
 > - **Needs Manual Review**: Cannot determine with confidence (complex logic, external service dependency, etc.).
 >
-> **Output format** — return findings in your response using this format:
+> **Output format**: return findings in your response using this format:
 >
 > ```markdown
 > # Business Logic Batch [N] Results
@@ -314,30 +314,30 @@ After all Phase 2 subagents complete:
 
 ## Important Reminders
 
-- Phase 1 returns findings in response — do not write to files.
+- Phase 1 returns findings in response; do not write to files.
 - Phase 2 batches run AFTER Phase 1 completes. Phase 3 runs AFTER all batches complete.
 - Batch size is **3 scenarios per subagent**. If 1-3 total, verify them yourself without a subagent. Run batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - Each batch subagent receives only its assigned scenarios, not all Phase 1 findings.
 - For payment systems, include the payment-specific checklist below in your Phase 1 threat modeling.
-- Focus strictly on **business logic flaws** — do not flag injection bugs, auth bypass, or IDOR issues here.
+- Focus strictly on **business logic flaws**; do not flag injection bugs, auth bypass, or IDOR issues here.
 - Threat modeling in Phase 1 should be **application-specific**: generic scenarios not grounded in the actual codebase are not useful.
 - Server-side validation is the only valid protection. Client-side validation, frontend form constraints, and API documentation that says "must be positive" are not security controls.
-- Race conditions on financial operations are high-severity even if they appear to require exact timing — automated tools (Turbo Intruder, concurrent curl) make them trivial to exploit.
+- Race conditions on financial operations are high-severity even if they appear to require exact timing: automated tools (Turbo Intruder, concurrent curl) make them trivial to exploit.
 - When in doubt, classify as "Needs Manual Review" rather than "Not Exploitable". False negatives in a security assessment are worse than false positives.
-- Pay attention to ORM and database-level constraints (CHECK constraints, unique indexes, transactions with locking) — these can provide enforcement that is not visible in application code alone.
+- Pay attention to ORM and database-level constraints (CHECK constraints, unique indexes, transactions with locking); these can provide enforcement that is not visible in application code alone.
 
 ## Payment & Financial Systems Checklist
 
 If the application processes payments, also audit the following:
 
 **Payment flow**
-- Is the payment amount calculated server-side? (CRITICAL — never trust client-supplied amount)
-- Is floating point arithmetic used in monetary calculations? (CRITICAL — use DECIMAL/integer)
+- Is the payment amount calculated server-side? (CRITICAL: never trust client-supplied amount)
+- Is floating point arithmetic used in monetary calculations? (CRITICAL: use DECIMAL/integer)
 - Is there an idempotency key? (network retries must not create double payments)
-- Are payment state transitions enforced? (pending → confirmed → completed — invalid transitions blocked)
+- Are payment state transitions enforced? (pending → confirmed → completed: invalid transitions blocked)
 
 **Card data & PCI DSS**
-- Are credit card numbers stored on the server? (must not — use PSP tokenization)
+- Are credit card numbers stored on the server? (must not; use PSP tokenization)
 - Is card data (CVV, PAN) written to logs?
 - Does the payment form use the PSP's iframe/SDK rather than posting directly to the server?
 - Is 3D Secure verification implemented?

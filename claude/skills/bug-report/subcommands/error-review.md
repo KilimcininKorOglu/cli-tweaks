@@ -24,8 +24,8 @@ Review every error response:
 - Do error messages reveal database table/column names, SQL queries?
 - Are file paths, server names, IP addresses disclosed?
 - Are framework/library version numbers disclosed? (helps attackers search for CVEs)
-- Do authentication errors give away too much? ("user not found" vs "wrong password" — reveals which exists)
-- Do authorization errors disclose resource existence? (403 vs 404 — 403 tells resource exists)
+- Do authentication errors give away too much? ("user not found" vs "wrong password": reveals which exists)
+- Do authorization errors disclose resource existence? (403 vs 404: 403 tells resource exists)
 - Do rate limit responses reveal remaining attempts or reset time? (facilitates brute force calculation)
 - Can debug mode be enabled in production? (`?debug=true`, special header, cookie)
 - Do API responses leak internal service names, microservice topology?

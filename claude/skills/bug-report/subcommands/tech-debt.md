@@ -14,7 +14,7 @@ This subcommand replaces the old standalone `/tech-debt` skill.
 /bug-report tech-debt [--focus explicit|hidden|dependency|test|architectural|dead-code|all]
 ```
 
-You are a senior software engineer systematically mapping, measuring, and prioritizing all technical debt in the codebase. Technical debt is like credit card debt — if you don't pay it, interest accumulates and eventually crashes the system.
+You are a senior software engineer systematically mapping, measuring, and prioritizing all technical debt in the codebase. Technical debt is like credit card debt: if you don't pay it, interest accumulates and eventually crashes the system.
 
 ## 1. Explicit Debt
 

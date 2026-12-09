@@ -30,7 +30,7 @@ Cross-Origin Resource Sharing (CORS) controls which external origins can access 
 Do not flag these as CORS vulnerabilities:
 
 - **Wildcard on public APIs**: `Access-Control-Allow-Origin: *` without credentials on intentionally public, non-sensitive endpoints
-- **CORS on static assets/CDN**: Wildcard on images, fonts, CSS — standard practice
+- **CORS on static assets/CDN**: Wildcard on images, fonts, CSS; standard practice
 - **Development-only configuration**: `localhost` origins in clearly dev-scoped config files
 - **API gateway CORS**: CORS configured at gateway level where application-level config is absent by design
 - **Preflight-only headers**: `Access-Control-Allow-Methods` in preflight responses for safe methods (GET, POST with standard content types)
@@ -61,7 +61,7 @@ origin: /^https:\/\/([a-z0-9-]+\.)?example\.com$/
 
 **3. Framework-level strict config**
 ```python
-# Django — explicit allowlist
+# Django: explicit allowlist
 CORS_ALLOWED_ORIGINS = [
     "https://app.example.com",
     "https://admin.example.com",
@@ -73,7 +73,7 @@ CORS_ALLOW_CREDENTIALS = True
 
 ## Vulnerable vs. Secure Examples
 
-### Node.js / Express — Reflected Origin
+### Node.js / Express: Reflected Origin
 
 ```javascript
 // VULNERABLE: Reflects any origin with credentials
@@ -95,7 +95,7 @@ app.use((req, res, next) => {
 });
 ```
 
-### Node.js / Express — cors middleware
+### Node.js / Express: cors middleware
 
 ```javascript
 // VULNERABLE: Wildcard + credentials intent
@@ -111,7 +111,7 @@ app.use(cors({
 }));
 ```
 
-### Python — Django (django-cors-headers)
+### Python: Django (django-cors-headers)
 
 ```python
 # VULNERABLE: Allow all origins with credentials
@@ -123,7 +123,7 @@ CORS_ALLOWED_ORIGINS = ["https://app.example.com"]
 CORS_ALLOW_CREDENTIALS = True
 ```
 
-### Python — Flask (flask-cors)
+### Python: Flask (flask-cors)
 
 ```python
 # VULNERABLE: Wildcard with supports_credentials
@@ -133,7 +133,7 @@ CORS(app, resources={r"/api/*": {"origins": "*"}}, supports_credentials=True)
 CORS(app, resources={r"/api/*": {"origins": "https://app.example.com"}}, supports_credentials=True)
 ```
 
-### Java — Spring
+### Java: Spring
 
 ```java
 // VULNERABLE: allowedOrigins("*") or allowedOriginPatterns("*") with allowCredentials
@@ -153,7 +153,7 @@ public void addCorsMappings(CorsRegistry registry) {
 }
 ```
 
-### Go — Manual CORS Headers
+### Go: Manual CORS Headers
 
 ```go
 // VULNERABLE: Reflects Origin header
@@ -182,10 +182,10 @@ func corsMiddleware(next http.Handler) http.Handler {
 ### Regex Bypass
 
 ```javascript
-// VULNERABLE: Unanchored regex — matches evil-example.com
+// VULNERABLE: Unanchored regex: matches evil-example.com
 origin: /\.example\.com$/
 
-// VULNERABLE: Missing protocol — matches http://sub.example.com
+// VULNERABLE: Missing protocol: matches http://sub.example.com
 origin: /^([a-z]+\.)?example\.com$/
 
 // SECURE: Anchored with protocol
@@ -214,11 +214,11 @@ app.use(cors({
 
 Launch a subagent with the following instructions:
 
-> **Goal**: Find every location in the codebase where CORS is configured — middleware setup, response header setting, framework CORS options, or manual `Access-Control-*` header manipulation. Write results to `Phase 1 findings`.
+> **Goal**: Find every location in the codebase where CORS is configured: middleware setup, response header setting, framework CORS options, or manual `Access-Control-*` header manipulation. Write results to `Phase 1 findings`.
 >
 > **Context**: You will be given the project's architecture summary. Use it to understand the web framework, middleware stack, and API layer.
 >
-> **What to search for — CORS configuration patterns**:
+> **What to search for: CORS configuration patterns**:
 >
 > 1. **CORS middleware / library setup**:
 >    - `cors(`, `CORS(`, `corsOptions`, `cors_allowed_origins`
@@ -226,8 +226,8 @@ Launch a subagent with the following instructions:
 >    - `flask-cors`, `django-cors-headers`, `rack-cors`, `rs/cors`
 >
 > 2. **Manual Access-Control header setting**:
->    - `Access-Control-Allow-Origin` — any response header set to a dynamic value
->    - `Access-Control-Allow-Credentials` — presence indicates credentials mode
+>    - `Access-Control-Allow-Origin`: any response header set to a dynamic value
+>    - `Access-Control-Allow-Credentials`: presence indicates credentials mode
 >    - `Access-Control-Allow-Methods`, `Access-Control-Allow-Headers`
 >
 > 3. **Origin validation logic**:
@@ -244,7 +244,7 @@ Launch a subagent with the following instructions:
 > - Static asset CORS (fonts, images, CSS) that only serves public content
 > - Test/mock configurations clearly scoped to test files
 >
-> **Output format** — return findings in your response in this format:
+> **Output format**: return findings in your response in this format:
 >
 > ```markdown
 > # CORS Recon: [Project Name]
@@ -254,7 +254,7 @@ Launch a subagent with the following instructions:
 >
 > ## Configuration Sites
 >
-> ### 1. [Descriptive name — e.g., "Reflected origin in API middleware"]
+> ### 1. [Descriptive name: e.g., "Reflected origin in API middleware"]
 > - **File**: `path/to/file.ext` (lines X-Y)
 > - **Framework / method**: [cors middleware / manual header / Spring @CrossOrigin / etc.]
 > - **Configuration type**: [reflected origin / wildcard / regex / allowlist / null origin]
@@ -268,7 +268,7 @@ Launch a subagent with the following instructions:
 > [Repeat for each site]
 > ```
 
-### Phase 2: Batched Verify — Confirm CORS Misconfigurations
+### Phase 2: Batched Verify: Confirm CORS Misconfigurations
 
 After Phase 1 completes, count the numbered site sections (`### 1.`, `### 2.`, ...) from Phase 1 findings.
 
@@ -314,7 +314,7 @@ Give each batch subagent the following instructions (include assigned sites from
 > - **Not Vulnerable**: Strict allowlist, properly anchored regex, or only public non-sensitive endpoints affected.
 > - **Needs Manual Review**: Cannot determine endpoint sensitivity or full CORS middleware chain.
 >
-> **Output format** — return findings in your response using this format:
+> **Output format**: return findings in your response using this format:
 >
 > ```markdown
 > # CORS Batch [N] Results
@@ -328,7 +328,7 @@ Give each batch subagent the following instructions (include assigned sites from
 > - **Misconfiguration type**: [reflected origin / null origin / regex bypass / wildcard+credentials]
 > - **Impact**: Attacker website can read authenticated API responses, steal user data, perform CSRF-like actions
 > - **Remediation**: Implement strict origin allowlist. Remove `null` from allowed origins. Anchor regex with protocol.
-> - **Dynamic test**: `curl -H "Origin: https://evil.com" -v https://target.com/api/user` — check if response includes `Access-Control-Allow-Origin: https://evil.com`
+> - **Dynamic test**: `curl -H "Origin: https://evil.com" -v https://target.com/api/user`; check if response includes `Access-Control-Allow-Origin: https://evil.com`
 >
 > ### [LIKELY VULNERABLE] / [NOT VULNERABLE] / [NEEDS MANUAL REVIEW]
 > [Similar format with appropriate fields]
@@ -358,13 +358,13 @@ After all Phase 2 subagents complete:
 
 ## Important Reminders
 
-- Phase 1 returns findings in response — do not write to files.
+- Phase 1 returns findings in response; do not write to files.
 - Phase 2 batches run AFTER Phase 1 completes. Phase 3 runs AFTER all batches complete.
 - Batch size is **3 sites per subagent**. If 1-3 total, verify them yourself without a subagent. Run batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - Each batch subagent receives only its assigned sites, not all Phase 1 findings.
-- **Phase 1 is purely structural**: find all CORS configuration points regardless of whether they are secure. Do not evaluate safety in Phase 1 — that is Phase 2's job.
+- **Phase 1 is purely structural**: find all CORS configuration points regardless of whether they are secure. Do not evaluate safety in Phase 1; that is Phase 2's job.
 - **Phase 2 is verification**: for each configuration site, determine whether it creates an exploitable policy.
-- Reflected origin is the most dangerous pattern — it turns CORS into an open door for any website when combined with credentials.
+- Reflected origin is the most dangerous pattern: it turns CORS into an open door for any website when combined with credentials.
 - `null` origin is frequently overlooked. It is exploitable from sandboxed iframes, `data:` URIs, cross-scheme redirects, and file:// protocol.
 - Regex-based origin checks are error-prone. Test every regex for anchor issues, protocol omission, and subdomain bypasses.
 - Substring/contains checks on origin strings are almost always bypassable by registering a domain containing the target string.

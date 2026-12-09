@@ -14,14 +14,14 @@ You are performing a focused security assessment to find CI/CD pipeline security
 
 ## What is CI/CD Pipeline Insecurity
 
-CI/CD pipelines execute code with elevated privileges — they hold deployment credentials, repository write access, and package publishing tokens. Misconfigured pipelines allow attackers to inject commands via untrusted input, steal secrets, or poison build artifacts. The core pattern: *user-controllable data reaches a pipeline execution context without sanitization, or pipeline permissions exceed what the job requires.*
+CI/CD pipelines execute code with elevated privileges: they hold deployment credentials, repository write access, and package publishing tokens. Misconfigured pipelines allow attackers to inject commands via untrusted input, steal secrets, or poison build artifacts. The core pattern: *user-controllable data reaches a pipeline execution context without sanitization, or pipeline permissions exceed what the job requires.*
 
 ### What CI/CD Insecurity IS
 
-- GitHub Actions expression injection: `${{ github.event.pull_request.title }}` in a `run:` step — PR title becomes shell code
-- `pull_request_target` trigger with `actions/checkout` of PR head — runs untrusted code with write token
+- GitHub Actions expression injection: `${{ github.event.pull_request.title }}` in a `run:` step; PR title becomes shell code
+- `pull_request_target` trigger with `actions/checkout` of PR head: runs untrusted code with write token
 - Unpinned third-party actions using mutable tags (`@v1`) instead of SHA pinning
-- Missing `permissions:` block — defaults to write-all `GITHUB_TOKEN`
+- Missing `permissions:` block: defaults to write-all `GITHUB_TOKEN`
 - Secrets in `echo` or `run` commands that bypass masking via base64/hex encoding
 - GitLab CI `include: remote:` pulling untrusted pipeline templates
 - Jenkinsfile with `sh` steps interpolating user-controlled parameters
@@ -72,7 +72,7 @@ permissions:
 
 ## Vulnerable vs. Secure Examples
 
-### GitHub Actions — Expression Injection
+### GitHub Actions: Expression Injection
 
 ```yaml
 # VULNERABLE: User-controlled data interpolated into shell
@@ -87,7 +87,7 @@ permissions:
 
 Dangerous contexts: `github.event.pull_request.title`, `github.event.pull_request.body`, `github.event.issue.title`, `github.event.issue.body`, `github.event.comment.body`, `github.event.review.body`, `github.event.head_commit.message`, `github.event.commits[*].message`, `github.head_ref`
 
-### GitHub Actions — pull_request_target
+### GitHub Actions: pull_request_target
 
 ```yaml
 # VULNERABLE: Checking out PR code with write access + secrets
@@ -107,7 +107,7 @@ on: pull_request
 ### Unpinned Actions
 
 ```yaml
-# VULNERABLE: Mutable tag — can be moved to malicious commit
+# VULNERABLE: Mutable tag: can be moved to malicious commit
 - uses: some-org/some-action@v1
 
 # SECURE: Pin to full SHA
@@ -144,7 +144,7 @@ permissions:
     path: /tmp/env.txt
 ```
 
-### GitLab CI — Untrusted Include
+### GitLab CI: Untrusted Include
 
 ```yaml
 # VULNERABLE: Loading remote pipeline template from untrusted source
@@ -166,11 +166,11 @@ include:
 
 Launch a subagent with the following instructions:
 
-> **Goal**: Find every CI/CD configuration file in the codebase — GitHub Actions workflows, GitLab CI, Jenkinsfile, CircleCI, Travis CI, Azure Pipelines. Write results to `Phase 1 findings`.
+> **Goal**: Find every CI/CD configuration file in the codebase: GitHub Actions workflows, GitLab CI, Jenkinsfile, CircleCI, Travis CI, Azure Pipelines. Write results to `Phase 1 findings`.
 >
 > **Context**: You will be given the project's architecture summary. Use it to understand which CI systems are in use.
 >
-> **What to search for — CI configuration patterns**:
+> **What to search for: CI configuration patterns**:
 >
 > 1. **GitHub Actions workflows**:
 >    - `.github/workflows/*.yml`, `.github/workflows/*.yaml`
@@ -198,7 +198,7 @@ Launch a subagent with the following instructions:
 > - Dependabot configuration files (`.github/dependabot.yml`)
 > - Markdown documentation about CI/CD
 >
-> **Output format** — return findings in your response in this format:
+> **Output format**: return findings in your response in this format:
 >
 > ```markdown
 > # CI/CD Recon: [Project Name]
@@ -208,13 +208,13 @@ Launch a subagent with the following instructions:
 >
 > ## Configuration Files
 >
-> ### 1. [Descriptive name — e.g., "GitHub Actions build workflow"]
+> ### 1. [Descriptive name: e.g., "GitHub Actions build workflow"]
 > - **File**: `path/to/workflow.yml`
 > - **Platform**: [GitHub Actions / GitLab CI / Jenkins / etc.]
 > - **Triggers**: [pull_request, push, pull_request_target, schedule, etc.]
 > - **Permissions**: [explicit read-only / explicit write / none specified (defaults write-all)]
 > - **Third-party actions**: [list with pinning status]
-> - **Expression usage in run steps**: [yes/no — list if yes]
+> - **Expression usage in run steps**: [yes/no; list if yes]
 > - **Secret references**: [list]
 > - **Code snippet** (relevant sections):
 >   ```yaml
@@ -224,7 +224,7 @@ Launch a subagent with the following instructions:
 > [Repeat for each file]
 > ```
 
-### Phase 2: Batched Verify — Confirm CI/CD Misconfigurations
+### Phase 2: Batched Verify: Confirm CI/CD Misconfigurations
 
 After Phase 1 completes, count the numbered site sections (`### 1.`, `### 2.`, ...) from Phase 1 findings.
 
@@ -270,7 +270,7 @@ Give each batch subagent the following instructions (include assigned sites from
 > - **Not Vulnerable**: Properly configured with minimal permissions, SHA pinning, and env var indirection.
 > - **Needs Manual Review**: Complex pipeline logic requiring runtime analysis.
 >
-> **Output format** — return findings in your response using this format:
+> **Output format**: return findings in your response using this format:
 >
 > ```markdown
 > # CI/CD Batch [N] Results
@@ -316,15 +316,15 @@ After all Phase 2 subagents complete:
 
 ## Important Reminders
 
-- Phase 1 returns findings in response — do not write to files.
+- Phase 1 returns findings in response; do not write to files.
 - Phase 2 batches run AFTER Phase 1 completes. Phase 3 runs AFTER all batches complete.
 - Batch size is **3 sites per subagent**. If 1-3 total, verify them yourself without a subagent. Run batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - Each batch subagent receives only its assigned sites, not all Phase 1 findings.
-- **Phase 1 is purely structural**: find all CI configuration files regardless of whether they are secure. Do not evaluate safety in Phase 1 — that is Phase 2's job.
+- **Phase 1 is purely structural**: find all CI configuration files regardless of whether they are secure. Do not evaluate safety in Phase 1; that is Phase 2's job.
 - **Phase 2 is verification**: for each configuration file, determine whether it creates an exploitable misconfiguration.
-- Expression injection is the most critical GitHub Actions vulnerability — user-controlled data in `${{ }}` inside `run:` steps becomes arbitrary shell code.
+- Expression injection is the most critical GitHub Actions vulnerability: user-controlled data in `${{ }}` inside `run:` steps becomes arbitrary shell code.
 - `pull_request_target` is designed for trusted code responding to PRs. Checking out PR head code under this trigger gives untrusted code full write access and secrets.
 - Unpinned actions are a supply chain risk. A tag like `@v1` can be moved to point at a completely different commit. SHA pinning is the only safe approach for third-party actions.
-- Missing `permissions:` block is deceptively dangerous — `GITHUB_TOKEN` defaults to write access for all scopes, enabling repository modification, package publishing, and more.
+- Missing `permissions:` block is deceptively dangerous: `GITHUB_TOKEN` defaults to write access for all scopes, enabling repository modification, package publishing, and more.
 - Modern GitHub Actions masks secrets in logs, but base64/hex encoding bypasses this masking trivially. Secrets should never appear in `run:` steps directly.
 - When in doubt, classify as "Needs Manual Review" rather than "Not Vulnerable". False negatives are worse than false positives in security assessment.

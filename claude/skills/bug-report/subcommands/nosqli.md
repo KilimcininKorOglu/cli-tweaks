@@ -30,7 +30,7 @@ NoSQL injection occurs when user-supplied input is incorporated into NoSQL datab
 
 Do not flag these as NoSQLi:
 
-- **SQL injection**: Injecting into SQL queries — separate vulnerability class
+- **SQL injection**: Injecting into SQL queries; separate vulnerability class
 - **Safe ORM queries**: Mongoose with schema validation, Prisma MongoDB adapter, Spring Data MongoDB `Criteria` API
 - **Hardcoded queries**: Query objects built entirely from constants, not user input
 - **Internal service queries**: Database calls with parameters from trusted internal services
@@ -60,7 +60,7 @@ const userSchema = new Schema({
   username: { type: String, required: true },
   password: { type: String, required: true }
 });
-// Schema enforces string type — objects with $ne cannot pass
+// Schema enforces string type: objects with $ne cannot pass
 ```
 
 **4. Standard query operators instead of $where**
@@ -73,7 +73,7 @@ const results = await collection.find({ category: req.query.category });
 
 ## Vulnerable vs. Secure Examples
 
-### MongoDB — Operator Injection (Auth Bypass)
+### MongoDB: Operator Injection (Auth Bypass)
 
 ```javascript
 // VULNERABLE: JSON body passed directly into query
@@ -83,7 +83,7 @@ app.post('/login', async (req, res) => {
     password: req.body.password
   });
   // Attack: POST {"username":"admin","password":{"$ne":""}}
-  // Returns admin user — password field matches any non-empty value
+  // Returns admin user: password field matches any non-empty value
 });
 
 // SECURE: Type validation
@@ -98,7 +98,7 @@ app.post('/login', async (req, res) => {
 });
 ```
 
-### MongoDB — $where JavaScript Injection
+### MongoDB: $where JavaScript Injection
 
 ```javascript
 // VULNERABLE: User input in $where string
@@ -107,7 +107,7 @@ app.get('/search', async (req, res) => {
     $where: `this.category == '${req.query.category}'`
   });
   // Attack: ?category=' || true || '
-  // Executes: this.category == '' || true || '' — returns all documents
+  // Executes: this.category == '' || true || '': returns all documents
 });
 
 // SECURE: Use standard query operators
@@ -118,7 +118,7 @@ app.get('/search', async (req, res) => {
 });
 ```
 
-### MongoDB — $regex Injection
+### MongoDB: $regex Injection
 
 ```javascript
 // VULNERABLE: User input as regex
@@ -126,8 +126,8 @@ app.get('/search', async (req, res) => {
   const results = await collection.find({
     name: { $regex: req.query.pattern }
   });
-  // Attack: ?pattern=.*  — returns all documents
-  // Attack: ?pattern=^a(a+)+$  — ReDoS
+  // Attack: ?pattern=.* : returns all documents
+  // Attack: ?pattern=^a(a+)+$ : ReDoS
 });
 
 // SECURE: Escape special characters
@@ -139,13 +139,13 @@ app.get('/search', async (req, res) => {
 });
 ```
 
-### Python — PyMongo
+### Python: PyMongo
 
 ```python
 # VULNERABLE: JSON-parsed body merged into query
 @app.route('/search', methods=['POST'])
 def search():
-    query = request.json  # {"field": {"$gt": ""}} — attacker controls structure
+    query = request.json  # {"field": {"$gt": ""}}: attacker controls structure
     results = db.collection.find(query)
     return jsonify(list(results))
 
@@ -159,7 +159,7 @@ def search():
     return jsonify(list(results))
 ```
 
-### Redis — EVAL Injection
+### Redis: EVAL Injection
 
 ```python
 # VULNERABLE: User input in Lua script
@@ -173,7 +173,7 @@ def get_cache(key):
     return redis_client.get(key)
 ```
 
-### Elasticsearch — Query String Injection
+### Elasticsearch: Query String Injection
 
 ```javascript
 // VULNERABLE: Raw user input in query_string
@@ -181,7 +181,7 @@ app.get('/search', async (req, res) => {
   const results = await client.search({
     query: { query_string: { query: req.query.q } }
   });
-  // Attack: ?q=*:* OR _exists_:password — access all docs or sensitive fields
+  // Attack: ?q=*:* OR _exists_:password: access all docs or sensitive fields
 });
 
 // SECURE: Use match query (no Lucene syntax)
@@ -192,7 +192,7 @@ app.get('/search', async (req, res) => {
 });
 ```
 
-### Java — Spring Data MongoDB
+### Java: Spring Data MongoDB
 
 ```java
 // VULNERABLE: Raw query from user input
@@ -218,11 +218,11 @@ public List<User> search(@RequestParam String name) {
 
 Launch a subagent with the following instructions:
 
-> **Goal**: Find every location in the codebase where a NoSQL query is constructed with any dynamic variable — regardless of where that variable comes from. Write results to `Phase 1 findings`.
+> **Goal**: Find every location in the codebase where a NoSQL query is constructed with any dynamic variable: regardless of where that variable comes from. Write results to `Phase 1 findings`.
 >
 > **Context**: You will be given the project's architecture summary. Use it to understand the tech stack, database layer (MongoDB, Redis, Elasticsearch, etc.), and ORM/driver patterns.
 >
-> **What to search for — vulnerable query construction patterns**:
+> **What to search for: vulnerable query construction patterns**:
 >
 > 1. **MongoDB query objects with dynamic values from request**:
 >    - `collection.find(req.body)`, `Model.findOne(req.body)`
@@ -256,7 +256,7 @@ Launch a subagent with the following instructions:
 > - Aggregation pipelines with static structure (only literal values parameterized)
 > - Test/seed scripts that do not handle user input
 >
-> **Output format** — return findings in your response in this format:
+> **Output format**: return findings in your response in this format:
 >
 > ```markdown
 > # NoSQLi Recon: [Project Name]
@@ -266,12 +266,12 @@ Launch a subagent with the following instructions:
 >
 > ## Query Sites
 >
-> ### 1. [Descriptive name — e.g., "Direct req.body in findOne query"]
+> ### 1. [Descriptive name: e.g., "Direct req.body in findOne query"]
 > - **File**: `path/to/file.ext` (lines X-Y)
 > - **Function / endpoint**: [function name or route]
 > - **Database / driver**: [MongoDB/Mongoose / Redis / Elasticsearch / etc.]
 > - **Query method**: [find / findOne / aggregate / eval / query_string / etc.]
-> - **Dynamic variable(s)**: `var_name` — [brief note on what it appears to be]
+> - **Dynamic variable(s)**: `var_name` ([brief note on what it appears to be])
 > - **Injection vector**: [operator injection / $where JS / JSON structure / Lua script / Lucene syntax]
 > - **Code snippet**:
 >   ```
@@ -281,7 +281,7 @@ Launch a subagent with the following instructions:
 > [Repeat for each site]
 > ```
 
-### Phase 2: Batched Verify — Trace User Input to NoSQL Query Sites
+### Phase 2: Batched Verify: Trace User Input to NoSQL Query Sites
 
 After Phase 1 completes, count the numbered site sections (`### 1.`, `### 2.`, ...) from Phase 1 findings.
 
@@ -321,7 +321,7 @@ Give each batch subagent the following instructions (include assigned sites from
 > - **Not Vulnerable**: Strict type validation, mongo-sanitize middleware, or Prisma/schema-enforced queries.
 > - **Needs Manual Review**: Validation in external middleware or complex conditional flows.
 >
-> **Output format** — return findings in your response using this format:
+> **Output format**: return findings in your response using this format:
 >
 > ```markdown
 > # NoSQLi Batch [N] Results
@@ -331,7 +331,7 @@ Give each batch subagent the following instructions (include assigned sites from
 > ### [VULNERABLE] Descriptive name
 > - **File**: `path/to/file.ext` (lines X-Y)
 > - **Endpoint / function**: [route or function name]
-> - **Issue**: [e.g., "req.body.password passed to findOne without type check — operator injection possible"]
+> - **Issue**: [e.g., "req.body.password passed to findOne without type check; operator injection possible"]
 > - **Taint trace**: [Step-by-step from entry point to query site]
 > - **Proof of concept**: `curl -X POST -H "Content-Type: application/json" -d '{"username":"admin","password":{"$ne":""}}' http://target/login`
 > - **Impact**: [Authentication bypass / data exfiltration / etc.]
@@ -365,16 +365,16 @@ After all Phase 2 subagents complete:
 
 ## Important Reminders
 
-- Phase 1 returns findings in response — do not write to files.
+- Phase 1 returns findings in response; do not write to files.
 - Phase 2 batches run AFTER Phase 1 completes. Phase 3 runs AFTER all batches complete.
 - Batch size is **3 sites per subagent**. If 1-3 total, verify them yourself without a subagent. Run batch subagents through a rolling worker pool with at most 2 concurrent subagents. Start up to 2 batch subagents initially, then launch the next pending batch immediately whenever one finishes.
 - Each batch subagent receives only its assigned sites, not all Phase 1 findings.
-- **Phase 1 is purely structural**: find all NoSQL query sites with dynamic input, regardless of origin. Do not attempt to trace user input in Phase 1 — that is Phase 2's job.
+- **Phase 1 is purely structural**: find all NoSQL query sites with dynamic input, regardless of origin. Do not attempt to trace user input in Phase 1; that is Phase 2's job.
 - **Phase 2 is purely taint analysis**: for each site found in Phase 1, trace the dynamic variable back to its origin and check for type validation/sanitization.
-- The most critical NoSQLi pattern is **operator injection in authentication queries** — `{ password: { $ne: "" } }` bypasses equality checks and is trivial to exploit.
+- The most critical NoSQLi pattern is **operator injection in authentication queries**: `{ password: { $ne: "" } }` bypasses equality checks and is trivial to exploit.
 - Body parser configuration matters: Express `json()` middleware parses JSON bodies into objects, enabling operator injection. Without JSON parsing, `req.body` fields are strings only.
-- `$where` and `$function` enable **arbitrary JavaScript execution** on the database server — treat these as equivalent to RCE in severity.
-- `express-mongo-sanitize` is the standard mitigation for MongoDB operator injection in Express apps — check if it is installed and applied globally.
+- `$where` and `$function` enable **arbitrary JavaScript execution** on the database server: treat these as equivalent to RCE in severity.
+- `express-mongo-sanitize` is the standard mitigation for MongoDB operator injection in Express apps: check if it is installed and applied globally.
 - Mongoose schema validation prevents some attacks but NOT all. A `String` type in schema prevents object injection for that field, but `Mixed` or untyped fields remain vulnerable.
-- Redis `EVAL` with string interpolation is equivalent to SQL injection in Redis context — the Lua script can execute arbitrary Redis commands.
+- Redis `EVAL` with string interpolation is equivalent to SQL injection in Redis context: the Lua script can execute arbitrary Redis commands.
 - When in doubt, classify as "Needs Manual Review" rather than "Not Vulnerable". False negatives are worse than false positives in security assessment.

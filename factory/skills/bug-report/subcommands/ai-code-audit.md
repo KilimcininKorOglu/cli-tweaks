@@ -48,7 +48,7 @@ Detect suspicious patterns:
 
 - Is the review process different for AI-generated code? (should require extra attention)
 - Does the developer UNDERSTAND the AI output or accept it as a black box?
-- What percentage of the project is AI-generated? (50%+ = high risk — nobody left who understands it)
+- What percentage of the project is AI-generated? (50%+ = high risk: nobody left who understands it)
 - Is AI-generated code marked? (commit message, comment, label)
 
 ## Shared Audit Rules
