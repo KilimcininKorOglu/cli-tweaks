@@ -2,7 +2,7 @@
 
 Usage: python3 -I test_fix.py <hook> [group ...]
 Groups: case, dironly, negation, symlink, timeout. Default: all.
-The hook is git-protect.py or the compiled git-protect binary.
+The hook is a git-protect.py copy.
 
 Every expected value comes from git itself (`git check-ignore` and
 `git status`) or from the Claude Code hook contract: a PreToolUse hook that

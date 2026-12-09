@@ -1,7 +1,7 @@
 """git-protect blocks a write to the global ignore file and lets a read pass.
 
 Usage: python3 -I read_probe.py <hook>
-The hook is git-protect.py or the compiled git-protect binary.
+The hook is a git-protect.py copy.
 
 Expected values come from the rule "block only when the ignore file is a
 written target" and from which file each shell command writes.

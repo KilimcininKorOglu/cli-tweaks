@@ -101,11 +101,8 @@ class Fixture:
 
 
 def hookCommand(hook: str) -> list:
-    """Return the argv that runs a hook: a .py file through python3, else the binary."""
-    path = os.path.abspath(hook)
-    if path.endswith(".py"):
-        return [sys.executable, "-I", path]
-    return [path]
+    """Return the argv that runs a hook script through the current python3."""
+    return [sys.executable, "-I", os.path.abspath(hook)]
 
 
 def bashPayload(command: str, cwd: object) -> dict:

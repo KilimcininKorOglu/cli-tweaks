@@ -1,7 +1,7 @@
 """git-protect anchors slash patterns to the repository root, as git does.
 
 Usage: python3 -I test_anchor.py <hook>
-The hook is git-protect.py or the compiled git-protect binary.
+The hook is a git-protect.py copy.
 
 Expected values follow gitignore(5): a pattern with a slash at the start or in
 the middle is relative to the repository root; a pattern without one matches at
