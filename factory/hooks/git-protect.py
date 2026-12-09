@@ -429,11 +429,16 @@ def repoIgnoresCase(cwd):
 
 
 def repoRelative(path, cwd):
-    """Return the path relative to the repository root, or None outside it."""
+    """Return the path relative to the repository root, or None outside it.
+
+    Only the parent directory is resolved: git stages a symlink under its own
+    name, so the last component stays literal.
+    """
     top = repoTopLevel(cwd)
     if not top:
         return None
-    absolute = os.path.realpath(os.path.join(cwd, os.path.expanduser(path)))
+    parent, name = os.path.split(os.path.normpath(os.path.join(cwd, os.path.expanduser(path))))
+    absolute = os.path.join(os.path.realpath(parent), name)
     relative = os.path.relpath(absolute, os.path.realpath(top))
     if relative == ".." or relative.startswith("../"):
         return None
