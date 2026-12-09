@@ -7,7 +7,7 @@
 ## 1. Visual Theme & Atmosphere
 
 ### Overall Aesthetic
-Steam embraces a **dark, industrial gaming** design philosophy. The interface feels like a sophisticated PC gaming command center—sleek, functional, and content-forward. Every element prioritizes showcasing games while maintaining efficient navigation through a massive library and storefront.
+Steam embraces a **dark, industrial gaming** design philosophy. The interface feels like a sophisticated PC gaming command center: sleek, functional, and content-forward. Every element prioritizes showcasing games while maintaining efficient navigation through a massive library and storefront.
 
 ### Mood & Feeling
 - **Immersive & Cinematic**: Dark backgrounds let game artwork take center stage

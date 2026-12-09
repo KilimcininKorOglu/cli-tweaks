@@ -7,10 +7,10 @@
 ## 1. Visual Theme & Atmosphere
 
 ### Overall Aesthetic
-Mastodon embraces a **privacy-conscious, community-driven** design philosophy. The interface feels like a thoughtfully crafted space that respects user autonomy—dark, focused, and intentionally free from dark patterns. Every element is designed to promote healthy social interaction while giving users control over their experience.
+Mastodon embraces a **privacy-conscious, community-driven** design philosophy. The interface feels like a thoughtfully crafted space that respects user autonomy: dark, focused, and intentionally free from dark patterns. Every element is designed to promote healthy social interaction while giving users control over their experience.
 
 ### Mood & Feeling
-- **Open & Transparent**: The open-source ethos extends to design—no hidden features, clear navigation
+- **Open & Transparent**: The open-source ethos extends to design: no hidden features, clear navigation
 - **Calm & Focused**: Dark backgrounds reduce eye strain and create a distraction-free reading experience
 - **Community-First**: Instance branding, federation indicators, and local/federated timelines emphasize decentralization
 - **Privacy-Respectful**: Content warnings, granular visibility controls, and clear data handling

@@ -7,7 +7,7 @@
 ## 1. Visual Theme & Atmosphere
 
 ### Overall Aesthetic
-Vercel embodies **Swiss design principles meets developer tooling**. The interface feels like a high-end art gallery—meticulously curated whitespace, surgical precision in every element, and an almost austere restraint. Every pixel serves a purpose. The design whispers rather than shouts, letting the developer's work take center stage.
+Vercel embodies **Swiss design principles meets developer tooling**. The interface feels like a high-end art gallery: meticulously curated whitespace, surgical precision in every element, and an almost austere restraint. Every pixel serves a purpose. The design whispers rather than shouts, letting the developer's work take center stage.
 
 ### Mood & Feeling
 - **Clinical precision**: Mathematical spacing, pixel-perfect alignment, obsessive attention to detail
@@ -17,7 +17,7 @@ Vercel embodies **Swiss design principles meets developer tooling**. The interfa
 - **Infrastructure confidence**: Conveys reliability through visual restraint
 
 ### Design Density
-**Low density** with deliberate abundance of whitespace. The interface breathes—generous padding, ample margins, and gallery-style spacing between elements. Information is presented sparingly, creating focus and reducing cognitive load for developers managing complex deployments.
+**Low density** with deliberate abundance of whitespace. The interface breathes: generous padding, ample margins, and gallery-style spacing between elements. Information is presented sparingly, creating focus and reducing cognitive load for developers managing complex deployments.
 
 ### Visual Character
 - Extreme negative space (40-80px margins common)

@@ -7,7 +7,7 @@
 ## 1. Visual Theme & Atmosphere
 
 ### Overall Aesthetic
-PlayStation embodies a **premium, immersive gaming** design philosophy. The interface is sleek, cinematic, and confident—designed to showcase games as the stars while maintaining Sony's sophisticated brand identity. Every element communicates quality, innovation, and the excitement of gaming.
+PlayStation embodies a **premium, immersive gaming** design philosophy. The interface is sleek, cinematic, and confident, designed to showcase games as the stars while maintaining Sony's sophisticated brand identity. Every element communicates quality, innovation, and the excitement of gaming.
 
 ### Mood & Feeling
 - **Premium & Confident**: Deep blacks and signature PlayStation Blue convey sophistication

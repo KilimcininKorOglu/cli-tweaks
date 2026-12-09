@@ -7,7 +7,7 @@
 ## 1. Visual Theme & Atmosphere
 
 ### Overall Aesthetic
-Xbox embodies a **modern, connected gaming** design philosophy rooted in Microsoft's Fluent Design System. The interface is bold, accessible, and social—designed around the Xbox ecosystem spanning console, PC, cloud, and mobile. Every element communicates inclusivity, community, and the power of play across devices.
+Xbox embodies a **modern, connected gaming** design philosophy rooted in Microsoft's Fluent Design System. The interface is bold, accessible, and social, designed around the Xbox ecosystem spanning console, PC, cloud, and mobile. Every element communicates inclusivity, community, and the power of play across devices.
 
 ### Mood & Feeling
 - **Bold & Energetic**: Signature Xbox Green creates instant brand recognition and energy

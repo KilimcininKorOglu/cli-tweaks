@@ -7,7 +7,7 @@
 ## 1. Visual Theme & Atmosphere
 
 ### Overall Aesthetic
-Epic Games Store embraces a **premium, cinematic gaming** design philosophy. The interface is bold, modern, and content-forward—showcasing games as visual experiences rather than mere products. The dark canvas creates a theatrical backdrop where game artwork becomes the hero, while clean geometric elements provide structure and navigation.
+Epic Games Store embraces a **premium, cinematic gaming** design philosophy. The interface is bold, modern, and content-forward, showcasing games as visual experiences rather than mere products. The dark canvas creates a theatrical backdrop where game artwork becomes the hero, while clean geometric elements provide structure and navigation.
 
 ### Mood & Feeling
 - **Cinematic & Immersive**: Full-bleed imagery and dark backgrounds create theater-like experience

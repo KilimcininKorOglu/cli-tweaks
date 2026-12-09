@@ -7,7 +7,7 @@
 ## 1. Visual Theme & Atmosphere
 
 ### Overall Aesthetic
-OpenAI embodies **academic rigor meets accessible technology**. The interface feels like a modern research publication—clean, purposeful, and intellectually sophisticated. Every element communicates credibility while maintaining approachability. The design balances the gravitas of cutting-edge AI research with the usability demands of millions of daily users.
+OpenAI embodies **academic rigor meets accessible technology**. The interface feels like a modern research publication: clean, purposeful, and intellectually sophisticated. Every element communicates credibility while maintaining approachability. The design balances the gravitas of cutting-edge AI research with the usability demands of millions of daily users.
 
 ### Mood & Feeling
 - **Scholarly authority**: Research paper cleanliness, institutional trust, intellectual weight

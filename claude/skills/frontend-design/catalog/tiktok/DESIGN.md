@@ -3,7 +3,7 @@
 ## 1. Visual Theme & Atmosphere
 
 ### Core Identity
-TikTok's design is **bold, immersive, and unapologetically Gen-Z**. The interface disappears to let content shine—video is the hero, and everything else exists to amplify creator expression.
+TikTok's design is **bold, immersive, and unapologetically Gen-Z**. The interface disappears to let content shine: video is the hero, and everything else exists to amplify creator expression.
 
 ### Design Philosophy
 - **Content-First**: The UI is invisible until needed. Full-screen video dominates.

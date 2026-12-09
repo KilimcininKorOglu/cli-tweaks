@@ -7,7 +7,7 @@
 ## 1. Visual Theme & Atmosphere
 
 ### Overall Aesthetic
-Discord embraces a **gaming-centric, community-oriented** design philosophy. The interface feels like a cozy digital hangout—dark, immersive, and playful without being childish. Every element is designed to keep users engaged in conversations while minimizing eye strain during long sessions.
+Discord embraces a **gaming-centric, community-oriented** design philosophy. The interface feels like a cozy digital hangout: dark, immersive, and playful without being childish. Every element is designed to keep users engaged in conversations while minimizing eye strain during long sessions.
 
 ### Mood & Feeling
 - **Immersive**: Deep dark backgrounds create focus on content and conversations
@@ -240,7 +240,7 @@ Discord embraces a **gaming-centric, community-oriented** design philosophy. The
 
 .input:focus {
   outline: none;
-  /* No visible focus ring—Discord relies on context */
+  /* No visible focus ring; Discord relies on context */
 }
 
 .input::placeholder {

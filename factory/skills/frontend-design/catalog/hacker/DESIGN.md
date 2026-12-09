@@ -78,7 +78,7 @@ Single monospace stack for everything. No serif, no sans-serif. Loaded via Googl
 
 ### Line Height
 
-Global: `1.6` — generous for monospace readability.
+Global: `1.6`: generous for monospace readability.
 
 ## 3. Spacing & Layout
 
@@ -206,7 +206,7 @@ Wrap tables in `.table-wrap` with `border: 1px solid var(--border); overflow-x: 
 ### Buttons
 
 ```css
-/* Primary — green on dark green */
+/* Primary: green on dark green */
 .btn-primary {
   background: var(--green-faint);
   color: var(--green);
@@ -218,14 +218,14 @@ Wrap tables in `.table-wrap` with `border: 1px solid var(--border); overflow-x: 
   cursor: pointer;
 }
 
-/* Danger — red on dark red */
+/* Danger: red on dark red */
 .btn-danger {
   background: var(--red-dim);
   color: var(--red);
   border: 1px solid var(--red);
 }
 
-/* Small — for table action columns */
+/* Small: for table action columns */
 .btn-sm { padding: 4px 8px; font-size: 11px; }
 ```
 
@@ -251,7 +251,7 @@ Wrap tables in `.table-wrap` with `border: 1px solid var(--border); overflow-x: 
 .add-form input::placeholder { color: var(--green-muted); }
 ```
 
-Inputs have no visible border — the form container's 1px gap creates visual separation. Focus state: `background: #0f0f0f` (slightly lighter).
+Inputs have no visible border; the form container's 1px gap creates visual separation. Focus state: `background: #0f0f0f` (slightly lighter).
 
 ### Filter Form (Logs)
 
@@ -388,7 +388,7 @@ Cache-Control: no-store
 ### Keyboard
 
 - Forms use standard `<form>` submission and `<button>` elements
-- `tabindex` not customized — native browser order
+- `tabindex` not customized: native browser order
 - No custom focus styles (browser default)
 
 ## 8. Page Architecture
@@ -432,16 +432,16 @@ Header (title + nav links)
 
 ## 9. Anti-Patterns (NEVER)
 
-- **No border-radius** — zero on everything (only exception: 50% on 6px pulse dot)
-- **No box-shadow** — depth through color only
-- **No gradients** — solid colors only
-- **No hover effects** — except `tr:hover td { background: var(--surface) }` on logs table rows
-- **No uppercase text** — all lowercase including section headers
-- **No serif or sans-serif fonts** — monospace only
-- **No images or icons** — text and unicode only
-- **No loading spinners** — text-based indicators
-- **No soft/rounded aesthetic** — hard edges, terminal feel
-- **No emoji** — never, anywhere
+- **No border-radius**: zero on everything (only exception: 50% on 6px pulse dot)
+- **No box-shadow**: depth through color only
+- **No gradients**: solid colors only
+- **No hover effects**: except `tr:hover td { background: var(--surface) }` on logs table rows
+- **No uppercase text**: all lowercase including section headers
+- **No serif or sans-serif fonts**: monospace only
+- **No images or icons**: text and unicode only
+- **No loading spinners**: text-based indicators
+- **No soft/rounded aesthetic**: hard edges, terminal feel
+- **No emoji**: never, anywhere
 
 ## Quick Reference
 

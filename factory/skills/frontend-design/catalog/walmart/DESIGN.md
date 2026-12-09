@@ -20,7 +20,7 @@ Walmart is the world's largest retailer, founded in 1962 by Sam Walton with a mi
 - Inclusive and welcoming
 
 ### Design Philosophy
-Walmart's design system emphasizes clarity, utility, and value communication. Every design decision supports the core mission of helping customers save money while providing a seamless shopping experience across all channels—from superstores to mobile apps.
+Walmart's design system emphasizes clarity, utility, and value communication. Every design decision supports the core mission of helping customers save money while providing a seamless shopping experience across all channels, from superstores to mobile apps.
 
 ---
 

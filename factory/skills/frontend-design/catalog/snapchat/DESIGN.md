@@ -7,7 +7,7 @@
 ## 1. Visual Theme & Atmosphere
 
 ### Overall Aesthetic
-Snapchat embraces a **youthful, spontaneous, and ephemeral** design philosophy. The interface is built around the camera, treating it as the primary canvas rather than a feed. Every element feels playful, immediate, and personal—designed for quick, authentic moments rather than curated perfection.
+Snapchat embraces a **youthful, spontaneous, and ephemeral** design philosophy. The interface is built around the camera, treating it as the primary canvas rather than a feed. Every element feels playful, immediate, and personal, designed for quick, authentic moments rather than curated perfection.
 
 ### Mood & Feeling
 - **Ephemeral**: Content disappears, creating urgency and authenticity
@@ -17,7 +17,7 @@ Snapchat embraces a **youthful, spontaneous, and ephemeral** design philosophy. 
 - **Gen-Z Native**: Speaks the language of younger generations without feeling forced
 
 ### Design Density
-**Low-to-medium density** with generous touch targets and whitespace. The interface is optimized for quick thumb gestures—swiping, tapping, holding. Content takes center stage while navigation stays minimal and discoverable through gestures.
+**Low-to-medium density** with generous touch targets and whitespace. The interface is optimized for quick thumb gestures: swiping, tapping, holding. Content takes center stage while navigation stays minimal and discoverable through gestures.
 
 ### Visual Character
 - Camera viewfinder as the default home screen

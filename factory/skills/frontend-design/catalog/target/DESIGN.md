@@ -4,7 +4,7 @@
 
 Target Corporation is one of America's largest retailers, known for its distinctive red bullseye logo and commitment to delivering an elevated shopping experience at affordable prices. Founded in 1962, Target has cultivated a brand identity that balances approachability with style, often described as "cheap chic." The design system reflects Target's mission to help all families discover the joy of everyday life through accessible design, quality products, and exceptional value.
 
-Target's visual identity centers around its iconic bullseye logo—a simple yet powerful symbol representing precision, focus, and hitting the mark for guests. The brand communicates warmth, reliability, and modern retail innovation while maintaining a clean, organized aesthetic that makes shopping intuitive and enjoyable.
+Target's visual identity centers around its iconic bullseye logo, a simple yet powerful symbol representing precision, focus, and hitting the mark for guests. The brand communicates warmth, reliability, and modern retail innovation while maintaining a clean, organized aesthetic that makes shopping intuitive and enjoyable.
 
 **Core Brand Values:**
 - Inclusivity and accessibility for all guests

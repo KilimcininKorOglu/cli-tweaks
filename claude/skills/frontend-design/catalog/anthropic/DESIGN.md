@@ -1,13 +1,13 @@
 # Anthropic (Claude) Design System
 
-> AI safety research company with warm editorial elegance. Cream backgrounds (#FAF9F5) and warm terracotta accents (#DA7756, #C4553D), dark charcoal text (#1F1915), Styrene typeface with clean letter-spacing, research paper aesthetic meets thoughtful product design—trustworthy, warm, and safety-focused.
+> AI safety research company with warm editorial elegance. Cream backgrounds (#FAF9F5) and warm terracotta accents (#DA7756, #C4553D), dark charcoal text (#1F1915), Styrene typeface with clean letter-spacing, research paper aesthetic meets thoughtful product design: trustworthy, warm, and safety-focused.
 
 ---
 
 ## 1. Visual Theme & Atmosphere
 
 ### Overall Aesthetic
-Anthropic embodies **thoughtful research meets human warmth**. The interface feels like a carefully crafted academic journal—warm, considered, and intellectually rigorous. Every element communicates trustworthiness while maintaining approachability. The design balances the gravitas of AI safety research with an inviting, human-centered experience that distinguishes Claude from purely technical competitors.
+Anthropic embodies **thoughtful research meets human warmth**. The interface feels like a carefully crafted academic journal: warm, considered, and intellectually rigorous. Every element communicates trustworthiness while maintaining approachability. The design balances the gravitas of AI safety research with an inviting, human-centered experience that distinguishes Claude from purely technical competitors.
 
 ### Mood & Feeling
 - **Scholarly warmth**: Research paper refinement with inviting, human tones
@@ -168,7 +168,7 @@ Anthropic embodies **thoughtful research meets human warmth**. The interface fee
 | 600    | Semibold | Strong emphasis, critical UI           |
 
 ### Typography Philosophy
-Anthropic's typography embodies **editorial warmth with technical precision**. The Styrene typeface provides a distinctive, modern yet approachable feel—geometric foundations softened with humanist details. Headlines use subtle negative tracking for refinement, while body text employs slight positive tracking for enhanced readability during extended conversations.
+Anthropic's typography embodies **editorial warmth with technical precision**. The Styrene typeface provides a distinctive, modern yet approachable feel: geometric foundations softened with humanist details. Headlines use subtle negative tracking for refinement, while body text employs slight positive tracking for enhanced readability during extended conversations.
 
 ```css
 /* Letter spacing scale */
