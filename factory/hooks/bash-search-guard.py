@@ -143,6 +143,19 @@ def splitStatements(command):
     return "".join(out)
 
 
+def quoteStep(char, quote, escaped):
+    """Return (quote, escaped) after one character read outside single quotes."""
+    if escaped:
+        return quote, False
+    if char == "\\":
+        return quote, True
+    if char == '"':
+        return ("" if quote == '"' else '"'), False
+    if char == "'" and not quote:
+        return "'", False
+    return quote, False
+
+
 def blankSingleQuoted(command):
     """Return the command with single-quoted text blanked, because the shell
     expands no command substitution inside it."""
@@ -154,14 +167,7 @@ def blankSingleQuoted(command):
             quote = "" if char == "'" else quote
             out.append(char if char == "'" else " ")
             continue
-        if escaped:
-            escaped = False
-        elif char == "\\":
-            escaped = True
-        elif char == '"':
-            quote = "" if quote == '"' else '"'
-        elif char == "'" and not quote:
-            quote = "'"
+        quote, escaped = quoteStep(char, quote, escaped)
         out.append(char)
     return "".join(out)
 
