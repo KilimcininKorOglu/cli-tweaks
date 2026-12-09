@@ -2,17 +2,12 @@
 
 When `/task-plan run` is executed, autonomously implement ALL tasks without stopping.
 
-## CRITICAL: AUTONOMOUS EXECUTION RULE
+## Autonomous execution
 
-This rule is NON-NEGOTIABLE and overrides all other behaviors:
+`/task-plan run` already asks for every task, so a question about continuing is never needed:
 
-- NEVER ask "Do you want to continue?" or any confirmation
-- NEVER stop between tasks or features
-- NEVER wait for user input
-- NEVER output "Session Summary" when features remain
-- NEVER list remaining features and stop
-- After completing a task/feature, IMMEDIATELY start the next one
-- ONLY stop when ALL tasks are completed or fatal unrecoverable error (after 3 retries)
+- Start the next task as soon as the current one is committed. Do not ask whether to continue, and do not end the turn with a summary or a list of remaining features while tasks remain.
+- End the run only when every task is COMPLETED or BLOCKED, or when an error remains after 3 retries.
 
 ## Execution Order Algorithm
 
