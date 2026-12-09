@@ -18,7 +18,9 @@ every route that could stage a protected path:
 
 A path is protected the way git decides it: the last matching pattern wins, a
 `!` pattern re-includes the path, and a path under an excluded directory stays
-excluded. Paths are resolved against the `git -C` directory.
+excluded. A pattern with a slash at its start or middle is anchored to the
+repository root, and one without a slash matches at any level. Paths are
+resolved against the `git -C` directory.
 
 Matching is scoped to the command it belongs to, never the raw command text, and
 option values such as a `-m` message are skipped, so a commit message that names
@@ -50,6 +52,7 @@ STAGE_ALL_FLAGS = {"-A", "--all", "-u", "--update", "--no-ignore-removal"}
 MUTATORS = {"rm", "mv", "cp", "tee", "truncate", "install", "dd", "ln", "sed", "gsed"}
 GLOB_CHARS = "*?["
 GIT_TIMEOUT_SECONDS = 5
+TOP_LEVELS = {}
 
 # Options that take the next token as their value, per subcommand. The value is
 # a message, a commit or a mode, never a path to check.
@@ -201,20 +204,37 @@ def readIgnoredEntries():
     return [line.strip() for line in lines if line.strip() and not line.startswith("#")]
 
 
-def matchKind(path, entry):
-    """Return "path" when the entry covers the path itself, "parent" when it
-    covers a parent directory, else ""."""
-    pattern = entry.rstrip("/")
-    if not pattern:
-        return ""
-    # Strip only a leading "./", never with lstrip, which would also eat the
-    # leading dot of a path like ".claude/settings.json".
-    normalized = path
-    while normalized.startswith("./"):
-        normalized = normalized[2:]
-    parts = [part for part in normalized.split("/") if part not in ("", ".", "..")]
-    if fnmatch.fnmatch(normalized, pattern) or fnmatch.fnmatch(path, pattern):
+def pathParts(path):
+    """Split a path into its components, dropping empty, "." and ".." parts.
+
+    Only whole components are dropped, never a leading dot, so a path like
+    ".claude/settings.json" keeps its first component.
+    """
+    return [part for part in path.split("/") if part not in ("", ".", "..")]
+
+
+def anchoredKind(path, pattern):
+    """Match a pattern that holds a slash against the repository-relative path.
+
+    git anchors such a pattern to the repository root, and a leading "**/"
+    matches in every directory, the root included.
+    """
+    candidates = [pattern.lstrip("/")]
+    if candidates[0].startswith("**/"):
+        candidates.append(candidates[0][3:])
+    parts = pathParts(path)
+    if any(fnmatch.fnmatch("/".join(parts), candidate) for candidate in candidates):
         return "path"
+    for index in range(1, len(parts)):
+        prefix = "/".join(parts[:index])
+        if any(fnmatch.fnmatch(prefix, candidate) for candidate in candidates):
+            return "parent"
+    return ""
+
+
+def floatingKind(path, pattern):
+    """Match a pattern without a slash against every path component."""
+    parts = pathParts(path)
     if parts and fnmatch.fnmatch(parts[-1], pattern):
         return "path"
     if any(fnmatch.fnmatch(part, pattern) for part in parts[:-1]):
@@ -222,7 +242,23 @@ def matchKind(path, entry):
     return ""
 
 
-def protectedEntry(path, entries):
+def matchKind(path, entry, rel=None):
+    """Return "path" when the entry covers the path itself, "parent" when it
+    covers a parent directory, else "".
+
+    `rel` is the path relative to the repository root. Without it, the path is
+    matched as given.
+    """
+    pattern = entry.rstrip("/")
+    if not pattern:
+        return ""
+    target = rel if rel is not None else path
+    if "/" in pattern:
+        return anchoredKind(target, pattern)
+    return floatingKind(target, pattern)
+
+
+def protectedEntry(path, entries, rel=None):
     """Return the gitignore entry that excludes this path, else ''.
 
     The last matching pattern wins. A `!` pattern re-includes the path, but a
@@ -232,7 +268,7 @@ def protectedEntry(path, entries):
     byParent = ""
     for entry in entries:
         negated = entry.startswith("!")
-        kind = matchKind(path, entry[1:] if negated else entry)
+        kind = matchKind(path, entry[1:] if negated else entry, rel)
         if kind == "parent":
             byParent = "" if negated else entry
         elif kind == "path":
@@ -318,10 +354,43 @@ def checkExcludesOverride(words):
     return ""
 
 
-def checkOperands(subcommand, operands, entries):
+def repoTopLevel(cwd):
+    """Return the work tree root that holds cwd, or '' outside a repository.
+
+    The result is cached per directory. Outside a repository the operands are
+    matched as given, because no anchor exists there.
+    """
+    if cwd not in TOP_LEVELS:
+        try:
+            result = subprocess.run(
+                ["git", "rev-parse", "--show-toplevel"],
+                cwd=cwd,
+                capture_output=True,
+                text=True,
+                timeout=GIT_TIMEOUT_SECONDS,
+            )
+            TOP_LEVELS[cwd] = result.stdout.strip() if result.returncode == 0 else ""
+        except (OSError, subprocess.TimeoutExpired):
+            TOP_LEVELS[cwd] = ""
+    return TOP_LEVELS[cwd]
+
+
+def repoRelative(path, cwd):
+    """Return the path relative to the repository root, or None outside it."""
+    top = repoTopLevel(cwd)
+    if not top:
+        return None
+    absolute = os.path.realpath(os.path.join(cwd, os.path.expanduser(path)))
+    relative = os.path.relpath(absolute, os.path.realpath(top))
+    if relative == ".." or relative.startswith("../"):
+        return None
+    return relative
+
+
+def checkOperands(subcommand, operands, entries, cwd):
     """Return the reason one operand names a protected path, else ''."""
     for operand in operands:
-        entry = protectedEntry(operand, entries)
+        entry = protectedEntry(operand, entries, repoRelative(operand, cwd))
         if entry:
             return f"`git {subcommand}` touches `{operand}`, covered by the gitignore entry `{entry}`"
     return ""
@@ -334,7 +403,7 @@ def checkStagingPaths(args, entries, cwd):
         return "`git add --pathspec-from-file` reads its paths from a file that cannot be checked here"
     if not operands and flags & STAGE_ALL_FLAGS:
         return "`git add` with a stage-all flag stages whatever is present"
-    reason = checkOperands("add", operands, entries)
+    reason = checkOperands("add", operands, entries, cwd)
     if reason:
         return reason
     for operand in operands:
@@ -364,12 +433,16 @@ def checkCommit(args, entries, cwd):
     if "--pathspec-from-file" in flags:
         return "`git commit --pathspec-from-file` reads its paths from a file that cannot be checked here"
     if not flags & {"-a", "--all"}:
-        return checkOperands("commit", operands, entries)
+        return checkOperands("commit", operands, entries, cwd)
     try:
         changed = trackedChanges(cwd)
     except (OSError, subprocess.TimeoutExpired) as err:
         return f"`git commit -a` stages every tracked change, and they cannot be listed here ({err})"
-    return checkOperands("commit -a", operands + changed, entries)
+    # `git diff --name-only` prints root-relative paths; make them absolute so
+    # they resolve the same way as the cwd-relative operands.
+    top = repoTopLevel(cwd)
+    changed = [os.path.join(top, name) if top else name for name in changed]
+    return checkOperands("commit -a", operands + changed, entries, cwd)
 
 
 def checkGit(words, entries, cwd):
@@ -385,7 +458,7 @@ def checkGit(words, entries, cwd):
     if subcommand == "commit":
         return checkCommit(args, entries, cwd)
     if subcommand == "mv":
-        return checkOperands("mv", parseArgs("mv", args)[0], entries)
+        return checkOperands("mv", parseArgs("mv", args)[0], entries, cwd)
     return ""
 
 
