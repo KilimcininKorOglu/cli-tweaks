@@ -18,7 +18,7 @@ argument-hint: "[<from>..<to> | since <date> | unreleased] [write]"
 
 Reads a git range and produces release notes for the people who use the product, not for the people who build it. The default output goes to the conversation. The `write` argument adds the entry to `CHANGELOG.md`.
 
-## Phase 1 — Resolve the range
+## Phase 1: Resolve the range
 
 Take the range from the argument. When it is missing, use the commits since the newest tag.
 
@@ -40,7 +40,7 @@ Rules for this phase:
 - Print the resolved range and the commit count before you continue, for example `<previous-tag>..HEAD, 41 commits`. The count is the base for the check in Phase 6.
 - When the project squash-merges pull requests, add `--first-parent` so each pull request counts once.
 
-## Phase 2 — Collect the commits
+## Phase 2: Collect the commits
 
 Read the subject, the body and the file list of each commit. A subject alone is often wrong about user impact.
 
@@ -51,7 +51,7 @@ git show --stat --format='%h %s%n%n%b' <hash>
 
 Read the diff of a commit when its subject is vague ("update", "fix stuff", "wip") or when the subject and the file list disagree.
 
-## Phase 3 — Classify
+## Phase 3: Classify
 
 Assign exactly one category to each commit. Use the conventional commit prefix when there is one. Otherwise decide from the diff.
 
@@ -68,7 +68,7 @@ Assign exactly one category to each commit. Use the conventional commit prefix w
 
 A revert and the commit it reverts cancel out. Drop both when they sit in the same range. Keep the revert alone when the original commit shipped in an earlier release.
 
-## Phase 4 — Filter the noise
+## Phase 4: Filter the noise
 
 Drop a commit when a reader of the product cannot see its effect. Typical drops:
 
@@ -80,7 +80,7 @@ Drop a commit when a reader of the product cannot see its effect. Typical drops:
 
 Never drop a commit only because its subject is short. Read the diff first.
 
-## Phase 5 — Rewrite for the reader
+## Phase 5: Rewrite for the reader
 
 Write one entry per user-visible change. Merge commits that belong to one feature into one entry.
 
@@ -100,7 +100,7 @@ Rules:
 | `perf(search): index file bodies` | Search now looks inside file contents, not only titles |
 | `feat!: rename --out to --output` | **Breaking:** rename `--out` to `--output` in your scripts. The short form is gone |
 
-## Phase 6 — Format and verify
+## Phase 6: Format and verify
 
 Use the Keep a Changelog layout. Sections appear in this order and an empty section is left out: Added, Changed, Deprecated, Removed, Fixed, Security.
 
