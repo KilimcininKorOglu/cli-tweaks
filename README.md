@@ -2,7 +2,7 @@
 
 [Türkçe](README.tr.md)
 
-A collection of hooks, skills, and output styles for Factory Droid and Claude Code that add planning automation, persistent memory, smart commits, and more. Drop them into your home directory and they work out of the box. The two platforms share the same behavior, mirrored under `factory/` and `claude/`, diverging only where a platform contract requires it.
+A collection of hooks and skills for Factory Droid and Claude Code that add planning automation, persistent memory, smart commits, and more. Drop them into your home directory and they work out of the box. The two platforms share the same behavior, mirrored under `factory/` and `claude/`, diverging only where a platform contract requires it.
 
 ## What's Included
 
@@ -140,16 +140,6 @@ here therefore no longer inject or save project memory.
 | `iac`                  | `/bug-report iac`                  | Terraform, Kubernetes, Helm, and cloud template misconfiguration |
 | `local-ipc`            | `/bug-report local-ipc`            | Desktop and mobile IPC, webview bridge, and deep link security   |
 
-### Output Styles
-
-Claude Code only. Factory Droid has no output-style contract, so this tree is not mirrored under `factory/`.
-
-| Style        | File                                 | Description                                                                                                                                                                                      |
-|--------------|--------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `ASD-STE100` | `claude/output-styles/ASD-STE100.md` | Simplified Technical English: short sentences, active voice, one instruction per sentence, no invented metaphors, no hedging, no em dashes, no flattery, conclusion first, outcome-first reports |
-
-Copy the file to `~/.claude/output-styles/`, then select it with `/output-style`. Claude Code reads an output style at session start, so an edit takes effect in the next session or after you re-select the style.
-
 ## Directory Structure
 
 ```
@@ -161,7 +151,6 @@ cli-tweaks/
   claude/            <-- Claude Code (copy to ~/.claude/)
     hooks/
     skills/
-    output-styles/
     settings.json.example
   SOUL.md.template          <-- Custom persona template
 ```
@@ -195,11 +184,9 @@ rm -rf /tmp/cli-tweaks-hooks /tmp/cli-tweaks-skills
 # Claude Code
 npx degit KilimcininKorOglu/cli-tweaks/claude/hooks /tmp/cli-tweaks-hooks
 npx degit KilimcininKorOglu/cli-tweaks/claude/skills /tmp/cli-tweaks-skills
-npx degit KilimcininKorOglu/cli-tweaks/claude/output-styles /tmp/cli-tweaks-styles
 cp -r /tmp/cli-tweaks-hooks/* ~/.claude/hooks/
 cp -r /tmp/cli-tweaks-skills/* ~/.claude/skills/
-mkdir -p ~/.claude/output-styles && cp -r /tmp/cli-tweaks-styles/* ~/.claude/output-styles/
-rm -rf /tmp/cli-tweaks-hooks /tmp/cli-tweaks-skills /tmp/cli-tweaks-styles
+rm -rf /tmp/cli-tweaks-hooks /tmp/cli-tweaks-skills
 ```
 
 ### Alternative: git clone
@@ -215,7 +202,6 @@ cp -r factory/skills/* ~/.factory/skills/
 # Claude Code
 cp -r claude/hooks/* ~/.claude/hooks/
 cp -r claude/skills/* ~/.claude/skills/
-mkdir -p ~/.claude/output-styles && cp -r claude/output-styles/* ~/.claude/output-styles/
 ```
 
 ### Hook Registration
@@ -248,10 +234,6 @@ cp factory/hooks/project.py ~/.factory/hooks/
 
 # Just the commit skill
 cp -r factory/skills/commit ~/.factory/skills/
-
-# Just the output style (Claude Code only)
-mkdir -p ~/.claude/output-styles
-cp claude/output-styles/ASD-STE100.md ~/.claude/output-styles/
 ```
 
 > **Note:** `save-plan.py`, `notify-ask.py`, and `notify-stop.py` import `notify.py` at runtime. Always copy `notify.py` alongside any of them.
@@ -326,17 +308,16 @@ Each key must be JSON `true`. Any other value, including the string `"false"`, l
 
 ## Platform Differences
 
-| Feature                 | Factory Droid    | Claude Code                |
-|-------------------------|------------------|----------------------------|
-| Global config dir       | `~/.factory/`    | `~/.claude/`               |
-| Shared data dir         | `~/.cli-tweaks/` | `~/.cli-tweaks/`           |
-| Hook config file        | `settings.json`  | `settings.json`            |
-| Hook runtime            | Python shell     | Python shell               |
-| Plan mode exit event    | `ExitSpecMode`   | `ExitPlanMode`             |
-| User question tool      | `AskUser`        | `AskUserQuestion`          |
-| Re-injection target     | `AGENTS.md`      | `CLAUDE.md`                |
-| Skill invocation prefix | `/`              | `/`                        |
-| Output styles           | not supported    | `~/.claude/output-styles/` |
+| Feature                 | Factory Droid    | Claude Code       |
+|-------------------------|------------------|-------------------|
+| Global config dir       | `~/.factory/`    | `~/.claude/`      |
+| Shared data dir         | `~/.cli-tweaks/` | `~/.cli-tweaks/`  |
+| Hook config file        | `settings.json`  | `settings.json`   |
+| Hook runtime            | Python shell     | Python shell      |
+| Plan mode exit event    | `ExitSpecMode`   | `ExitPlanMode`    |
+| User question tool      | `AskUser`        | `AskUserQuestion` |
+| Re-injection target     | `AGENTS.md`      | `CLAUDE.md`       |
+| Skill invocation prefix | `/`              | `/`               |
 
 ## License
 
