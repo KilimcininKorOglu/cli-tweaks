@@ -47,7 +47,7 @@ Always prefer the accessibility tree over screenshots:
 
 | Method | Token Cost | Reliability | Use When |
 |--------|-----------|-------------|----------|
-| `screenMapper.js` | ~10 tokens | High | Default — see what's on screen |
+| `screenMapper.js` | ~10 tokens | High | Default (see what's on screen) |
 | `navigator.js --find-*` | ~5 tokens | High | Interact with elements |
 | Screenshot | 1,600-6,300 tokens | Medium | Visual verification, bug reports, diff only |
 
@@ -103,7 +103,7 @@ Always prefer the accessibility tree over screenshots:
 
 **Auto-UDID:** Most scripts auto-detect the booted simulator. No need to specify `--udid` unless multiple are booted.
 
-**Device name:** Use names instead of UDIDs: `--name "iPhone 16 Pro"` — scripts resolve automatically.
+**Device name:** Use names instead of UDIDs: `--name "iPhone 16 Pro"`. Scripts resolve automatically.
 
 **Batch operations:** `--all` for all simulators, `--type iPhone` for device type filtering.
 
@@ -147,19 +147,19 @@ node scripts/simctlDelete.js --udid $DEVICE_ID --yes
 
 | Problem | Solution |
 |---------|----------|
-| Script can't find simulator | Run `sim_health_check.sh` — is any simulator booted? |
+| Script can't find simulator | Run `sim_health_check.sh` (is any simulator booted?) |
 | Navigator can't find element | Run `screenMapper.js --verbose` to see all elements |
 | Build fails with scheme error | Check `--scheme` matches Xcode exactly (case-sensitive) |
 | Permission grant fails | Use exact service names: `camera`, `location`, `photos`, `contacts` |
 | Screenshot too expensive | Use `--screenshot-size quarter` for minimal token cost |
-| IDB commands fail | IDB is optional — install with `brew tap facebook/fb && brew install idb-companion` |
+| IDB commands fail | IDB is optional. Install with `brew tap facebook/fb && brew install idb-companion` |
 
 ## Requirements
 
 - macOS 12+
 - Xcode Command Line Tools (`xcode-select --install`)
 - Node.js (every script except `sim_health_check.sh` runs with `node`)
-- IDB (optional — `brew tap facebook/fb && brew install idb-companion`)
+- IDB (optional, `brew tap facebook/fb && brew install idb-companion`)
 
 `visualDiff.js` uses macOS `sips` and needs no Pillow, although `sim_health_check.sh` still warns when Pillow is missing.
 
