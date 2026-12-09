@@ -384,10 +384,10 @@ dependency-check --scan . --format JSON --out "$RUNDIR/depcheck" "${depargs[@]}"
 Expect a clean build, tests passing, SwiftLint and swift-format exit 0, no
 semgrep findings, and no remaining CVEs. A clean build must start from deleted
 DerivedData — an incremental build hides warnings cached from an earlier compile.
-Then remove any helper tool this run installed (`brew uninstall <formula>` for
-whichever of swiftlint, swift-format, semgrep or dependency-check it added) and
-say so. The run installed it, so the run removes it; offering to remove it and
-leaving it installed does not count.
+Keep every helper tool this run installed (whichever of swiftlint, swift-format,
+semgrep or dependency-check it added with Homebrew): never uninstall it. The next
+run reuses it, and dependency-check keeps its NVD database, whose first sync is
+the slowest step. Name the tools the run added in the report.
 
 ## Rules
 
@@ -428,7 +428,8 @@ leaving it installed does not count.
 - Confirm every finding's file path falls under the current repo root and outside
   `.build/`, `Pods/`, `Carthage/` and `DerivedData/` before classifying it;
   discard and re-scan anything that points elsewhere.
-- Clean up any helper tool this run installed with Homebrew after proving a fix.
+- Keep every helper tool this run installed with Homebrew; never uninstall it.
+  The next run reuses it, and dependency-check keeps its NVD database.
 - If the project's CI pins scanner versions, scan with those exact versions so
   local results match CI.
 - Say which semgrep mode ran (CE or authenticated Pro); a clean CE run is weaker

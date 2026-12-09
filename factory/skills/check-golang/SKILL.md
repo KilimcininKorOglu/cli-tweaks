@@ -367,10 +367,11 @@ GOTOOLCHAIN=local go<X.Y.Z> run golang.org/x/vuln/cmd/govulncheck@latest ./...
 gosec ./... && golangci-lint run ./...   # both must exit 0
 ```
 Expect `No vulnerabilities found`, gosec/golangci-lint exit 0, and no remaining
-modernize suggestions you agreed to apply. Then remove any helper toolchain this
-run downloaded (`rm -rf ~/sdk/go<X.Y.Z> "$(go env GOPATH)/bin/go<X.Y.Z>"`) and say
-so. The run installed it, so the run removes it; offering to remove it and
-leaving it installed does not count.
+modernize suggestions you agreed to apply. Keep every helper toolchain this run
+downloaded (`~/sdk/go<X.Y.Z>` and `$(go env GOPATH)/bin/go<X.Y.Z>`): never delete
+it. It changes no default `go`, and the next run pinned to the same floor reuses
+it instead of downloading it again. Name the toolchains the run added in the
+report.
 
 ## Rules
 
@@ -413,4 +414,5 @@ leaving it installed does not count.
   language.
 - Confirm with the user before applying any dependency upgrade, toolchain bump,
   or code change in `fix` mode.
-- Clean up any downloaded helper toolchains after proving a fix.
+- Keep every helper toolchain this run downloaded; never delete it. The next run
+  pinned to the same floor reuses it.

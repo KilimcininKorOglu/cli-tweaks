@@ -94,8 +94,7 @@ npm test && npm run build          # a security bump must not break behavior
 ```
 Expect `found 0 vulnerabilities`, semgrep/ESLint/knip exit 0, and a passing build
 and test run. If the project pins Node in CI, run the proof under that exact
-version (`nvm use <floor>`), not just the local one. Then remove any helper tool
-this run installed outside the project (`python3 -m pip uninstall -y semgrep`,
-and any Node version this run fetched with `nvm uninstall <ver>`) and say so. The
-run installed it, so the run removes it; offering to remove it and leaving it
-installed does not count.
+version (`nvm use <floor>`), not just the local one. Keep every helper tool this
+run installed outside the project (semgrep through pip, any Node version fetched
+with `nvm install`): never uninstall it. It changes no project file, and the next
+run reuses it. Name the tools and Node versions the run added in the report.

@@ -380,8 +380,8 @@ follow every step in it.
   of another project's stale JSON.
 - Confirm every finding's file path falls under the current repo root before
   classifying it; discard and re-scan anything that points outside.
-- Clean up any helper tool this run installed outside the project after proving
-  a fix.
+- Keep every helper tool and Node version this run installed outside the
+  project; never uninstall it. The next run reuses it.
 - For semgrep false positives, prefer a real validator; use a line-scoped
   `// nosemgrep: <rule-id>` with justification only when the code is proven safe.
   Never disable a rule globally to mask a real finding.

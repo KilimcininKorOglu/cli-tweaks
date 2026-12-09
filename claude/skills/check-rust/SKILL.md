@@ -418,10 +418,10 @@ cargo audit && cargo deny check          # both must exit 0
 cargo test --workspace                    # a security bump must not break behavior
 ```
 Expect `Success No vulnerable packages found`, cargo-deny exit 0, clippy exit 0,
-and no remaining edition suggestions you agreed to apply. Then remove any helper
-toolchain this run downloaded (`rustup toolchain uninstall <X.Y.Z>`) and say so.
-The run installed it, so the run removes it; offering to remove it and leaving it
-installed does not count.
+and no remaining edition suggestions you agreed to apply. Keep every helper
+toolchain this run downloaded (`rustup toolchain list` shows it): never uninstall
+it. It changes no default toolchain, and the next run pinned to the same floor
+reuses it. Name the toolchains the run added in the report.
 
 ## Rules
 
@@ -481,4 +481,5 @@ installed does not count.
   language.
 - Confirm with the user before applying any dependency upgrade, edition
   migration, or code change in `fix` mode.
-- Clean up any downloaded helper toolchains after proving a fix.
+- Keep every helper toolchain this run downloaded; never uninstall it. The next
+  run pinned to the same floor reuses it.
