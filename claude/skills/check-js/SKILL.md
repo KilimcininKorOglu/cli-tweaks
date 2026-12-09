@@ -6,8 +6,8 @@ description: >
   semgrep (security static analysis), ESLint (lint) and knip (unused code and
   dependencies). It installs missing tools, scans every source path, classifies
   each finding and writes a ranked report with fix guidance. It needs a
-  `package.json` file; check-golang, check-php, check-python, check-rust and
-  check-swift cover the other languages.
+  `package.json` file; check-golang, check-kotlin, check-php, check-python,
+  check-rust and check-swift cover the other languages.
 license: MIT
 metadata:
   author: KilimcininKorOglu

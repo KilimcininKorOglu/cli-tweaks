@@ -7,8 +7,8 @@ description: >
   modernization), installed through Homebrew. It installs missing tools, scans
   every source path, classifies each finding and writes a ranked report with
   fix guidance. It needs Swift sources, normally with a `Package.swift` file or
-  an Xcode project; check-golang, check-js, check-php, check-python and
-  check-rust cover the other languages.
+  an Xcode project; check-golang, check-js, check-kotlin, check-php,
+  check-python and check-rust cover the other languages.
 license: MIT
 version: "1.0.0"
 metadata:

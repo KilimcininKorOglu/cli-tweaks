@@ -8,7 +8,8 @@ description: >
   runs when the project configures it. It scans every source path, classifies
   each finding and writes a ranked report with fix guidance. It needs `.py`
   files and works with or without a dependency manifest; check-golang,
-  check-js, check-php, check-rust and check-swift cover the other languages.
+  check-js, check-kotlin, check-php, check-rust and check-swift cover the other
+  languages.
 license: MIT
 metadata:
   author: KilimcininKorOglu

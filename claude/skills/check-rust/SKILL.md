@@ -6,8 +6,8 @@ description: >
   licenses, sources), clippy (lint) and an edition-compatibility lint check.
   It installs missing tools, scans every source path, classifies each finding
   and writes a ranked report with fix guidance. It needs a `Cargo.toml` file;
-  check-golang, check-js, check-php, check-python and check-swift cover the
-  other languages.
+  check-golang, check-js, check-kotlin, check-php, check-python and
+  check-swift cover the other languages.
 license: MIT
 metadata:
   author: KilimcininKorOglu

@@ -5,8 +5,9 @@ description: >
   problems with govulncheck (CVEs), gosec (security static analysis),
   golangci-lint (lint) and the gopls modernize analyzer. It installs missing
   tools, scans every source path, classifies each finding and writes a ranked
-  report with fix guidance. It needs a `go.mod` file; check-js, check-php,
-  check-python, check-rust and check-swift cover the other languages.
+  report with fix guidance. It needs a `go.mod` file; check-js, check-kotlin,
+  check-php, check-python, check-rust and check-swift cover the other
+  languages.
 license: MIT
 version: "1.0.0"
 metadata:

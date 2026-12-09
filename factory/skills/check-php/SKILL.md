@@ -7,8 +7,8 @@ description: >
   PHPMD complexity gate. It installs missing tools, scans every source path,
   classifies each finding and writes a ranked report with fix guidance. It
   needs `.php` files and runs without Composer when no `composer.json` exists;
-  check-golang, check-js, check-python, check-rust and check-swift cover the
-  other languages.
+  check-golang, check-js, check-kotlin, check-python, check-rust and
+  check-swift cover the other languages.
 license: MIT
 version: "1.0.0"
 metadata:
