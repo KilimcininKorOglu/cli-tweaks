@@ -29,7 +29,7 @@ Tasks execute based on Dependency + Priority:
 After each task completion:
 1. Update task status to COMPLETED in feature file
 2. Update `tasks/tasks-status.md`
-3. Update `tasks/run-state.md` with current position (see [run-state template](../templates/run-state.md))
+3. Update `tasks/run-state.md` with current position (see [run-state template](templates/run-state.md))
 4. Update `tasks/task-execution-plan.md`
 5. Git commit. Stage the explicit paths this task touched, never `git add -A` or
    `git add .`, because a blanket stage sweeps in unrelated work:
