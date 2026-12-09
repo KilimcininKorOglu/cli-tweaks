@@ -45,20 +45,20 @@ Scan the entire Swift project for security AND code-quality problems and produce
 a full report. Runs four complementary tools by default:
 
 Security:
-- **dependency-check** (OWASP, `brew install dependency-check`) — known CVEs in
+- **dependency-check** (OWASP, `brew install dependency-check`): known CVEs in
   declared dependencies. Its Swift Package Manager analyzer reads `Package.swift`
   and is enabled by default; the CocoaPods (`.podspec`) and Carthage
   (`Cartfile.resolved`) analyzers are experimental.
-- **semgrep** (`brew install semgrep`) — static analysis for insecure code
+- **semgrep** (`brew install semgrep`): static analysis for insecure code
   patterns (weak crypto, hardcoded secrets, insecure transport, obsolete APIs).
 
 Code quality:
-- **SwiftLint** (`brew install swiftlint`) — aggregated lint rules; honors a repo
+- **SwiftLint** (`brew install swiftlint`): aggregated lint rules; honors a repo
   `.swiftlint.yml`.
-- **swift-format lint** (`brew install swift-format`) — style and idiom
+- **swift-format lint** (`brew install swift-format`): style and idiom
   violations; honors a repo `.swift-format`.
 
-**Default behavior is `scan`** — run ALL FOUR tools plus the SwiftLint complexity gate and report every finding.
+**Default behavior is `scan`**: run ALL FOUR tools plus the SwiftLint complexity gate and report every finding.
 `fix` additionally proposes and (with confirmation) applies remediation.
 
 ## Key facts you must not forget
@@ -71,7 +71,7 @@ dependencies for known vulnerabilities.
 itself, not a green light.** If there is no `Package.swift`, `Podfile`, or
 `Cartfile`, dependency-check has nothing to analyze. Say so explicitly. The
 remaining risk lives in the Xcode toolchain and Apple system frameworks, which
-**no tool in this skill covers** — that surface is patched by updating Xcode and
+**no tool in this skill covers**; that surface is patched by updating Xcode and
 macOS. Never report "0 CVEs" without stating what was actually scanned.
 
 **dependency-check needs an NVD API key to be usable.** Since 9.0.0 it pulls from
@@ -84,7 +84,7 @@ Never commit a key; read it from the environment.
 
 **semgrep Community Edition sees less Swift than the marketing implies.** Swift
 parsing is GA, but much of the Swift rule coverage is Pro-only and needs
-`semgrep login`. A clean CE run is therefore weak evidence on its own — state
+`semgrep login`. A clean CE run is therefore weak evidence on its own; state
 which mode was used in the report. `semgrep scan --config=p/default` runs
 unauthenticated but fetches its rules from the registry, so it needs network;
 without network, report that the tier did not run. `semgrep login && semgrep ci`
@@ -93,11 +93,11 @@ gives full coverage.
 **SwiftLint has two modes and the useful one needs a build log.** `swiftlint lint`
 is syntactic only. `swiftlint analyze --compiler-log-path <log>` enables analyzer
 rules (unused imports, unused declarations in some setups) but requires a log
-from a **clean** build — incremental builds produce an unusable log.
+from a **clean** build; incremental builds produce an unusable log.
 
 **Security vs quality are separate tiers.** Security findings (dependency-check,
 semgrep) always rank above code-quality findings (SwiftLint, swift-format). A
-lint or style hit never blocks on its own the way a reachable CVE does — report
+lint or style hit never blocks on its own the way a reachable CVE does; report
 both, but never let quality noise bury a real vulnerability. swift-format
 findings are optional style upgrades; apply them only in `fix` mode and only when
 they do not change behavior.
@@ -120,12 +120,12 @@ Verify this is a Swift project and inventory the build surface.
    ls Package.swift *.xcodeproj *.xcworkspace project.yml Podfile Cartfile 2>/dev/null
    # head exits 0 on empty input, so test the output itself, not the pipeline status
    [ -n "$(find . -name '*.swift' -not -path './.build/*' -not -path './.git/*' -print -quit)" ] \
-     || echo "NO Swift sources — not a Swift project"
+     || echo "NO Swift sources: not a Swift project"
    ```
    If there are no `.swift` files, STOP and tell the user this is not a Swift
    project.
 
-2. Record the toolchain — findings hinge on it:
+2. Record the toolchain; findings hinge on it:
    ```bash
    swift --version
    xcodebuild -version
@@ -149,7 +149,7 @@ Verify this is a Swift project and inventory the build surface.
    ```
    Flag any CI runner or Xcode version that differs from what the project
    declares. A newer local Xcode than CI hides errors CI will hit, and a stricter
-   CI Xcode fails builds that pass locally — both are real findings.
+   CI Xcode fails builds that pass locally; both are real findings.
 
    A red CI job is not always visible in the run you are looking at. When the
    inventory finds drift, check the last few runs of the affected workflow
@@ -164,7 +164,7 @@ Verify this is a Swift project and inventory the build surface.
    command -v semgrep         >/dev/null 2>&1 || brew install semgrep
    command -v dependency-check>/dev/null 2>&1 || brew install dependency-check
    ```
-   Install without asking — the skill is expected to self-provision. Do ask
+   Install without asking; the skill is expected to self-provision. Do ask
    before the first `dependency-check` run if `NVD_API_KEY` is unset, because
    that run is slow (see Key facts).
    Xcode 16+ also ships `swift format` as a subcommand; prefer the Homebrew
@@ -224,67 +224,67 @@ Before classifying, confirm the report belongs to THIS project. Every finding's
 file path MUST fall under the current repo root, and none may sit inside
 `.build/`, `Pods/`, `Carthage/` or `DerivedData/`. If a path points outside it
 (a sibling project, a stale file), discard that finding and re-run the tool into
-a fresh `$RUNDIR` — never report another project's issues as this one's.
+a fresh `$RUNDIR`. Never report another project's issues as this one's.
 
 Notes:
 - Exit codes: SwiftLint `2` = error-level violations; warning-level violations
   exit `0` unless `--strict` is passed, so count warnings from the output, never
   from the status;
   swift-format lint `1` = violations; semgrep `1` = findings; dependency-check
-  returns non-zero only with `--failOnCVSS`. None of these are tool errors —
+  returns non-zero only with `--failOnCVSS`. None of these are tool errors;
   parse the findings.
 - SwiftLint honors `.swiftlint.yml` and swift-format honors `.swift-format` if
   present; otherwise both use defaults. Note which applied in the report.
-- If neither config exists, say so — the defaults are opinionated and the project
+- If neither config exists, say so; the defaults are opinionated and the project
   never agreed to them, so treat those findings as advisory.
 - Exclude `.build/`, `Pods/`, `Carthage/`, and `DerivedData/` from every scan.
 
 ## Step 3: Classify every finding
 
-**dependency-check** — for each CVE extract:
+**dependency-check**: for each CVE extract:
 - **CVE ID** and its NVD link, plus the **CVSS score and severity**.
 - **Dependency** name and version, and which analyzer found it (SwiftPM /
   CocoaPods / Carthage).
 - **Fixed in** version where the advisory states one.
 - Whether the dependency is a **direct** declaration or transitive.
 - dependency-check matches by CPE and is prone to **false positives** on name
-  collisions — verify the flagged product really is the package in use.
+  collisions; verify the flagged product really is the package in use.
 
-**semgrep** — for each finding extract:
+**semgrep**: for each finding extract:
 - **Rule ID** and **CWE**, file:line, code snippet.
 - **Severity** (ERROR/WARNING/INFO).
 - Judge whether it is a real risk or a **false positive**.
-- Record whether the run was CE (`p/default`) or authenticated Pro — coverage
+- Record whether the run was CE (`p/default`) or authenticated Pro; coverage
   differs and the report must say which.
 
-**SwiftLint** — for each violation extract file:line, the **rule identifier**
+**SwiftLint**: for each violation extract file:line, the **rule identifier**
 (e.g. `force_cast`, `cyclomatic_complexity`), severity, and the message.
 
-**swift-format lint** — for each violation extract file:line and the rule name.
+**swift-format lint**: for each violation extract file:line and the rule name.
 These are optional style improvements, not defects.
 
-**complexity** — for each `cyclomatic_complexity` violation extract file:line,
+**complexity**: for each `cyclomatic_complexity` violation extract file:line,
 the function name, and the reported complexity. Every one is a function over the
 limit of 10. Unlike a style violation this is NOT optional: the limit is a
 project rule, and a function above it must be refactored into smaller
 single-responsibility functions, never suppressed and never given a raised
 threshold. Report separately whether the project's own `.swiftlint.yml` disables
-the rule or raises its thresholds — that is a finding of its own.
+the rule or raises its thresholds; that is a finding of its own.
 
 Rank all findings by severity for action (security tier first, always):
-1. **CVE in a direct dependency** — highest; upgrade the dependency.
-2. **Swift/Xcode version drift** — a CI runner or workflow declares a version
+1. **CVE in a direct dependency**: highest; upgrade the dependency.
+2. **Swift/Xcode version drift**: a CI runner or workflow declares a version
    other than what the project declares. Ranked here because it is how CI builds
    something the local scan never checked, in either direction.
-3. **CVE in a transitive dependency** — upgrade the parent or pin an override.
-4. **semgrep ERROR real finding** — fix in code.
-5. **semgrep WARNING/INFO or false positive** — fix if cheap, else annotate
+3. **CVE in a transitive dependency**: upgrade the parent or pin an override.
+4. **semgrep ERROR real finding**: fix in code.
+5. **semgrep WARNING/INFO or false positive**: fix if cheap, else annotate
    `nosemgrep`.
-6. **SwiftLint violation** — quality; fix in code (correctness rules first).
-7. **Function over the complexity limit (`cyclomatic_complexity` > 10)** —
+6. **SwiftLint violation**: quality; fix in code (correctness rules first).
+7. **Function over the complexity limit (`cyclomatic_complexity` > 10)**:
    quality; refactor into smaller functions. Ranked above the style tier because
    it is a limit, not a suggestion.
-8. **swift-format violation** — lowest; optional style upgrade,
+8. **swift-format violation**: lowest; optional style upgrade,
    behavior-preserving.
 
 ## Step 4: Produce the report
@@ -294,11 +294,11 @@ Always print a ranked summary to the user, most severe first. Read
 shape exactly.
 
 **Verdict rule:** Quality is 🟢 green ONLY when SwiftLint, the complexity gate AND
-swift-format all report zero. Any style violation (or any lint issue) means quality is NOT clean —
+swift-format all report zero. Any style violation (or any lint issue) means quality is NOT clean;
 mark it 🟡 yellow and list the outstanding items. Never call a tier green while it
 still has open findings, however minor.
 
-**Coverage rule:** A green security verdict MUST name what was not scanned — at
+**Coverage rule:** A green security verdict MUST name what was not scanned: at
 minimum the Xcode toolchain and Apple system frameworks, and the dependency
 manifests when none exist. "0 CVEs" on a zero-dependency project means "nothing
 was scanned", and reporting it as safety is a lie.
@@ -321,15 +321,15 @@ swift package update <package>
 swift package resolve
 ```
 For CocoaPods, edit the `Podfile` and run `pod update <pod>`. Verify the new
-version actually resolved by reading `Package.resolved` / `Podfile.lock` — a
+version actually resolved by reading `Package.resolved` / `Podfile.lock`; a
 version range can silently keep the vulnerable build.
 
 ### Swift/Xcode version drift
 The fix is a version alignment, not a code change. Raise or align the version
 everywhere the Step 1 inventory found it:
-- `Package.swift` — `swift-tools-version` and the `platforms:` deployment targets
-- `project.yml` / `*.xcconfig` — `SWIFT_VERSION`, `*_DEPLOYMENT_TARGET`
-- CI workflows — the `runs-on` macOS image and any explicit Xcode selection
+- `Package.swift`: `swift-tools-version` and the `platforms:` deployment targets
+- `project.yml` / `*.xcconfig`: `SWIFT_VERSION`, `*_DEPLOYMENT_TARGET`
+- CI workflows: the `runs-on` macOS image and any explicit Xcode selection
   (`xcode-version`, `xcode-select`) in EVERY `.github/workflows/*.y*ml` (ci,
   release, and any other), not just one
 
@@ -338,7 +338,7 @@ version below the project's declared floor. A bump that misses one source is
 silent in the scan output but red in CI on every push that follows.
 
 ### semgrep findings
-- **Real finding**: fix the code — replace weak crypto with CryptoKit, move
+- **Real finding**: fix the code: replace weak crypto with CryptoKit, move
   secrets to the Keychain, remove ATS exceptions, drop obsolete APIs.
 - **False positive** (proven safe but semgrep cannot follow the sanitizer): add
   `// nosemgrep: <rule-id>` on the flagged line WITH a justification comment
@@ -367,7 +367,7 @@ Apply ONLY when behavior-preserving and the user wants the style upgrade:
 ```bash
 swift-format format --in-place --recursive --parallel .
 ```
-Review the diff before committing — the formatter reflows code the project may
+Review the diff before committing; the formatter reflows code the project may
 have laid out deliberately. If the project has no `.swift-format`, ask before
 reformatting the whole tree; a repo-wide reformat destroys `git blame`.
 
@@ -383,7 +383,7 @@ dependency-check --scan . --format JSON --out "$RUNDIR/depcheck" "${depargs[@]}"
 ```
 Expect a clean build, tests passing, SwiftLint and swift-format exit 0, no
 semgrep findings, and no remaining CVEs. A clean build must start from deleted
-DerivedData — an incremental build hides warnings cached from an earlier compile.
+DerivedData; an incremental build hides warnings cached from an earlier compile.
 Keep every helper tool this run installed (whichever of swiftlint, swift-format,
 semgrep or dependency-check it added with Homebrew): never uninstall it. The next
 run reuses it, and dependency-check keeps its NVD database, whose first sync is
@@ -411,7 +411,7 @@ the slowest step. Name the tools the run added in the report.
 - Keep security and code-quality findings in SEPARATE tiers in the report;
   security always ranks first. Never let lint/style noise bury a real CVE.
 - Report EVERY finding from all four tools, including transitive CVEs, semgrep
-  INFO findings, and swift-format violations — do not silently drop anything.
+  INFO findings, and swift-format violations; do not silently drop anything.
 - swift-format violations are optional and behavior-preserving; apply only in
   `fix` mode with user agreement, never treat them as blocking defects.
 - State the coverage gap in every security verdict: the Xcode toolchain and Apple
@@ -419,7 +419,7 @@ the slowest step. Name the tools the run added in the report.
   dependency manifest has no SCA surface at all.
 - Report the Swift and Xcode versions in every report, and flag drift between the
   local toolchain and what CI declares.
-- Never "fix" version drift by editing project code — it is a version alignment;
+- Never "fix" version drift by editing project code. It is a version alignment;
   raise it in EVERY source that declares it, then re-run the inventory and
   confirm none still names a version below the declared floor.
 - Write every machine-readable stream into a fresh `mktemp -d` run directory,
