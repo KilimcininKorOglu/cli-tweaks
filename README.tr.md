@@ -153,6 +153,8 @@ cli-tweaks/
     hooks/
     skills/
     settings.json.example
+  tests/git-protect/        <-- git-protect.py için davranış testleri
+  Makefile                  <-- make test, make lint
   SOUL.md.template          <-- Özel persona şablonu
 ```
 
@@ -306,6 +308,20 @@ Her anahtar JSON `true` olmalıdır. `"false"` metni dahil başka her değer öz
 ## Gereksinimler
 
 - Python 3.9+ (Factory Droid ve Claude Code hook'ları)
+- [lizard](https://github.com/terryyin/lizard), yalnızca `make test` ve `make lint` için
+
+## Geliştirme
+
+`make test` complexity sınırını kontrol eder, her hook'u derler ve `git-protect.py` davranış testlerini hem Claude hem Factory kopyasına karşı çalıştırır. Her suite kendi global gitignore ve git config dosyası olan geçici bir ana dizinde çalışır. Bu yüzden kendi ayarlarınız sonucu etkilemez.
+
+| Komut                                                                       | Ne yapar                                                                      |
+|-----------------------------------------------------------------------------|-------------------------------------------------------------------------------|
+| `make test`                                                                 | `make lint` çalıştırır, sonra hook'ları derler ve bütün suite'leri çalıştırır |
+| `make lint`                                                                 | Cyclomatic complexity değeri 10'u aşan bir fonksiyon varsa hata verir         |
+| `python3 -I tests/git-protect/test_fix.py claude/hooks/git-protect.py`      | Tek bir suite'i tek bir hook kopyasına karşı çalıştırır                       |
+| `python3 -I tests/git-protect/test_fix.py claude/hooks/git-protect.py case` | `test_fix.py` içindeki tek bir grubu çalıştırır                               |
+
+Suite'ler `read_probe.py`, `test_fix.py` (`case`, `dironly`, `negation`, `symlink` ve `timeout` grupları) ve `test_anchor.py` dosyalarıdır. Diğer hook'ların suite'i yoktur.
 
 ## Platform Farklılıkları
 

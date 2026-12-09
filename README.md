@@ -152,6 +152,8 @@ cli-tweaks/
     hooks/
     skills/
     settings.json.example
+  tests/git-protect/        <-- Behavior suites for git-protect.py
+  Makefile                  <-- make test, make lint
   SOUL.md.template          <-- Custom persona template
 ```
 
@@ -305,6 +307,20 @@ Each key must be JSON `true`. Any other value, including the string `"false"`, l
 ## Requirements
 
 - Python 3.9+ (Factory Droid and Claude Code hooks)
+- [lizard](https://github.com/terryyin/lizard), only for `make test` and `make lint`
+
+## Development
+
+`make test` checks the complexity limit, compiles every hook and runs the `git-protect.py` behavior suites against both the Claude and the Factory copy. Each suite runs in a throwaway home directory with its own global gitignore and git config, so your own settings never affect the result.
+
+| Command                                                                     | What it does                                                  |
+|-----------------------------------------------------------------------------|---------------------------------------------------------------|
+| `make test`                                                                 | Runs `make lint`, then compiles the hooks and runs all suites |
+| `make lint`                                                                 | Fails when a function has a cyclomatic complexity above 10    |
+| `python3 -I tests/git-protect/test_fix.py claude/hooks/git-protect.py`      | Runs one suite against one hook copy                          |
+| `python3 -I tests/git-protect/test_fix.py claude/hooks/git-protect.py case` | Runs one group of `test_fix.py`                               |
+
+The suites are `read_probe.py`, `test_fix.py` (groups `case`, `dironly`, `negation`, `symlink` and `timeout`) and `test_anchor.py`. The other hooks have no suite.
 
 ## Platform Differences
 
