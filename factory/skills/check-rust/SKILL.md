@@ -44,28 +44,28 @@ Scan the entire Rust project for security AND code-quality problems and produce
 a full report. Runs four complementary tools by default:
 
 Security:
-- **cargo-audit** (`rustsec/cargo-audit`) — known CVEs and advisories from the
+- **cargo-audit** (`rustsec/cargo-audit`): known CVEs and advisories from the
   RustSec database (https://rustsec.org/advisories), resolved against
   `Cargo.lock`. Also reports yanked and unmaintained crates.
-- **cargo-deny** (`EmbarkStudios/cargo-deny`) — supply-chain gate: advisories,
+- **cargo-deny** (`EmbarkStudios/cargo-deny`): supply-chain gate: advisories,
   banned/duplicate crates, license policy, and untrusted sources. Catches what a
   pure CVE scan misses.
 
 Code quality:
-- **clippy** (`cargo clippy`) — the official Rust linter (correctness,
+- **clippy** (`cargo clippy`): the official Rust linter (correctness,
   suspicious, complexity, perf, style); honors `clippy.toml` and crate-level
   `#![deny(...)]` attributes.
-- **edition check** (`cargo check` with the `rust-2024-compatibility` lint group)
-  — flags outdated edition idioms without touching files; the modernization
+- **edition check** (`cargo check` with the `rust-2024-compatibility` lint group):
+  flags outdated edition idioms without touching files; the modernization
   tier. `cargo fix --edition` applies them, in `fix` mode only.
 
-**Default behavior is `scan`** — run ALL FOUR tools plus the lizard complexity gate and report every finding.
+**Default behavior is `scan`**: run ALL FOUR tools plus the lizard complexity gate and report every finding.
 `fix` additionally proposes and (with confirmation) applies remediation.
 
 ## Key facts you must not forget
 
 **cargo-audit resolves `Cargo.lock`, not `Cargo.toml`.** A library crate that
-does not commit a lockfile has nothing to scan — run `cargo generate-lockfile`
+does not commit a lockfile has nothing to scan; run `cargo generate-lockfile`
 first and say so in the report, because the generated lock reflects TODAY's
 resolution, not what a consumer will build. A binary crate MUST commit its
 lockfile; if it does not, that is itself a finding.
@@ -81,8 +81,8 @@ and release builds actually compile with, while the local `rustup` default may b
 newer. Clippy's lint set and the compiler's own soundness fixes differ per
 toolchain, so a clean local scan on a newer toolchain can hide findings the
 pinned floor still produces, and a local scan on an older toolchain can produce
-lints CI never sees. Inventory EVERY declared Rust version — `rust-toolchain.toml`,
-`rust-version` in `Cargo.toml`, `Dockerfile` base images, and every CI workflow —
+lints CI never sees. Inventory EVERY declared Rust version (`rust-toolchain.toml`,
+`rust-version` in `Cargo.toml`, `Dockerfile` base images, and every CI workflow)
 and flag drift. When they differ, the floor-pinned run is the authoritative one.
 
 **A vulnerable crate deep in the tree is still yours.** cargo-audit reports the
@@ -90,11 +90,11 @@ advisory against the crate, not against your call sites: it has NO reachability
 analysis, so unlike a call-graph scanner it cannot tell you whether your code
 actually reaches the vulnerable function. Treat every advisory as affecting you
 until proven otherwise, and use `cargo tree -i <crate>` to find which dependency
-pulls it in — the fix usually belongs to the intermediate dependency, not yours.
+pulls it in; the fix usually belongs to the intermediate dependency, not yours.
 
 **Security vs quality are separate tiers.** Security findings (cargo-audit,
 cargo-deny) always rank above code-quality findings (clippy, edition). A clippy
-style lint never blocks the way an advisory does — report both, but never let
+style lint never blocks the way an advisory does; report both, but never let
 quality noise bury a real vulnerability. Edition migration is an optional idiom
 upgrade; apply it only in `fix` mode and only when it does not change behavior.
 
@@ -117,10 +117,10 @@ Verify this is a Rust project and the tools are available.
 
 1. Confirm a `Cargo.toml` exists at the repo root (or find it):
    ```bash
-   test -f Cargo.toml && head -20 Cargo.toml || echo "NO Cargo.toml — not a Rust project"
+   test -f Cargo.toml && head -20 Cargo.toml || echo "NO Cargo.toml: not a Rust project"
    ```
    If there is no `Cargo.toml`, STOP and tell the user this is not a Cargo
-   project. Note whether it declares a `[workspace]` — that decides scan scope.
+   project. Note whether it declares a `[workspace]`; that decides scan scope.
 
 2. Confirm a lockfile exists; findings hinge on it:
    ```bash
@@ -130,7 +130,7 @@ Verify this is a Rust project and the tools are available.
    scan used a freshly resolved lock, not a committed one. For a binary crate,
    report the missing committed lockfile as a finding in its own right.
 
-3. Record the building toolchain version — lint and soundness results hinge on it:
+3. Record the building toolchain version; lint and soundness results hinge on it:
    ```bash
    cargo --version && rustc --version
    ```
@@ -146,7 +146,7 @@ Verify this is a Rust project and the tools are available.
      -g '*.yml' -g '*.yaml' -g 'Dockerfile*' -g '*.Dockerfile' .
    ```
    Flag any source whose Rust version differs from the `rust-toolchain.toml`
-   floor (or the MSRV when no toolchain file exists) — `Dockerfile` base images,
+   floor (or the MSRV when no toolchain file exists): `Dockerfile` base images,
    toolchain actions in EVERY workflow (`ci`, `release`, etc., not just one), and
    container/CI configs. Prefer a committed `rust-toolchain.toml` so CI cannot
    drift from the floor.
@@ -225,7 +225,7 @@ echo "complexity exit: ${pipestatus[1]}"   # $? would be tee's status
 ```
 
 If step 4 showed the local toolchain differs from the declared floor, ALSO run
-the quality tools pinned to the floor — this is what CI/release actually build,
+the quality tools pinned to the floor; this is what CI/release actually build,
 and the authoritative result:
 ```bash
 FLOOR=$(rg -m1 '^channel' rust-toolchain.toml 2>/dev/null | cut -d'"' -f2)
@@ -241,7 +241,7 @@ is whatever `cargo metadata --no-deps` lists as workspace members; every finding
 file path MUST fall under the current repo root, and none may sit inside
 `~/.cargo/registry` or `target/`. If a path points outside it (a sibling project,
 a vendored dependency, a stale file), discard that finding and re-run the tool
-into a fresh `$RUNDIR` — never report another project's issues as this one's.
+into a fresh `$RUNDIR`. Never report another project's issues as this one's.
 
 Notes:
 - `--workspace` covers every member crate, not just the root package.
@@ -253,7 +253,7 @@ Notes:
   failed; clippy `101`/`1` = lints denied; the edition `cargo check` exits `0`
   even when it prints migration warnings, so count the warnings in
   `$RUNDIR/edition.txt`, not its status. `0` = clean for the scanners.
-- None of these are tool errors — parse the findings.
+- None of these are tool errors; parse the findings.
 - `cargo deny check` needs a `deny.toml`; if none exists, it uses defaults and
   will warn about unlicensed/duplicate crates. Note which applied in the report.
 - If cargo-audit warns the advisory DB is stale, run `cargo audit fetch` and
@@ -261,7 +261,7 @@ Notes:
 
 ## Step 3: Classify every finding
 
-**cargo-audit** — for each advisory extract:
+**cargo-audit**: for each advisory extract:
 - **ID** (e.g. `RUSTSEC-2026-0001`) and its `rustsec.org/advisories/<ID>` link,
   plus the CVE alias when one exists.
 - **Crate** and whether it is a direct dependency or transitive. Resolve the
@@ -270,19 +270,19 @@ Notes:
 - **Kind**: `vulnerability`, `unmaintained`, `unsound`, or `yanked`. Only the
   first is a CVE-class finding; the rest are supply-chain risk.
 
-**cargo-deny** — for each failure extract the check that failed (`advisories`,
+**cargo-deny**: for each failure extract the check that failed (`advisories`,
 `bans`, `licenses`, `sources`), the crate, and the reason. A `licenses` failure
-is a legal/compliance finding, not a security one — keep it labelled as such.
+is a legal/compliance finding, not a security one; keep it labelled as such.
 
-**clippy** — for each finding extract file:line, the **lint name** (e.g.
+**clippy**: for each finding extract file:line, the **lint name** (e.g.
 `clippy::needless_collect`, `clippy::undocumented_unsafe_blocks`) and the
 message. Note the lint **category** (correctness, suspicious, complexity, perf,
-style, pedantic) — correctness lints are near-defects and rank above style.
+style, pedantic); correctness lints are near-defects and rank above style.
 
-**edition** — for each suggestion extract file:line and the idiom the new edition
+**edition**: for each suggestion extract file:line and the idiom the new edition
 requires or prefers. These are optional improvements, not defects.
 
-**complexity** — for each lizard warning line extract file:line, the function
+**complexity**: for each lizard warning line extract file:line, the function
 name, and the `CCN` value, which is the cyclomatic complexity. Every one is a
 function over the limit of 10. Unlike an edition suggestion this is NOT optional:
 the limit is a project rule, and a function above it must be refactored into
@@ -291,23 +291,23 @@ threshold. Report a `clippy::cognitive_complexity` count, when you ran that lint
 as extra information only, and name it cognitive complexity.
 
 Rank all findings by severity for action (security tier first, always):
-1. **cargo-audit vulnerability in a direct dependency** — highest; upgrade it.
-2. **cargo-audit vulnerability in a transitive dependency** — fix by bumping the
+1. **cargo-audit vulnerability in a direct dependency**: highest; upgrade it.
+2. **cargo-audit vulnerability in a transitive dependency**: fix by bumping the
    intermediate crate that pulls it in.
-3. **Rust toolchain drift** — a release, container or CI path declares a version
+3. **Rust toolchain drift**: a release, container or CI path declares a version
    other than the `rust-toolchain.toml` floor (or the MSRV). Ranked here because
    it is how CI compiles something the local scan never checked.
-4. **cargo-deny advisories/bans/sources failure** — supply-chain integrity.
-5. **Yanked crate in the lockfile** — the release was withdrawn; re-resolve.
-6. **Unmaintained / unsound advisory** — standing risk; plan a replacement.
-7. **cargo-deny licenses failure** — compliance; escalate to the user, never
+4. **cargo-deny advisories/bans/sources failure**: supply-chain integrity.
+5. **Yanked crate in the lockfile**: the release was withdrawn; re-resolve.
+6. **Unmaintained / unsound advisory**: standing risk; plan a replacement.
+7. **cargo-deny licenses failure**: compliance; escalate to the user, never
    silently allow a license.
-8. **clippy correctness / suspicious lint** — quality, near-defect; fix in code.
-9. **clippy perf / complexity / style lint** — quality; fix in code.
-10. **Function over the complexity limit (lizard `CCN` > 10)** —
+8. **clippy correctness / suspicious lint**: quality, near-defect; fix in code.
+9. **clippy perf / complexity / style lint**: quality; fix in code.
+10. **Function over the complexity limit (lizard `CCN` > 10)**:
     quality; refactor into smaller functions. Ranked above the edition tier
     because it is a limit, not a suggestion.
-11. **Edition suggestion** — lowest; optional idiom upgrade, behavior-preserving.
+11. **Edition suggestion**: lowest; optional idiom upgrade, behavior-preserving.
 
 ## Step 4: Produce the report
 
@@ -316,7 +316,7 @@ Always print a ranked summary to the user, most severe first. Read
 shape exactly.
 
 **Verdict rule:** Quality is 🟢 green ONLY when clippy, the complexity gate AND the
-edition check all report zero. Any edition suggestion (or any lint) means quality is NOT clean —
+edition check all report zero. Any edition suggestion (or any lint) means quality is NOT clean;
 mark it 🟡 yellow and list the outstanding items. Never call a tier green while it
 still has open findings, however minor.
 
@@ -351,10 +351,10 @@ pins a transitive crate against its parent's declared range.
 ### Rust toolchain drift
 The fix is a version bump, not a code change. Raise the Rust version everywhere
 the Step 1 inventory found it:
-- `rust-toolchain.toml` — the `channel` (the floor CI resolves to)
-- `Cargo.toml` — `rust-version` (the MSRV), when the bump raises it
-- `Dockerfile` — the `rust:X.Y` base image tag
-- CI workflows — the toolchain action in EVERY `.github/workflows/*.y*ml` (ci,
+- `rust-toolchain.toml`: the `channel` (the floor CI resolves to)
+- `Cargo.toml`: `rust-version` (the MSRV), when the bump raises it
+- `Dockerfile`: the `rust:X.Y` base image tag
+- CI workflows: the toolchain action in EVERY `.github/workflows/*.y*ml` (ci,
   release, and any other), not just one; prefer a committed
   `rust-toolchain.toml` that the action reads so they cannot drift
 
@@ -402,7 +402,7 @@ Apply ONLY when behavior-preserving and the user wants the migration:
 cargo fix --edition --workspace          # then bump edition in Cargo.toml
 cargo fix --edition-idioms --workspace   # optional idiom pass, review each hunk
 ```
-These are optional — skip if they conflict with the project's MSRV. An edition
+These are optional; skip if they conflict with the project's MSRV. An edition
 bump raises the minimum compiler, so confirm the MSRV can move first.
 
 ### Prove the fix
@@ -444,7 +444,7 @@ reuses it. Name the toolchains the run added in the report.
   security always ranks first. Never let clippy/edition noise bury a real
   advisory.
 - Report EVERY finding from all four tools, including unmaintained/unsound
-  advisories, yanked crates, license failures, and edition suggestions — do not
+  advisories, yanked crates, license failures, and edition suggestions; do not
   silently drop anything.
 - cargo-audit has NO reachability analysis; never downgrade an advisory to
   "probably unreachable" on your own judgement. Say plainly that reachability is
@@ -459,7 +459,7 @@ reuses it. Name the toolchains the run added in the report.
 - Inventory every declared Rust version (rust-toolchain.toml, MSRV, Dockerfile,
   ALL workflows) and flag any drift; when the local toolchain differs from the
   floor, the floor-pinned run is the authoritative result.
-- Never "fix" toolchain drift by editing project code — it is a version bump;
+- Never "fix" toolchain drift by editing project code. It is a version bump;
   raise the Rust version in EVERY source that declares it, then re-run the
   inventory and confirm none still names a version below the floor.
 - Write every machine-readable stream into a fresh `mktemp -d` run directory,
@@ -473,7 +473,7 @@ reuses it. Name the toolchains the run added in the report.
 - For clippy false positives, prefer fixing the code; use an item-scoped
   `#[allow(clippy::<lint>)]` with justification only when the code is proven
   correct. Never allow a lint crate-wide to mask a real finding.
-- NEVER resolve a `licenses` failure yourself — it is a legal decision for the
+- NEVER resolve a `licenses` failure yourself; it is a legal decision for the
   user.
 - If the project's CI pins scanner versions, scan with those exact versions so
   local results match CI.
