@@ -610,9 +610,25 @@ def copyWritesIgnore(args, cwd):
     return "$" in dest or "`" in dest or isHomeDirectory(dest, cwd)
 
 
-def editsInPlace(args):
-    """True when sed's arguments carry an in-place flag (-i, -i.bak, -ni, --in-place)."""
-    return hasFlag(args, "i", "--in-place")
+def isGlobalIgnorePath(word, cwd):
+    """True when a word is a plain path that resolves to the ignore file."""
+    target = os.path.realpath(os.path.expanduser(GITIGNORE_GLOBAL))
+    path = os.path.expandvars(os.path.expanduser(word))
+    return os.path.realpath(os.path.join(cwd, path)) == target
+
+
+def sedWritesIgnore(args, cwd):
+    """True when sed writes the ignore file.
+
+    An in-place flag (-i, -i.bak, -ni, BSD -I, --in-place) writes every file
+    operand. A script word that names the file, such as 'w ~/.gitignore_global'
+    or s/a/b/w<file>, writes it too, so only a plain path operand is a read.
+    """
+    if not touchesGlobalIgnore(args):
+        return False
+    if hasFlag(args, "i", "--in-place") or hasFlag(args, "I", "--in-place"):
+        return True
+    return any(namesGlobalIgnore(a) and not isGlobalIgnorePath(a, cwd) for a in args)
 
 
 def writesGlobalIgnore(command, words, cwd):
@@ -623,7 +639,7 @@ def writesGlobalIgnore(command, words, cwd):
     if command in DESTINATION_LAST:
         return copyWritesIgnore(args, cwd)
     if command in IN_PLACE_EDITORS:
-        return editsInPlace(args) and touchesGlobalIgnore(args)
+        return sedWritesIgnore(args, cwd)
     return command in MUTATORS and touchesGlobalIgnore(args)
 
 
