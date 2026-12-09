@@ -12,16 +12,16 @@ metadata:
 argument-hint: "[scan | fix]"
 ---
 
-# HTTP Cache — ETag + Cache-Control
+# HTTP Cache: ETag + Cache-Control
 
 Scan the project's HTTP layer, identify static and dynamic endpoints, and implement content-hash-based ETag caching with Cache-Control headers and 304 Not Modified support.
 
-**Default behavior is `scan` (dry-run).** Cache bugs are notoriously sinister — users see stale JS, admins see stale HTML, API responses get cached unexpectedly, and detection often takes days. Apply changes only after reviewing the scan output.
+**Default behavior is `scan` (dry-run).** Cache bugs are notoriously sinister: users see stale JS, admins see stale HTML, API responses get cached unexpectedly, and detection often takes days. Apply changes only after reviewing the scan output.
 
 ## Usage
 
 ```
-/http-cache          # Scan only — show what would change, don't modify (DEFAULT)
+/http-cache          # Scan only: show what would change, don't modify (DEFAULT)
 /http-cache scan     # Same as default
 /http-cache fix      # Apply the changes from the scan
 ```
@@ -44,11 +44,11 @@ Detect the project's language and HTTP framework:
 | Ruby       | Rails, Sinatra                                                |
 
 Identify:
-1. **Static endpoints** — serve files from disk, embed, or public directory (HTML, CSS, JS, JSON, XML, TXT, images, fonts)
-2. **Dynamic endpoints** — API routes returning computed data (JSON APIs, SSE, WebSocket)
-3. **Template-rendered pages** — HTML generated from templates with dynamic data
-4. **Sensitive endpoints** — auth, admin panels, payment, banking, user PII, internal dashboards
-5. **Non-deterministic endpoints** — responses intentionally different on every request. Scan handler code for randomness signals: `Math.random`, `shuffle`, `rand(`, `random.sample`, `random.choice`, `ORDER BY RAND()`, MongoDB `$sample`, lottery/rotation logic. Caching these breaks their semantics: the browser replays the same "random" payload until max-age expires, and users only escape via hard refresh.
+1. **Static endpoints**: serve files from disk, embed, or public directory (HTML, CSS, JS, JSON, XML, TXT, images, fonts)
+2. **Dynamic endpoints**: API routes returning computed data (JSON APIs, SSE, WebSocket)
+3. **Template-rendered pages**: HTML generated from templates with dynamic data
+4. **Sensitive endpoints**: auth, admin panels, payment, banking, user PII, internal dashboards
+5. **Non-deterministic endpoints**: responses intentionally different on every request. Scan handler code for randomness signals: `Math.random`, `shuffle`, `rand(`, `random.sample`, `random.choice`, `ORDER BY RAND()`, MongoDB `$sample`, lottery/rotation logic. Caching these breaks their semantics: the browser replays the same "random" payload until max-age expires, and users only escape via hard refresh.
 
 ### Phase 2: Classify Endpoints
 
@@ -67,18 +67,18 @@ Assign each endpoint a caching strategy:
 | SSE / WebSocket streams                         | `no-store`                             | no     | no          |
 
 **Important distinctions:**
-- `no-cache` ≠ "don't cache" — it means "cache but revalidate every use." For truly sensitive data use `no-store`.
-- `private` allows browser to cache but blocks shared caches (CDN, proxy). On shared devices this is still risky for sensitive content — prefer `no-store`.
+- `no-cache` ≠ "don't cache": it means "cache but revalidate every use." For truly sensitive data use `no-store`.
+- `private` allows browser to cache but blocks shared caches (CDN, proxy). On shared devices this is still risky for sensitive content; prefer `no-store`.
 - For `immutable` assets, ETag is unnecessary and counterproductive; some browsers will still send conditional requests, wasting round-trips.
-- "Public and non-sensitive" does NOT imply "cacheable." A random server sample or shuffled list is public and non-sensitive, yet caching it freezes the randomness — classify by determinism first, sensitivity second.
-- **One route can span multiple classes.** When the same endpoint is deterministic for some query parameters and random for others (e.g. `?country=X` returns a filtered list but the bare route returns a random sample), set Cache-Control per branch inside the handler — a blanket route-level header will be wrong for at least one variant.
-- **`stale-while-revalidate` and `must-revalidate` are opposite refinements of `max-age`.** `stale-while-revalidate=<seconds>` lets a shared cache serve slightly-stale content while it revalidates in the background — add it to a `public, max-age` asset to hide revalidation latency. `must-revalidate` forbids serving stale once `max-age` expires, forcing a fresh revalidation — use it for content that must never be served stale (pricing, inventory, balances).
+- "Public and non-sensitive" does NOT imply "cacheable." A random server sample or shuffled list is public and non-sensitive, yet caching it freezes the randomness. Classify by determinism first, sensitivity second.
+- **One route can span multiple classes.** When the same endpoint is deterministic for some query parameters and random for others (e.g. `?country=X` returns a filtered list but the bare route returns a random sample), set Cache-Control per branch inside the handler; a blanket route-level header will be wrong for at least one variant.
+- **`stale-while-revalidate` and `must-revalidate` are opposite refinements of `max-age`.** `stale-while-revalidate=<seconds>` lets a shared cache serve slightly-stale content while it revalidates in the background. Add it to a `public, max-age` asset to hide revalidation latency. `must-revalidate` forbids serving stale once `max-age` expires, forcing a fresh revalidation. Use it for content that must never be served stale (pricing, inventory, balances).
 
 ### Phase 3: Implementation
 
 #### ETag Generation
 
-Compute a content hash at **startup time** (not per-request) for embedded/static files. SHA-256 is the safe default — the cost is paid once at startup, so hash speed rarely matters; reach for a faster non-cryptographic hash (xxHash, FNV) only if startup time is measurably affected:
+Compute a content hash at **startup time** (not per-request) for embedded/static files. SHA-256 is the safe default: the cost is paid once at startup, so hash speed rarely matters; reach for a faster non-cryptographic hash (xxHash, FNV) only if startup time is measurably affected:
 
 | Language | Hash function                 | Format                              |
 |----------|-------------------------------|-------------------------------------|
@@ -91,13 +91,13 @@ Compute a content hash at **startup time** (not per-request) for embedded/static
 ETag value MUST be wrapped in double quotes per RFC 9110 §8.8.3: `"abc123..."`.
 
 **Strong vs Weak ETags:**
-- Strong ETag (`"abc123"`) — bytewise identical content guarantee.
-- Weak ETag (`W/"abc123"`) — semantically equivalent content (e.g., same data, different whitespace). Use when:
+- Strong ETag (`"abc123"`): bytewise identical content guarantee.
+- Weak ETag (`W/"abc123"`): semantically equivalent content (e.g., same data, different whitespace). Use when:
   - Computing ETag from metadata (mtime + size) instead of content
   - Response goes through compression middleware (gzip/brotli)
   - Template-rendered pages where minor formatting differences are acceptable
 
-**Note on "startup time":** This applies to long-running processes (Go, Node.js, Python servers, Rust). PHP-FPM and request-per-process models compute on demand — cache the hash via APCu or filesystem-derived metadata to avoid hashing on every request.
+**Note on "startup time":** This applies to long-running processes (Go, Node.js, Python servers, Rust). PHP-FPM and request-per-process models compute on demand; cache the hash via APCu or filesystem-derived metadata to avoid hashing on every request.
 
 #### Conditional Request Handling
 
@@ -136,9 +136,9 @@ Set these headers on ALL cacheable responses (both 200 and 304):
 - `ETag: "content-hash"`
 - `Cache-Control: <strategy from table above>`
 - `Vary: <relevant axes>` (see Vary section below)
-- `Last-Modified: <RFC 1123 date>` (optional but recommended for static files — improves proxy/CDN compatibility)
+- `Last-Modified: <RFC 1123 date>` (optional but recommended for static files: improves proxy/CDN compatibility)
 
-**Last-Modified is advertised, not honored, by the manual handlers here.** The handlers in this skill validate on `ETag` / `If-None-Match` only. A client sending *only* `If-Modified-Since` (some proxies, older clients) will get a full `200`, not a `304`, from these handlers. This is acceptable whenever an ETag is present — modern clients send `If-None-Match` and revalidate correctly. Add an explicit `If-Modified-Since` check only if you must serve date-only revalidators. `http.ServeContent` honors both `If-None-Match` and `If-Modified-Since` only when given a NON-zero modtime — the Go `http.ServeContent` example below passes the zero value (stable ETag across restarts), so it is ETag-only too; pass a real file mtime there if you need date-based revalidation. The native framework mechanisms below handle both.
+**Last-Modified is advertised, not honored, by the manual handlers here.** The handlers in this skill validate on `ETag` / `If-None-Match` only. A client sending *only* `If-Modified-Since` (some proxies, older clients) will get a full `200`, not a `304`, from these handlers. This is acceptable whenever an ETag is present: modern clients send `If-None-Match` and revalidate correctly. Add an explicit `If-Modified-Since` check only if you must serve date-only revalidators. `http.ServeContent` honors both `If-None-Match` and `If-Modified-Since` only when given a NON-zero modtime. The Go `http.ServeContent` example below passes the zero value (stable ETag across restarts), so it is ETag-only too; pass a real file mtime there if you need date-based revalidation. The native framework mechanisms below handle both.
 
 #### Vary Header
 
@@ -153,14 +153,14 @@ Set `Vary` whenever the response varies along an axis the cache should distingui
 
 **Compression + ETag interaction:** If a compression middleware (gzip/brotli) sits AFTER your handler, ETag is computed on the uncompressed body but the wire body differs by `Accept-Encoding`. Two safe options:
 
-1. **Weak ETag + `Vary: Accept-Encoding`** — declares semantic equivalence across encodings.
-2. **Compute ETag after compression** — strong ETag remains valid but couples handler with middleware.
+1. **Weak ETag + `Vary: Accept-Encoding`**: declares semantic equivalence across encodings.
+2. **Compute ETag after compression**: strong ETag remains valid but couples handler with middleware.
 
-Never use a strong ETag with multiple encoded variants and no `Vary` — this is a spec violation and can cause cache poisoning across users.
+Never use a strong ETag with multiple encoded variants and no `Vary`: this is a spec violation and can cause cache poisoning across users.
 
 #### Per-Framework Patterns
 
-**Go (net/http) — Prefer `http.ServeContent` for static files:**
+**Go (net/http): Prefer `http.ServeContent` for static files:**
 
 The standard library already handles `If-None-Match`, `If-Modified-Since`, Range requests, and Content-Type detection. Use it instead of manual implementation when possible:
 
@@ -189,7 +189,7 @@ func cachedFileHandler(content fs.FS, filename, cacheControl string) (http.Handl
 }
 ```
 
-**Go (net/http) — Manual handler when ServeContent is not suitable:**
+**Go (net/http): Manual handler when ServeContent is not suitable:**
 
 ```go
 func contentETag(data []byte) string {
@@ -215,7 +215,7 @@ func cachedHandler(data []byte, contentType, cacheControl string) http.HandlerFu
 }
 ```
 
-**Express (Node.js) — Built-in ETag:**
+**Express (Node.js): Built-in ETag:**
 
 Express auto-generates weak ETags by default. For most cases this is enough:
 
@@ -291,12 +291,12 @@ def cached_file_response(data: bytes, media_type: str, max_age: int):
     return handler
 ```
 
-**PHP (plain, no framework) — Weak ETag from metadata:**
+**PHP (plain, no framework): Weak ETag from metadata:**
 
 When computing ETag from `filemtime + filesize` (not full content hash), use a **weak validator**. mtime+size cannot guarantee bytewise identity (same-second writes with same size are theoretically possible), so a strong ETag would be a spec violation:
 
 ```php
-// Weak ETag from file metadata — fast, no hashing per request
+// Weak ETag from file metadata: fast, no hashing per request
 $mtime = filemtime($filePath);
 $size  = filesize($filePath);
 $etag  = 'W/"' . $mtime . '-' . $size . '"';
@@ -330,7 +330,7 @@ For strong content-based ETag in PHP, use `hash_file('sha256', $filePath)` and c
 Prefer a framework's built-in conditional-request handling over a hand-written handler:
 
 - **Spring (Java):** `ShallowEtagHeaderFilter` auto-generates a content ETag and returns `304` on an `If-None-Match` match. Caveat: it still renders the response (saves bandwidth, not server CPU). For server-side savings plus `If-Match` / `If-Unmodified-Since` support, call `ServletWebRequest.checkNotModified(etag, lastModified)` in the handler and short-circuit before building the body.
-- **ASP.NET Core (C#):** Output Caching (`AddOutputCache()` + `app.UseOutputCache()` + `[OutputCache]`) revalidates `If-None-Match` against the response ETag automatically; set a custom validator via `context.Response.Headers.ETag`. The older `[ResponseCache]` attribute only emits client/proxy cache headers — it does NOT perform server-side `304` revalidation.
+- **ASP.NET Core (C#):** Output Caching (`AddOutputCache()` + `app.UseOutputCache()` + `[OutputCache]`) revalidates `If-None-Match` against the response ETag automatically; set a custom validator via `context.Response.Headers.ETag`. The older `[ResponseCache]` attribute only emits client/proxy cache headers; it does NOT perform server-side `304` revalidation.
 - **Rails (Ruby):** `fresh_when(etag:, last_modified:)` (default render) or `stale?(etag:, last_modified:)` (custom block) in the controller send `304 Not Modified` automatically. Set `config.action_dispatch.strict_freshness = true` for RFC-compliant "ETag takes precedence over Last-Modified" behavior.
 
 ### Phase 3.5: Asset Cache-Busting
@@ -395,7 +395,7 @@ funcMap := template.FuncMap{
 ```
 
 **Caveats for query-string versioning:**
-- Some legacy proxies/CDNs ignore query strings in cache keys — verify behavior in your environment.
+- Some legacy proxies/CDNs ignore query strings in cache keys; verify behavior in your environment.
 - Hashed filenames remain the safer default when feasible.
 
 Apply cache-busting to ALL local `<script src>` and `<link href>` tags. Do NOT apply to CDN URLs (they already use versioned paths).
@@ -450,11 +450,11 @@ curl -sI -H 'Accept-Encoding: identity' <url> | grep -iE 'etag|vary|content-enco
 
 ## Rules
 
-- **Default to `scan` mode.** Cache bugs are sinister and hard to detect — apply only after explicit review.
+- **Default to `scan` mode.** Cache bugs are sinister and hard to detect. Apply only after explicit review.
 - NEVER cache authenticated HTML unless route is explicitly classified as safe.
 - NEVER cache SSE or WebSocket endpoints.
 - Use `no-store` (not `no-cache`, not "no header") for: auth, admin, payment, banking, medical, user PII, real-time API responses.
-- NEVER give a cacheable max-age to endpoints whose response is intentionally random/per-request (random selection, shuffle, sampling, rotation) — the browser will replay the same "random" payload until max-age expires. Use `no-store`. ETag does not help here either: with `no-cache` + ETag the revalidation always misses (the tag differs every time), wasting a round-trip for nothing.
+- NEVER give a cacheable max-age to endpoints whose response is intentionally random/per-request (random selection, shuffle, sampling, rotation): the browser will replay the same "random" payload until max-age expires. Use `no-store`. ETag does not help here either: with `no-cache` + ETag the revalidation always misses (the tag differs every time), wasting a round-trip for nothing.
 - When one route mixes deterministic and random variants by query parameter, set Cache-Control inside each handler branch, never as a blanket route-level or pre-middleware header.
 - Use `private, no-cache` only for non-sensitive personalized HTML (e.g., user dashboard with public-ish data).
 - ALWAYS wrap ETag values in double quotes (RFC 9110).
@@ -471,8 +471,8 @@ curl -sI -H 'Accept-Encoding: identity' <url> | grep -iE 'etag|vary|content-enco
 - Prefer hashed filenames over query-string cache-busting when a build pipeline exists.
 - Keep max-age reasonable: HTML 5min, static 1hr, immutable assets 1yr.
 - If the project uses a CDN (Cloudflare, Fastly), use `s-maxage` for edge cache TTL distinct from browser `max-age`.
-- ALWAYS add URL-based cache-busting (hashed filename or `?v=hash`) to local asset includes — server header changes alone cannot invalidate existing browser caches.
-- Never include volatile fields (timestamps, random tokens, request IDs) in responses that use ETag — they make every ETag unique and defeat caching. (Note the inverse failure mode too: content that MUST differ per request must not be cached at all — see the non-deterministic rule above. Volatile fields break caching where you want it; max-age breaks randomness where you don't.)
-- Consider `Last-Modified` alongside `ETag` for static files — improves compatibility with older proxies and clients using `If-Modified-Since`.
+- ALWAYS add URL-based cache-busting (hashed filename or `?v=hash`) to local asset includes: server header changes alone cannot invalidate existing browser caches.
+- Never include volatile fields (timestamps, random tokens, request IDs) in responses that use ETag: they make every ETag unique and defeat caching. (Note the inverse failure mode too: content that MUST differ per request must not be cached at all; see the non-deterministic rule above. Volatile fields break caching where you want it; max-age breaks randomness where you don't.)
+- Consider `Last-Modified` alongside `ETag` for static files: improves compatibility with older proxies and clients using `If-Modified-Since`.
 - For embedded assets, consider memory cost: loading multi-MB files into RAM at startup may not be appropriate for large media; stream from disk with `http.ServeContent` or equivalent instead.
 - Handle `HEAD` requests correctly: same headers as `GET`, no body. Most frameworks do this automatically; verify in manual handlers.
