@@ -294,6 +294,14 @@ def protectedEntry(path, entries, rel=None, ignoreCase=False, isDir=False):
     return byParent or byPath
 
 
+def isRealDir(path):
+    """Return True for a directory that is not a symlink.
+
+    git stages a symlink as one entry and never walks into its target.
+    """
+    return os.path.isdir(path) and not os.path.islink(path)
+
+
 def unprovableReason(operand, cwd):
     """Return why an operand's contents cannot be proven safe, else ''."""
     if operand in (".", "..", ":/", ":", "*"):
@@ -302,7 +310,7 @@ def unprovableReason(operand, cwd):
         return f"the glob `{operand}` can expand onto a protected path"
     if "$" in operand or "`" in operand:
         return f"`{operand}` is expanded by the shell and cannot be checked here"
-    if operand.endswith("/") or os.path.isdir(os.path.join(cwd, operand)):
+    if operand.endswith("/") or isRealDir(os.path.join(cwd, operand)):
         return f"the directory `{operand}` stages whatever it contains"
     return ""
 
@@ -433,7 +441,7 @@ def repoRelative(path, cwd):
 def checkOperands(subcommand, operands, entries, cwd):
     """Return the reason one operand names a protected path, else ''."""
     for operand in operands:
-        isDir = os.path.isdir(os.path.join(cwd, os.path.expanduser(operand)))
+        isDir = isRealDir(os.path.join(cwd, os.path.expanduser(operand)))
         entry = protectedEntry(
             operand, entries, repoRelative(operand, cwd), repoIgnoresCase(cwd), isDir
         )
