@@ -14,7 +14,7 @@ metadata:
 argument-hint: "[scan | fix]"
 ---
 
-# Rust Memory Layout — scan & fix
+# Rust Memory Layout: scan & fix
 
 Find structs that are instantiated in bulk (cache entries, records, nodes, events) and cut their per-instance footprint and allocation count without changing behavior. Based on the five optimizations Cloudflare applied to Big Pineapple's DNS cache (953 B → 420 B per entry, −56%; inserts +43%, lookups −19%): <https://blog.cloudflare.com/dns-cache-memory-optimization-1111/>
 
@@ -23,17 +23,17 @@ Find structs that are instantiated in bulk (cache entries, records, nodes, event
 ## Usage
 
 ```
-/rust-mem-layout          # Scan only — report candidates with estimated savings (DEFAULT)
+/rust-mem-layout          # Scan only: report candidates with estimated savings (DEFAULT)
 /rust-mem-layout scan     # Same as default
 /rust-mem-layout fix      # Apply fixes from the last scan, one pattern at a time
 ```
 
 ## Scope rule
 
-Cardinality sets **priority**, and for the patterns that add a cost it sets **whether the trade pays off** — it never decides whether a change is allowed. The five patterns split in two:
+Cardinality sets **priority**, and for the patterns that add a cost it sets **whether the trade pays off**. It never decides whether a change is allowed. The five patterns split in two:
 
 - **Near-free (P1, bool/width reduction):** these shrink the type with no added indirection or allocation, so the only gate is the precondition (a `Vec`/`String` provably immutable after construction, ≥ 2 bools). Apply them wherever the precondition holds. Cardinality only orders the work, and on a memory-constrained target (embedded, small-RAM device) even a low-cardinality type counts against a fixed budget. Never tell the user a near-free change is not worth doing because a project or a type's instance count is small.
-- **Cost-bearing (P3 derivation, P4 boxing, P5 packing):** each adds a cost — an allocation, indirection, lost random indexing, or context threaded through call sites. The benefit scales with instance count, so this cost/benefit is the real gate: apply them where the type is held in bulk. Boxing a variant on a struct that exists once adds an allocation to save one-time padding, a net loss.
+- **Cost-bearing (P3 derivation, P4 boxing, P5 packing):** each adds a cost: an allocation, indirection, lost random indexing, or context threaded through call sites. The benefit scales with instance count, so this cost/benefit is the real gate: apply them where the type is held in bulk. Boxing a variant on a struct that exists once adds an allocation to save one-time padding, a net loss.
 
 Before anything else, identify bulk types, because they carry both the highest priority and the case for the cost-bearing patterns:
 
@@ -95,7 +95,7 @@ unsafe impl GlobalAlloc for Counting {
 
 Grep each bulk struct for the five patterns. For each hit, compute the estimated saving per instance and multiply by the instance count if known.
 
-### P1 — Growable container on immutable data
+### P1: Growable container on immutable data
 
 `Vec<T>` = ptr + len + cap (24 B). `String` = same. If the field is never mutated after construction, `cap` is dead weight and the heap buffer may be over-allocated.
 
@@ -112,11 +112,11 @@ pub answers: Box<[Record]>,
 pub name: Box<str>,
 ```
 
-Conversion: `vec.into_boxed_slice()` / `string.into_boxed_str()`. Both call `shrink_to_fit` first, which may reallocate — acceptable at construction, but see P5 for the scratch-buffer approach if this is on a hot insert path.
+Conversion: `vec.into_boxed_slice()` / `string.into_boxed_str()`. Both call `shrink_to_fit` first, which may reallocate: acceptable at construction, but see P5 for the scratch-buffer approach if this is on a hot insert path.
 
-`Option<Box<str>>` and `Option<Box<[T]>>` are niche-optimized (no extra tag byte) — free to use.
+`Option<Box<str>>` and `Option<Box<[T]>>` are niche-optimized (no extra tag byte), free to use.
 
-### P2 — Parallel lists of the same element type
+### P2: Parallel lists of the same element type
 
 Several `Box<[T]>` / `Vec<T>` fields holding the same `T` each cost 16–24 B of header and a separate allocation.
 
@@ -139,15 +139,15 @@ impl Entry {
 
 Three lists → one: saves 2×16 B headers − 2×2 B offsets = 28 B, and two allocations.
 
-**Also in this phase — bool packing:** ≥ 2 `bool` fields → pack into a `u8` bitfield or `bitflags!`. The direct saving is small; the real gain is the padding that disappears around them. Re-measure after — savings are often larger than the sum of the removed fields.
+**Also in this phase, bool packing:** ≥ 2 `bool` fields → pack into a `u8` bitfield or `bitflags!`. The direct saving is small; the real gain is the padding that disappears around them. Re-measure after: savings are often larger than the sum of the removed fields.
 
 Note: `repr(Rust)` already reorders fields to minimize padding. Do not manually reorder fields unless the struct is `#[repr(C)]`; instead reduce field *count* and *width*.
 
-### P3 — Derivable fields
+### P3: Derivable fields
 
 Data that can be recovered from context at read time (the map key, a parent struct, a global table) is stored redundantly per instance.
 
-**Detect:** a field whose value equals, or is almost always equal to, something available at every access site — typically the key of the map the struct lives in. Examples: record owner name == query name; child `parent_id` when the child is only reached via the parent; a `kind` tag duplicated from the enum variant.
+**Detect:** a field whose value equals, or is almost always equal to, something available at every access site, typically the key of the map the struct lives in. Examples: record owner name == query name; child `parent_id` when the child is only reached via the parent; a `kind` tag duplicated from the enum variant.
 
 **Fix:** store `Option<T>` (or `Option<Box<T>>` for large `T`) and use `None` for the common "same as context" case. Reconstruct in the accessor from the context that is already in hand.
 
@@ -165,11 +165,11 @@ impl Record {
 
 Cost: the struct is no longer self-contained. Only apply when every read site already has the context; if it requires threading a new parameter through many layers, report it instead of fixing.
 
-### P4 — Enum sized by its rarest variant
+### P4: Enum sized by its rarest variant
 
 An enum is as large as its largest variant. If the common variants are small and a rare one is big, every common instance pays the difference in padding.
 
-**Detect:** `-Zprint-type-sizes` shows `variant` sizes with one outlier; or `clippy::large_enum_variant` fires. Confirm with the actual distribution — which variants dominate at runtime.
+**Detect:** `-Zprint-type-sizes` shows `variant` sizes with one outlier; or `clippy::large_enum_variant` fires. Confirm with the actual distribution: which variants dominate at runtime.
 
 **Fix:** box the large/rare variants, keep small/common ones inline.
 
@@ -185,7 +185,7 @@ pub enum RecordData {
 
 The enum shrinks to `max(inline variants, 8) + tag + padding` (typically 24 B). Boxed variants pay one extra allocation and allocator size-class rounding (jemalloc/glibc round up to bins: a 40 B request costs 48 B). Accept this only when the boxed variants are genuinely rare. If they are common, go to P5 instead.
 
-### P5 — Per-record heap boxes → one packed byte buffer
+### P5: Per-record heap boxes → one packed byte buffer
 
 If a struct holds many small variable-size records (each boxed after P4), the boxes fragment the heap, hurt cache locality, and each carries allocator overhead.
 
@@ -222,7 +222,7 @@ for r in records { encode(&mut scratch, r); }
 let packed: Box<[u8]> = scratch.as_slice().into();   // one exact allocation, no shrink
 ```
 
-Do not `Vec::with_capacity(guess)` then `into_boxed_slice()` — the shrink may not release the tail. Do not encode straight into a fresh `Vec` per insert — that's the reallocation churn the scratch buffer exists to avoid.
+Do not `Vec::with_capacity(guess)` then `into_boxed_slice()`: the shrink may not release the tail. Do not encode straight into a fresh `Vec` per insert. That's the reallocation churn the scratch buffer exists to avoid.
 
 Records that need no interpretation on read (fixed layout, no internal pointers) can be memcpy'd straight out of the buffer; only decode the ones that need transformation. This is where lookup latency improves, not just memory.
 
@@ -231,23 +231,23 @@ Records that need no interpretation on read (fixed layout, no internal pointers)
 Output exactly this structure. No changes to files in scan mode.
 
 ```
-## rust-mem-layout scan — <crate>
+## rust-mem-layout scan: <crate>
 
 ### Bulk types found
 | Type | Where held | Est. instances | size_of (before) | align |
 |------|------------|----------------|------------------|-------|
 
 ### Findings
-#### [P1] src/cache/entry.rs:42 — CacheEntry.answers: Vec<Record>
+#### [P1] src/cache/entry.rs:42 (CacheEntry.answers: Vec<Record>)
 Never mutated after `CacheEntry::new` (checked: 3 impl blocks, 1 builder).
 Fix: Box<[Record]>. Saves 8 B/instance + unused capacity. Touches: 4 sites.
 
-#### [P4] src/dns/record.rs:10 — enum RecordData (144 B, largest variant Naptr 136 B)
+#### [P4] src/dns/record.rs:10 (enum RecordData: 144 B, largest variant Naptr 136 B)
 A/Aaaa variants observed at ~80% of instances.
 Fix: box Txt/Naptr/Svcb/... → ~24 B. Saves ~120 B/instance for A/Aaaa. Touches: 11 match sites.
 
 ### Low priority (non-bulk)
-- [P1] src/config.rs:8 — Config.paths: Vec<String> (1 instance) — skip
+- [P1] src/config.rs:8 (Config.paths: Vec<String>, 1 instance): skip
 
 ### Summary
 Est. per-instance: <before> B → <after> B (−N%), allocations: <before> → <after>
@@ -271,12 +271,12 @@ Apply findings **in order P1 → P5, one pattern per commit**, re-measuring afte
    ```
 5. `cargo build --release && cargo test && cargo clippy --all-targets`
 6. Re-run the Phase 1 measurement, append **after** numbers to the report.
-7. If a bench exists (criterion/divan), run it. A memory win that costs throughput needs an explicit decision from the user — stop and ask.
+7. If a bench exists (criterion/divan), run it. A memory win that costs throughput needs an explicit decision from the user. Stop and ask.
 
 Stop and report (do not fix) when:
 - A P3 change requires threading context through > 2 call layers.
 - A P5 change requires inventing a byte encoding that doesn't already exist in the project.
-- The type derives `Serialize`/`Deserialize` and the on-disk/on-wire format would change — layout changes must not alter serialized output unless the user confirms.
+- The type derives `Serialize`/`Deserialize` and the on-disk/on-wire format would change: layout changes must not alter serialized output unless the user confirms.
 - The field is behind `pub` in a library crate (API break).
 
 ## Verification
@@ -304,7 +304,7 @@ cargo bench
 - Measure with `-Zprint-type-sizes` or `size_of` before claiming a saving. Padding makes arithmetic on field sizes unreliable in both directions.
 - Gate each pattern on its precondition and its own cost, never on project size. Apply the near-free patterns (P1, bool/width reduction) wherever the precondition holds; apply the cost-bearing patterns (P3, P4, P5) only where the type is held in bulk, because their added allocation or indirection only pays off at high cardinality.
 - On a memory-constrained target (embedded, `no_std`, small-RAM device), fix near-free hits on low-cardinality types too; the fixed RAM budget, not instance count, is the test.
-- Follow the order P1 → P5. P5 supersedes P4 for the same field — if P5 applies, skip boxing the variants.
+- Follow the order P1 → P5. P5 supersedes P4 for the same field: if P5 applies, skip boxing the variants.
 - `Vec` → `Box<[T]>` only when provably immutable after construction. A single `.push` in a rarely-run path still disqualifies it.
 - `Option<Box<T>>`, `Option<Box<[T]>>`, `Option<Box<str>>`, `Option<&T>`, `Option<NonZeroU*>` cost zero extra bytes (niche). Prefer them over sentinel values.
 - Offsets: size to the real max (`u8`/`u16`/`u32`), never `usize`.
