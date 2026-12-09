@@ -28,7 +28,7 @@ when the run finishes.
 ## Scan (Step 2)
 
 Plain PHP mode runs the same scan without Composer. `composer audit` is
-skipped — say so explicitly — and the analyzers run from the PHARs and the
+skipped (say so explicitly), and the analyzers run from the PHARs and the
 Docker image against the source scope found in Step 1:
 ```bash
 SCOPE="src app lib includes classes inc"      # whatever Step 1 actually found
@@ -38,5 +38,5 @@ php "$PHARDIR/phpstan.phar" analyse --no-progress --level 5 --error-format=json 
 php "$PHARDIR/phpmd.phar" $SCOPE text codesize ; echo "phpmd exit: $?"
 ```
 With no `phpstan.neon` the level is not declared by the project, so pass one
-explicitly and report which level you chose — an undeclared level is not the
+explicitly and report which level you chose; an undeclared level is not the
 project's agreed standard, so label those findings advisory.
