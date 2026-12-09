@@ -243,20 +243,25 @@ def floatingKind(path, pattern):
     return ""
 
 
-def matchKind(path, entry, rel=None):
+def matchKind(path, entry, rel=None, isDir=False):
     """Return "path" when the entry covers the path itself, "parent" when it
     covers a parent directory, else "".
 
     `rel` is the path relative to the repository root. Without it, the path is
-    matched as given.
+    matched as given. An entry with a trailing slash covers only directories,
+    as in git, so it covers the path itself only when isDir is true.
     """
     pattern = entry.rstrip("/")
     if not pattern:
         return ""
     target = rel if rel is not None else path
     if "/" in pattern:
-        return anchoredKind(target, pattern)
-    return floatingKind(target, pattern)
+        kind = anchoredKind(target, pattern)
+    else:
+        kind = floatingKind(target, pattern)
+    if kind == "path" and entry.endswith("/") and not isDir:
+        return ""
+    return kind
 
 
 def foldCase(text, ignoreCase):
@@ -266,12 +271,13 @@ def foldCase(text, ignoreCase):
     return text
 
 
-def protectedEntry(path, entries, rel=None, ignoreCase=False):
+def protectedEntry(path, entries, rel=None, ignoreCase=False, isDir=False):
     """Return the gitignore entry that excludes this path, else ''.
 
     The last matching pattern wins. A `!` pattern re-includes the path, but a
     path under an excluded directory stays excluded, as in git. With
     ignoreCase, letter case is folded, as git does under core.ignorecase.
+    isDir says whether the path itself is a directory.
     """
     path = foldCase(path, ignoreCase)
     rel = foldCase(rel, ignoreCase)
@@ -280,7 +286,7 @@ def protectedEntry(path, entries, rel=None, ignoreCase=False):
     for entry in entries:
         negated = entry.startswith("!")
         pattern = entry[1:] if negated else entry
-        kind = matchKind(path, foldCase(pattern, ignoreCase), rel)
+        kind = matchKind(path, foldCase(pattern, ignoreCase), rel, isDir)
         if kind == "parent":
             byParent = "" if negated else entry
         elif kind == "path":
@@ -427,8 +433,9 @@ def repoRelative(path, cwd):
 def checkOperands(subcommand, operands, entries, cwd):
     """Return the reason one operand names a protected path, else ''."""
     for operand in operands:
+        isDir = os.path.isdir(os.path.join(cwd, os.path.expanduser(operand)))
         entry = protectedEntry(
-            operand, entries, repoRelative(operand, cwd), repoIgnoresCase(cwd)
+            operand, entries, repoRelative(operand, cwd), repoIgnoresCase(cwd), isDir
         )
         if entry:
             return f"`git {subcommand}` touches `{operand}`, covered by the gitignore entry `{entry}`"
@@ -524,9 +531,13 @@ def checkGitignoreNegation(command, words, entries, cwd):
         return ""
     if not isWriting(command, words):
         return ""
+    # A negation re-includes files and directories alike, so it is checked
+    # as a directory: a directory-only entry then still counts.
     ignoreCase = repoIgnoresCase(cwd)
     for word in words:
-        if word.startswith("!") and protectedEntry(word[1:].strip(), entries, ignoreCase=ignoreCase):
+        if word.startswith("!") and protectedEntry(
+            word[1:].strip(), entries, ignoreCase=ignoreCase, isDir=True
+        ):
             return f"`{word}` would un-ignore a protected path in a .gitignore"
     return ""
 
