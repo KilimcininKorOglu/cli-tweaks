@@ -34,7 +34,7 @@ When the argument is a local path (see SKILL.md Input Modes), this audit shifts 
 | Security Headers      | host/CDN config if committed (`vercel.json`, `netlify.toml`, `_headers`, nginx conf)                       | Otherwise **live-only**, so exclude it from the score                   |
 | IndexNow              | key file in root / `public/`                                                                               | Assessable                                                              |
 
-For any check that depends on the HTTP response and has no committed config (chiefly Security Headers), mark it "Not assessable locally — run against the live URL" and exclude it from the score. Treat the SSR result as a lower bound.
+For any check that depends on the HTTP response and has no committed config (chiefly Security Headers), mark it "Not assessable locally; run against the live URL" and exclude it from the score. Treat the SSR result as a lower bound.
 
 ## Analysis Categories
 
@@ -49,7 +49,7 @@ Check robots.txt for AI crawler rules (see `crawlers.md` for detail). Quick asse
 
 Fetch the page with WebFetch and check:
 - Does the HTML response contain the full content? → 20
-- Partial content (hydration model — some content server-rendered) → 12
+- Partial content (hydration model: some content server-rendered) → 12
 - Empty root div (`<div id="root"></div>`, `<div id="app"></div>`, `<div id="__next"></div>` with no content) → 0
 
 **Detection signals:**
@@ -92,7 +92,7 @@ IndexNow pushes content updates to the search engines that support the protocol,
 Excluded categories (Local mode): [name and reason, or "None"]
 
 ## Critical Issues
-[Issues that directly block AI visibility — SSR failures, crawler blocks]
+[Issues that directly block AI visibility: SSR failures, crawler blocks]
 
 ## Findings
 

@@ -4,7 +4,7 @@ The discovery pass and the composite GEO Score (0-100) across 6 categories that 
 
 ## Discovery
 
-**Local mode** (argument is a local path — see SKILL.md Input Modes): replace every fetch below with its local equivalent — homepage → the main index/template file via Read + Glob; robots.txt / llms.txt / sitemap.xml → Read from repo root or `public/`/`static/`; page discovery → Glob content/template files instead of crawling the sitemap. Brand mention search still uses WebSearch.
+**Local mode** (argument is a local path; see SKILL.md Input Modes): replace every fetch below with its local equivalent: homepage → the main index/template file via Read + Glob; robots.txt / llms.txt / sitemap.xml → Read from repo root or `public/`/`static/`; page discovery → Glob content/template files instead of crawling the sitemap. Brand mention search still uses WebSearch.
 
 1. **Fetch homepage** using WebFetch. Extract:
    - Title, meta description, H1-H6 structure
@@ -36,13 +36,13 @@ The 7 steps map onto **6 composite categories**: `crawlers` (step 1) and `llmstx
    ```
    Platform score = average of the crawler-access score (`crawlers.md`, step 1) and the llms.txt score (`llmstxt.md`, step 2). The composite always has exactly these 6 categories.
 
-3. Apply business-type weight adjustments BEFORE the weighted sum — shift the category weights from step 2 by these percentage points (each row nets to zero, so the weights still total 100), then recompute the GEO score with the adjusted weights:
+3. Apply business-type weight adjustments BEFORE the weighted sum: shift the category weights from step 2 by these percentage points (each row nets to zero, so the weights still total 100), then recompute the GEO score with the adjusted weights:
    - SaaS: citability +5, brand -5
    - Local: schema +5, citability -5
    - E-commerce: schema +5, content -5
    - Publisher: citability +5, content +5, schema -10
 
-   **Local mode ordering:** apply the business-type shift to the full six-category weight set FIRST (the invariant above holds — total stays 100). THEN drop any category flagged "Not assessable locally", renormalize the remaining adjusted weights to total 100 (divide each by their sum), and take the weighted sum over kept categories only — never substitute 0. List each excluded category with its reason and label the composite "partial". This ordering matters: excluding a category before the shift would leave an adjustment (e.g. E-commerce's `content -5`) with nothing to subtract, pushing the total off 100.
+   **Local mode ordering:** apply the business-type shift to the full six-category weight set FIRST (the invariant above holds: total stays 100). THEN drop any category flagged "Not assessable locally", renormalize the remaining adjusted weights to total 100 (divide each by their sum), and take the weighted sum over kept categories only; never substitute 0. List each excluded category with its reason and label the composite "partial". This ordering matters: excluding a category before the shift would leave an adjustment (e.g. E-commerce's `content -5`) with nothing to subtract, pushing the total off 100.
 
 4. Classify all findings by severity:
    - **Critical**: Blocks AI visibility entirely (all Tier 1 crawlers blocked, no SSR, no structured data)
@@ -56,7 +56,7 @@ The 7 steps map onto **6 composite categories**: `crawlers` (step 1) and `llmstx
 # GEO Audit Report: [Domain or local project path]
 
 ## Composite Score: [XX]/100 (Grade [A-F])
-*(Local mode: append "— partial; [excluded categories] not assessable locally" when any category was dropped, and flag static-derived scores as a lower bound.)*
+*(Local mode: append " (partial; [excluded categories] not assessable locally)" when any category was dropped, and flag static-derived scores as a lower bound.)*
 
 | Category          | Score  | Grade | Key Issue          |
 |-------------------|--------|-------|--------------------|
@@ -104,8 +104,8 @@ The 7 steps map onto **6 composite categories**: `crawlers` (step 1) and `llmstx
 
 ## Quality Gates
 
-- Respect robots.txt — do not fetch disallowed paths
+- Respect robots.txt; do not fetch disallowed paths
 - Max 50 pages analyzed per audit
 - Skip any page that does not return promptly rather than blocking the whole audit
-- If a category analysis fails, report "Unable to assess" with reason — do not guess
+- If a category analysis fails, report "Unable to assess" with reason; do not guess
 - In Local mode: read files from disk (no fetching), exclude categories whose source is not in the repo and renormalize instead of scoring 0, and treat static scores as a lower bound (see SKILL.md Input Modes)

@@ -11,7 +11,7 @@ Analyze brand presence and authority across platforms that AI systems use as tra
 ## Core Insight
 
 Ahrefs research (2025-26, ~75K brands) on AI search visibility found:
-- **Brand mentions correlate more strongly than backlinks** — domain authority and link-building matter less than in traditional search
+- **Brand mentions correlate more strongly than backlinks**: domain authority and link-building matter less than in traditional search
 - **YouTube mentions** are among the strongest correlating signals (YouTube is heavily represented in training data)
 - **Wikipedia entity presence** is a strong signal for AI entity recognition
 - Conversational platforms like **Reddit** are frequently cited in AI answers (noted in separate Semrush research)
@@ -92,7 +92,7 @@ These are correlations, not proven causation. The consistent takeaway: being men
 ## Important Notes
 
 - WebSearch results may not capture all mentions. Findings represent a sample, not an exhaustive count.
-- Wikipedia articles cannot be created for promotional purposes — only note the gap and suggest building genuine notability.
+- Wikipedia articles cannot be created for promotional purposes; only note the gap and suggest building genuine notability.
 - Reddit mentions must be organic. Astroturfing is detectable and harmful.
 - Focus on authority and context of mentions, not raw count. One Wikipedia article > 100 Reddit comments.
-- **Local mode** changes only where brand identity is read (from `package.json`/config/content instead of the live page). The mention search still uses WebSearch — brand reputation lives on the open web, not in the repo — so this category stays fully scored in Local mode.
+- **Local mode** changes only where brand identity is read (from `package.json`/config/content instead of the live page). The mention search still uses WebSearch (brand reputation lives on the open web, not in the repo), so this category stays fully scored in Local mode.

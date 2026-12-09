@@ -1,6 +1,6 @@
 # Structured Data & Entity Recognition
 
-Audit structured data (JSON-LD, Microdata, RDFa) with a focus on AI entity recognition — not just Google rich snippets. Structured data tells AI systems "this is a known entity" and connects it to the knowledge graph.
+Audit structured data (JSON-LD, Microdata, RDFa) with a focus on AI entity recognition, not just Google rich snippets. Structured data tells AI systems "this is a known entity" and connects it to the knowledge graph.
 
 ## Command
 
@@ -11,7 +11,7 @@ Audit structured data (JSON-LD, Microdata, RDFa) with a focus on AI entity recog
 ## Why Schema Matters for AI (Beyond Rich Snippets)
 
 Traditional schema.org focus: earn rich snippets in Google results.
-GEO schema focus: **entity recognition** — make AI systems understand WHO you are and connect you to your broader presence.
+GEO schema focus: **entity recognition**: make AI systems understand WHO you are and connect you to your broader presence.
 
 The `sameAs` property is the single most impactful schema element for GEO. It creates explicit entity links that AI systems use to build knowledge graphs.
 
@@ -128,4 +128,4 @@ The `sameAs` property is the single most impactful schema element for GEO. It cr
 - `speakable` is a beta Google feature for Google Home devices set to English in the U.S. No AI search product documents that it reads this markup, so add it only for that Google use.
 - `knowsAbout` on Person schemas strengthens E-E-A-T signals for author entities.
 - Google does not show rich results for HowTo or FAQPage. Keep existing markup when it matches visible page content, and do not add new markup for a search benefit.
-- **Local mode is a lower bound:** a static file scan sees only JSON-LD written literally in source. Schema injected at runtime (Next.js `<Head>` / Metadata API, CMS plugins, `react-helmet`) is invisible locally — report the local score as a floor and recommend confirming against the live URL.
+- **Local mode is a lower bound:** a static file scan sees only JSON-LD written literally in source. Schema injected at runtime (Next.js `<Head>` / Metadata API, CMS plugins, `react-helmet`) is invisible locally; report the local score as a floor and recommend confirming against the live URL.

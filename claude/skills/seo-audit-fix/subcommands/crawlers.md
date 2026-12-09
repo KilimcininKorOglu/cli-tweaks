@@ -1,6 +1,6 @@
 # AI Crawler Access Analysis
 
-Analyze whether AI search engine crawlers can access a website's content. AI visibility starts with crawler access — if crawlers are blocked, nothing else matters.
+Analyze whether AI search engine crawlers can access a website's content. AI visibility starts with crawler access; if crawlers are blocked, nothing else matters.
 
 ## Command
 
@@ -10,7 +10,7 @@ Analyze whether AI search engine crawlers can access a website's content. AI vis
 
 ## AI Crawler Tiers
 
-### Tier 1 — Must Allow (AI Search Products)
+### Tier 1: Must Allow (AI Search Products)
 
 These crawlers power live AI search. Blocking them removes your site from AI-generated answers.
 
@@ -24,7 +24,7 @@ These crawlers power live AI search. Blocking them removes your site from AI-gen
 | Claude-SearchBot | `Claude-SearchBot` | Claude search           | Anthropic search features                |
 | PerplexityBot    | `PerplexityBot`    | Perplexity AI           | Perplexity answer engine                 |
 
-### Tier 2 — Recommended (Broader Ecosystem)
+### Tier 2: Recommended (Broader Ecosystem)
 
 These support AI features within larger platforms. Blocking reduces indirect AI visibility.
 
@@ -38,30 +38,30 @@ These support AI features within larger platforms. Blocking reduces indirect AI 
 | MistralAI-User     | `MistralAI-User`     | Mistral Le Chat       | User-initiated browsing                                                                              |
 | DuckAssistBot      | `DuckAssistBot`      | DuckDuckGo AI assist  | DuckAssist answers                                                                                   |
 
-### Tier 3 — Optional (Training Only)
+### Tier 3: Optional (Training Only)
 
 These crawl for model training, not live search. Blocking has no immediate search impact.
 
 | Crawler      | User-Agent     | Purpose                                                                                      |
 |--------------|----------------|----------------------------------------------------------------------------------------------|
 | CCBot        | `CCBot`        | Common Crawl (training data)                                                                 |
-| anthropic-ai | `anthropic-ai` | Legacy Anthropic training UA — superseded by ClaudeBot; may still appear in older robots.txt |
+| anthropic-ai | `anthropic-ai` | Legacy Anthropic training UA, superseded by ClaudeBot; may still appear in older robots.txt |
 | GoogleOther  | `GoogleOther`  | Google AI training                                                                           |
 | Cohere-ai    | `Cohere-ai`    | Cohere training (undocumented; current status uncertain)                                     |
 
 ## Analysis Procedure
 
-1. **Fetch robots.txt**. Web mode: `Bash(curl -s <domain>/robots.txt)`. Local mode (see SKILL.md Input Modes): Read `robots.txt` from the project root, then `public/`, `static/`, `dist/`, `build/` (Glob to locate it). If no robots.txt exists locally, report MISSING — all crawlers default to allowed, which is itself a finding worth flagging before launch.
+1. **Fetch robots.txt**. Web mode: `Bash(curl -s <domain>/robots.txt)`. Local mode (see SKILL.md Input Modes): Read `robots.txt` from the project root, then `public/`, `static/`, `dist/`, `build/` (Glob to locate it). If no robots.txt exists locally, report MISSING; all crawlers default to allowed, which is itself a finding worth flagging before launch.
 
 2. **Parse rules for each crawler**: For every AI crawler listed above, determine status:
-   - **ALLOWED** — No blocking rules, or explicit `Allow: /`
-   - **BLOCKED** — Explicit `Disallow: /` for this user-agent
-   - **PARTIALLY BLOCKED** — Some paths disallowed (list which)
-   - **BLOCKED BY WILDCARD** — `User-agent: *` with `Disallow: /` and no specific override
-   - **NOT MENTIONED** — No rules for this crawler (inherits wildcard or defaults to allowed)
+   - **ALLOWED**: No blocking rules, or explicit `Allow: /`
+   - **BLOCKED**: Explicit `Disallow: /` for this user-agent
+   - **PARTIALLY BLOCKED**: Some paths disallowed (list which)
+   - **BLOCKED BY WILDCARD**: `User-agent: *` with `Disallow: /` and no specific override
+   - **NOT MENTIONED**: No rules for this crawler (inherits wildcard or defaults to allowed)
 
 3. **Check for AI-specific files**:
-   - Web mode: `Bash(curl -s -o /dev/null -w "%{http_code}" <domain>/llms.txt)` — existence check
+   - Web mode: `Bash(curl -s -o /dev/null -w "%{http_code}" <domain>/llms.txt)`: existence check
    - Local mode: check whether `llms.txt` exists in the project root or `public/`/`static/`
 
 4. **Score calculation**:
@@ -112,7 +112,7 @@ These crawl for model training, not live search. Blocking has no immediate searc
 
 ## Important Notes
 
-- Blocking `Google-Extended` does NOT affect Google Search ranking — it only controls Gemini/AI training. This is a common misconception.
+- Blocking `Google-Extended` does NOT affect Google Search ranking; it only controls Gemini/AI training. This is a common misconception.
 - `User-agent: *` with `Disallow: /` blocks ALL crawlers unless specific overrides exist.
 - Some sites block AI crawlers defensively. Recommend allowing Tier 1 crawlers if the business benefits from AI search traffic.
 - `PerplexityBot` is the crawler of the Perplexity answer engine. Allow it when you want your pages to appear in Perplexity answers.

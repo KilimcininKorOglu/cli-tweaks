@@ -134,20 +134,20 @@ Does the site consistently cover this topic?
 
 ## Analysis Procedure
 
-1. **Get the content.** Web mode: WebFetch the page and extract main content, author info, dates, and structured data. Local mode (see SKILL.md Input Modes): Read the content/template files (`*.md`, `*.mdx`, `*.html`, component templates) plus author/date front-matter. If the page's content is not in the repo — it loads from a CMS or API at runtime — there is nothing to assess locally: report "Content not in repo — run against the live URL" and stop (standalone there is no composite); within a full sweep, exclude this category rather than scoring it 0.
+1. **Get the content.** Web mode: WebFetch the page and extract main content, author info, dates, and structured data. Local mode (see SKILL.md Input Modes): Read the content/template files (`*.md`, `*.mdx`, `*.html`, component templates) plus author/date front-matter. If the page's content is not in the repo (it loads from a CMS or API at runtime), there is nothing to assess locally: report "Content not in repo; run against the live URL" and stop (standalone there is no composite); within a full sweep, exclude this category rather than scoring it 0.
 
 2. **Score each E-E-A-T dimension** (0-100) based on the criteria above.
 
-3. **Assess paragraph quality** — count self-contained vs. context-dependent paragraphs.
+3. **Assess paragraph quality**: count self-contained vs. context-dependent paragraphs.
 
-4. **Check topical authority** — look for related content links, topic clusters, publication consistency.
+4. **Check topical authority**: look for related content links, topic clusters, publication consistency.
 
 5. **Calculate composite score**:
    ```
    Content Score = clamp 0-100 of [ (Experience * 0.25) + (Expertise * 0.25) +
                    (Authority * 0.25) + (Trust * 0.25) + Topical Modifier ]
    ```
-   The Topical Modifier (+10 to -5) can push the weighted average above 100 or below 0 — clamp the final result to the 0-100 range.
+   The Topical Modifier (+10 to -5) can push the weighted average above 100 or below 0; clamp the final result to the 0-100 range.
 
 ## Output Format
 
@@ -189,6 +189,6 @@ Does the site consistently cover this topic?
 
 - E-E-A-T is assessed from content signals, not external authority metrics. This is what AI models can observe.
 - First-person experience is the strongest differentiator. A page with genuine "I did X and found Y" beats a perfectly written summary.
-- Topical authority requires looking beyond the single page — check if the site has related content.
+- Topical authority requires looking beyond the single page; check if the site has related content.
 - Do not penalize AI-assisted content that demonstrates real E-E-A-T. Penalize content that lacks substance regardless of how it was produced.
-- **Local mode:** assess only content that lives in the repo (Markdown, MDX, static HTML, templated copy). CMS- or API-driven content is not present locally — exclude it and run against the live URL instead of scoring 0. Authority signals that need external verification (sameAs targets resolving, third-party citations) are a lower bound locally.
+- **Local mode:** assess only content that lives in the repo (Markdown, MDX, static HTML, templated copy). CMS- or API-driven content is not present locally; exclude it and run against the live URL instead of scoring 0. Authority signals that need external verification (sameAs targets resolving, third-party citations) are a lower bound locally.

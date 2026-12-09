@@ -8,7 +8,7 @@ Checks how well a site can be crawled, indexed and shown in classic web search, 
 
 The rules in SKILL.md apply: report only measured findings, and this subcommand changes nothing. Resolve the target with the SKILL.md **Input modes** table. The phases below use the evidence from that target, plus a running dev server when one exists.
 
-## Phase 1 — Collect evidence
+## Phase 1: Collect evidence
 
 Run these against a live URL. Replace `$URL` with the page address. `rg` reads the piped response.
 
@@ -34,7 +34,7 @@ Rules for reading the output:
 - A page that needs JavaScript to produce its title, headings or links must be checked in rendered form. Compare the raw HTML with the rendered DOM in a browser before you report a missing tag.
 - For a local project, read the templates, the head component and the route list, then confirm with a built or running copy when one exists.
 
-## Phase 2 — Check by area
+## Phase 2: Check by area
 
 ### Crawling and indexing
 
@@ -186,7 +186,7 @@ Use JSON-LD in a `<script type="application/ld+json">` block. The values must ma
 - Every language version lists all versions, itself included, and every listed page links back. A one-way pair is ignored.
 - Language codes follow ISO 639-1 and region codes ISO 3166-1 (`es-MX`). The `lang` attribute of `<html>` matches the page language.
 
-## Phase 3 — Report
+## Phase 3: Report
 
 Print findings grouped by severity, each with its evidence:
 

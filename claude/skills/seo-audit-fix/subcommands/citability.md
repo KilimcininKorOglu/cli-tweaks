@@ -1,6 +1,6 @@
 # AI Citability Scoring
 
-Score how likely AI systems are to cite and quote content from a page. Analyzes at the passage level — AI models extract and cite individual passages, not entire pages.
+Score how likely AI systems are to cite and quote content from a page. Analyzes at the passage level; AI models extract and cite individual passages, not entire pages.
 
 ## Command
 
@@ -11,16 +11,16 @@ Score how likely AI systems are to cite and quote content from a page. Analyzes 
 ## Core Insight
 
 The "GEO: Generative Engine Optimization" research (Aggarwal et al., Princeton + IIT Delhi, KDD 2024) shows AI systems preferentially cite passages that are:
-- **Fact-rich** (statistics, named entities, cited sources — the paper's strongest levers)
+- **Fact-rich** (statistics, named entities, cited sources; the paper's strongest levers)
 - **Self-contained** (readable without surrounding context)
 - **Answer-shaped** (directly answers an implicit question)
 - **Concise** (tight, single-idea passages extract more cleanly than long ones)
 
-The paper measured visibility changes only in its own experiments, and no AI product publishes how it picks sources. Treat passage length as a guideline, not a fixed target — there is no proven "optimal word count."
+The paper measured visibility changes only in its own experiments, and no AI product publishes how it picks sources. Treat passage length as a guideline, not a fixed target; there is no proven "optimal word count."
 
 ## Scoring Categories
 
-Each category is scored 0-100, then combined using the weights shown. Categories 1-2 use the explicit rubrics below. For the signal-based categories (3 Structural Readability, 4 Statistical Density, 5 Uniqueness), the listed +/- values indicate relative signal strength — tally the signals present, then map that onto 0-100 (most signals present → 80-100; some → 40-70; none → 0-30). Do NOT use the raw point sums as the category score: a passage with strong original data should reach ~100 on Uniqueness, not stop at the +30 tally.
+Each category is scored 0-100, then combined using the weights shown. Categories 1-2 use the explicit rubrics below. For the signal-based categories (3 Structural Readability, 4 Statistical Density, 5 Uniqueness), the listed +/- values indicate relative signal strength; tally the signals present, then map that onto 0-100 (most signals present → 80-100; some → 40-70; none → 0-30). Do NOT use the raw point sums as the category score: a passage with strong original data should reach ~100 on Uniqueness, not stop at the +30 tally.
 
 ### 1. Answer Block Quality (30%)
 
@@ -35,10 +35,10 @@ Does the passage directly answer a question a user would ask?
 | 0-29   | No discernible answer. Pure narrative or opinion without extractable facts.                                                                |
 
 **Definition patterns to look for:**
-- "X is [definition]" — strongest
+- "X is [definition]": strongest
 - "X refers to [explanation]"
-- "[Question]? [Direct answer]." — Q&A format
-- "[Statistic]. This means [interpretation]." — data-first
+- "[Question]? [Direct answer].": Q&A format
+- "[Statistic]. This means [interpretation].": data-first
 
 ### 2. Self-Containment (25%)
 
@@ -89,7 +89,7 @@ Does the content offer something AI can only get here?
 
 ## Analysis Procedure
 
-1. **Get the content.** Web mode: WebFetch the page and extract the main content body (ignore nav, footer, sidebar). Local mode (see SKILL.md Input Modes): Read the content/template file (`*.md`, `*.mdx`, `*.html`) for the page and extract the main body. If the page's content is not in the repo — it loads from a CMS or API at runtime — report "Content not in repo — run against the live URL" and stop (standalone there is no composite); within a full sweep, exclude citability rather than scoring it 0.
+1. **Get the content.** Web mode: WebFetch the page and extract the main content body (ignore nav, footer, sidebar). Local mode (see SKILL.md Input Modes): Read the content/template file (`*.md`, `*.mdx`, `*.html`) for the page and extract the main body. If the page's content is not in the repo (it loads from a CMS or API at runtime), report "Content not in repo; run against the live URL" and stop (standalone there is no composite); within a full sweep, exclude citability rather than scoring it 0.
 
 2. **Segment into passages** at heading boundaries. Each section under a heading is one passage.
 
@@ -120,11 +120,11 @@ Does the content offer something AI can only get here?
 | 2 | ...       | ...   | ...    | ...          | ...       | ...   | ...    | ...   | ...   |
 
 ## Top 3 Most Citable Passages
-1. **[Heading]** (Score: XX) — [why it works]
+1. **[Heading]** (Score: XX): [why it works]
 2. ...
 
 ## Top 3 Weakest Passages
-1. **[Heading]** (Score: XX) — [primary issue]
+1. **[Heading]** (Score: XX): [primary issue]
 2. ...
 
 ## Rewrite Suggestions
@@ -132,10 +132,10 @@ Does the content offer something AI can only get here?
 ### Passage: [Heading of weakest passage]
 
 **Before:**
-> [Current text — first 2-3 sentences]
+> [Current text: first 2-3 sentences]
 
 **After:**
-> [Rewritten for citability — same information, better structure]
+> [Rewritten for citability: same information, better structure]
 
 **What changed:** [Specific improvements: added definition opener, replaced pronouns, added statistic]
 
@@ -151,5 +151,5 @@ Does the content offer something AI can only get here?
 
 - Score based on actual content analysis, not regex patterns. The LLM's understanding of passage quality is more accurate than keyword matching.
 - Passage length is a guideline, not a hard rule: shorter self-contained passages extract more cleanly, but a 200-word passage with perfect self-containment scores higher than a 150-word passage with pronoun dependencies.
-- Rewrite suggestions must preserve the author's voice and facts — only restructure, don't rewrite content.
-- **Local mode:** passage scoring works only on content that lives in the repo (Markdown, MDX, static HTML). If content is CMS- or API-driven it is not present locally — exclude citability and run against the live URL rather than reporting a low score. Static analysis also misses runtime-assembled passages, so treat the local score as a lower bound.
+- Rewrite suggestions must preserve the author's voice and facts; only restructure, don't rewrite content.
+- **Local mode:** passage scoring works only on content that lives in the repo (Markdown, MDX, static HTML). If content is CMS- or API-driven it is not present locally; exclude citability and run against the live URL rather than reporting a low score. Static analysis also misses runtime-assembled passages, so treat the local score as a lower bound.

@@ -1,6 +1,6 @@
 # llms.txt Analysis & Generation
 
-Analyze existing llms.txt files or generate one from scratch. llms.txt is an emerging proposal (introduced September 2024 by Jeremy Howard / Answer.AI) that guides AI systems on how to understand and cite a website. Adoption among top sites is still in the single digits — an early-mover advantage — though major AI crawlers do not yet officially honor it.
+Analyze existing llms.txt files or generate one from scratch. llms.txt is an emerging proposal (introduced September 2024 by Jeremy Howard / Answer.AI) that guides AI systems on how to understand and cite a website. Adoption among top sites is still in the single digits (an early-mover advantage), though major AI crawlers do not yet officially honor it.
 
 ## Command
 
@@ -20,7 +20,7 @@ llms.txt tells AI systems what your site IS and what content matters. It complem
 ```markdown
 # [Site Name]
 
-> [One-paragraph site description — who you are, what you do, who you serve]
+> [One-paragraph site description: who you are, what you do, who you serve]
 
 ## [Section Name]
 - [Page Title](URL): [Description of what this page contains and why it matters]
@@ -66,7 +66,7 @@ When analyzing an existing llms.txt:
 When generating a new llms.txt:
 
 1. **Discover site structure**:
-   - Web mode: fetch homepage with WebFetch — extract navigation, key sections; try sitemap via `Bash(curl -s <domain>/sitemap.xml)`
+   - Web mode: fetch homepage with WebFetch; extract navigation, key sections; try sitemap via `Bash(curl -s <domain>/sitemap.xml)`
    - Local mode (see SKILL.md Input Modes): Glob content/template files (`content/`, `src/`, `pages/`, `app/`) and Read the local `sitemap.xml` if present; derive sections from the directory structure and page front-matter
    - Identify top content categories and key pages
 
@@ -140,4 +140,4 @@ When generating a new llms.txt:
 
 - llms.txt descriptions should explain what an AI can EXTRACT from the page, not what the page IS. "Explains three pricing tiers with costs" is more useful than "Our pricing page."
 - Keep llms.txt focused (15-30 entries). Use llms-full.txt for comprehensive coverage.
-- llms.txt is not a replacement for good on-page content — it's a guide that helps AI find and prioritize your best content.
+- llms.txt is not a replacement for good on-page content; it's a guide that helps AI find and prioritize your best content.
