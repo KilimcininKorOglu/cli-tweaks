@@ -17,7 +17,7 @@ argument-hint: "[scan | fix]"
 
 Replace `time.Time` fields in hot in-memory data structures with `int64` (Unix nanoseconds by default). `time.Time` is 24 bytes and contains a `*Location` pointer; `int64` is 8 bytes and pointer-free. In large slices/maps this is a 3x reduction per field and removes one pointer per element from every GC scan.
 
-The win does not depend on project size. For an internal timestamp field, `int64` is a strictly smaller, pointer-free representation of the same instant, so this is a representation improvement, not a scale-dependent tradeoff. What scale changes is the **magnitude** of the win, and therefore its **priority** — never whether the change is correct:
+The win does not depend on project size. For an internal timestamp field, `int64` is a strictly smaller, pointer-free representation of the same instant, so this is a representation improvement, not a scale-dependent tradeoff. What scale changes is the **magnitude** of the win, and therefore its **priority**, never whether the change is correct:
 - Millions of elements turn 16 bytes/field into gigabytes and a pointer-free struct into a `noscan` GC win.
 - A **memory-constrained target** (embedded, TinyGo, small-RAM SBC or microcontroller) makes even a handful of structs matter against a fixed RAM budget.
 - A small server project gets a real but small win; the only cost is the diff churn.
@@ -29,7 +29,7 @@ The actual decision to convert is a **correctness** question, not a size questio
 ## Usage
 
 ```
-/go-time-int64          # Scan only — report candidates and savings (DEFAULT)
+/go-time-int64          # Scan only: report candidates and savings (DEFAULT)
 /go-time-int64 scan     # Same as default
 /go-time-int64 fix      # Apply the conversion from the scan
 ```
@@ -45,8 +45,8 @@ The actual decision to convert is a **correctness** question, not a size questio
 | `int64` (Unix sec)  | 8 bytes  | 0        | loses sub-second precision                     |
 
 Two independent wins:
-1. **Size** — 16 bytes saved per field per element. 100M elements × 2 timestamp fields = 3.2 GB saved.
-2. **GC** — a struct whose only pointer was `*Location` becomes pointer-free. The GC marks pointer-free spans as `noscan` and skips them entirely. This is often the larger win for GC pause time.
+1. **Size**: 16 bytes saved per field per element. 100M elements × 2 timestamp fields = 3.2 GB saved.
+2. **GC**: a struct whose only pointer was `*Location` becomes pointer-free. The GC marks pointer-free spans as `noscan` and skips them entirely. This is often the larger win for GC pause time.
 
 Real-world reference: a queue engine's priority+timestamp index went from a few million entries to hundreds of millions on a 2 GB machine after this change plus a light refactor.
 
@@ -85,7 +85,7 @@ Then classify manually using the table below. The scanner cannot know intent.
 | Config structs, singletons, request-scoped structs          | **review** | safe to convert, but on a normal-RAM target the diff churn can outweigh a one-off struct's bytes; on a memory-constrained target, convert |
 | Field where zero `time.Time{}` (year 1) is semantically used| **review** | `time.Time{}.UnixNano()` is undefined (overflow); must map to `0`|
 
-**Memory-constrained target (embedded / TinyGo / small-RAM device):** priority stops mattering; the RAM budget is fixed and small, so convert every semantically-safe internal candidate, including the one-off structs. 16 bytes off a struct that exists a handful of times still counts when total RAM is measured in KB. The GC/`noscan` argument is secondary here (TinyGo's GC differs); the size win is the point. The boundary `skip` rows (exported API/JSON/ORM structs) stay `skip` — those are correctness rules, not scale rules.
+**Memory-constrained target (embedded / TinyGo / small-RAM device):** priority stops mattering; the RAM budget is fixed and small, so convert every semantically-safe internal candidate, including the one-off structs. 16 bytes off a struct that exists a handful of times still counts when total RAM is measured in KB. The GC/`noscan` argument is secondary here (TinyGo's GC differs); the size win is the point. The boundary `skip` rows (exported API/JSON/ORM structs) stay `skip`: those are correctness rules, not scale rules.
 
 ### Phase 3: Conversion (fix)
 
@@ -94,9 +94,9 @@ same turn.
 
 #### 3.1 Choose precision once per project
 
-- **`UnixNano`** (default) — matches `time.Time` precision, valid 1678–2262. Fine for timestamps that are created "now-ish".
-- **`UnixMicro`** — if you store far-future/far-past dates, or sort against Postgres `timestamptz` (which is microsecond precision anyway).
-- **`Unix`** — only if seconds are enough and range matters.
+- **`UnixNano`** (default): matches `time.Time` precision, valid 1678–2262. Fine for timestamps that are created "now-ish".
+- **`UnixMicro`**: if you store far-future/far-past dates, or sort against Postgres `timestamptz` (which is microsecond precision anyway).
+- **`Unix`**: only if seconds are enough and range matters.
 
 Do not mix. Define a named type so the unit is explicit:
 
@@ -188,7 +188,7 @@ SELECT id, priority,
 FROM jobs ORDER BY priority, scheduled_at
 ```
 
-and scan directly into `int64` — no `pgtype.Timestamptz` allocation at all.
+and scan directly into `int64`, no `pgtype.Timestamptz` allocation at all.
 
 **JSON / API:** keep the wire type. Add a converter at the edge:
 
@@ -200,7 +200,7 @@ type JobResponse struct {
 func toResponse(j Job) JobResponse { return JobResponse{ID: j.ID, ScheduledAt: j.ScheduledAt.Time()} }
 ```
 
-Or implement `MarshalJSON`/`UnmarshalJSON` on `UnixNano` (RFC 3339) if the struct must stay shared — but prefer separate types.
+Or implement `MarshalJSON`/`UnmarshalJSON` on `UnixNano` (RFC 3339) if the struct must stay shared, but prefer separate types.
 
 **Logging:** `slog`/`zap` will print the raw int. Add `LogValue()` or format with `.Time()` in log calls.
 
@@ -213,7 +213,7 @@ go build ./... && go vet ./...
 # 2. Tests pass (cache off)
 go test -count=1 ./...
 
-# 3. Struct size and pointer count — create a throwaway size_test.go with the Write tool
+# 3. Struct size and pointer count: create a throwaway size_test.go with the Write tool
 #    (content below), run it, then delete it
 package yourpkg
 import ("testing"; "unsafe"; "reflect")

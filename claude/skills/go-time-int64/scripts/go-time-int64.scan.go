@@ -1,4 +1,4 @@
-// go-time-int64.scan.go — find time.Time / *time.Time struct fields in a Go project and
+// go-time-int64.scan.go: find time.Time / *time.Time struct fields in a Go project and
 // estimate memory / GC savings from converting them to int64.
 //
 // Usage:
@@ -281,7 +281,7 @@ func report(structs map[string]*structInfo) {
 		}
 		noscan := "no (other pointer fields remain: " + fmt.Sprint(s.otherPtrs) + ")"
 		if s.otherPtrs == 0 {
-			noscan = "YES — struct becomes pointer-free"
+			noscan = "YES (struct becomes pointer-free)"
 		}
 		fmt.Printf("[%s] %s  (%s:%d)\n", tag, s.name, s.file, s.line)
 		for _, f := range s.timeFields {
@@ -300,5 +300,5 @@ func report(structs map[string]*structInfo) {
 		fmt.Println()
 	}
 	fmt.Printf("%d struct(s) with time.Time fields, %d in hot containers.\n", len(list), totalHot)
-	fmt.Println("Heuristic only — confirm sizes with unsafe.Sizeof and classify per SKILL.md Phase 2.")
+	fmt.Println("Heuristic only. Confirm sizes with unsafe.Sizeof and classify per SKILL.md Phase 2.")
 }
