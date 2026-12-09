@@ -32,14 +32,14 @@ Rules for this skill:
 - Never invent a translation. New keys go into the base language. Other languages receive a translation only from the user or from an existing source, and every missing key is listed in the report.
 - A project with one language and no plan for a second needs no i18n. Say that and stop.
 
-## Phase 1 — Inspect the project
+## Phase 1: Inspect the project
 
 1. Find the library in use: look for `react-i18next`, `next-intl`, `vue-i18n`, `svelte-i18n`, `react-intl` in `package.json`, or `gettext` and `babel` in the Python dependencies.
 2. Find where locale files live and how they are laid out: `locales/<lang>/<namespace>.json` or `locales/<lang>.json`.
 3. Find how the active locale is chosen (URL segment, cookie, `Accept-Language` header) and where it is stored.
 4. If the project has no library, pick the one that matches the framework and ask the user to confirm the choice before you add a dependency.
 
-## Phase 2 — Scan
+## Phase 2: Scan
 
 ```bash
 python3 scripts/locale-ready.scan.py <path> [--base <lang>] [--max-text <n>]
@@ -64,7 +64,7 @@ What the scanner does not cover, so check it by hand when the project needs it:
 - `.po`, `.xliff`, YAML and other locale formats. Only JSON locale files are compared.
 - Whether a key used in code exists in the locale files. Run the project's own i18n extraction tool for that.
 
-## Phase 3 — Fix (mode `fix`)
+## Phase 3: Fix (mode `fix`)
 
 Run the scan first and keep its output. Then, for each approved candidate:
 
