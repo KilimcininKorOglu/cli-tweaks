@@ -21,7 +21,7 @@ Move write paths from row-at-a-time INSERTs to batched INSERT / `COPY FROM` behi
 ## Usage
 
 ```
-/pg-insert-perf          # Scan only — report findings and estimated gains (DEFAULT)
+/pg-insert-perf          # Scan only: report findings and estimated gains (DEFAULT)
 /pg-insert-perf scan     # Same as default
 /pg-insert-perf fix      # Implement the changes from the scan
 ```
@@ -41,12 +41,12 @@ Run `scripts/pg-insert-perf.scan.sh` from the project root, then read the flagge
 
 Identify and classify every write path:
 
-1. **Loop inserts** — `for ... { INSERT ... }` or per-item `exec`/`execute`. Highest-value target.
-2. **Per-request single inserts** — one row per HTTP request/event. Candidate for a shared buffer if volume > ~500/s.
-3. **Already batched** — multi-row VALUES, `UNNEST`, `SendBatch`, `COPY`. Leave alone; check batch size.
-4. **Pool configuration** — `MaxConns`, `max`, `pool_size`, `max_connections`. Flag > 20 per app instance without a documented reason; flag "unbounded".
-5. **`RETURNING *` usage** — if the returned row is not consumed, drop it (blocks `COPY`).
-6. **Network topology** — DB in another cloud/region adds ms per round-trip; batching matters even more there.
+1. **Loop inserts**: `for ... { INSERT ... }` or per-item `exec`/`execute`. Highest-value target.
+2. **Per-request single inserts**: one row per HTTP request/event. Candidate for a shared buffer if volume > ~500/s.
+3. **Already batched**: multi-row VALUES, `UNNEST`, `SendBatch`, `COPY`. Leave alone; check batch size.
+4. **Pool configuration**: `MaxConns`, `max`, `pool_size`, `max_connections`. Flag > 20 per app instance without a documented reason; flag "unbounded".
+5. **`RETURNING *` usage**: if the returned row is not consumed, drop it (blocks `COPY`).
+6. **Network topology**: DB in another cloud/region adds ms per round-trip; batching matters even more there.
 
 ### Phase 2: Report
 
@@ -68,7 +68,7 @@ Report pool findings separately with the recommended size (start at `min(20, 2 �
 
 #### 3.2 Buffer with backpressure (Go, pgx)
 
-Properties: flushes when the flush interval elapses **or** the buffer is full; when full, `Add` blocks — that is the backpressure. One buffer owns one connection at a time; run N buffers to use N pool connections. The channel holds up to `maxSize` rows and the in-progress `batch` up to `maxSize` more, so size memory for about `2 × maxSize × numBuffers` rows resident.
+Properties: flushes when the flush interval elapses **or** the buffer is full; when full, `Add` blocks. That is the backpressure. One buffer owns one connection at a time; run N buffers to use N pool connections. The channel holds up to `maxSize` rows and the in-progress `batch` up to `maxSize` more, so size memory for about `2 × maxSize × numBuffers` rows resident.
 
 ```go
 type Row struct{ Args []byte }
@@ -84,7 +84,7 @@ func NewBuffer(pool *pgxpool.Pool, maxSize int, interval time.Duration) *Buffer 
     return &Buffer{ch: make(chan Row, maxSize), pool: pool, maxSize: maxSize, interval: interval}
 }
 
-// Add blocks when the buffer is full — intentional backpressure.
+// Add blocks when the buffer is full (intentional backpressure).
 func (b *Buffer) Add(ctx context.Context, r Row) error {
     select {
     case b.ch <- r:
@@ -186,7 +186,7 @@ Never set the application pool near the server's `max_connections`. Connection s
 # 1. Build + tests
 <build-cmd> && <test-cmd>
 
-# 2. Throughput/latency at batch sizes 1, 10, 25, 50, 100, 500 — pick the knee.
+# 2. Throughput/latency at batch sizes 1, 10, 25, 50, 100, 500. Pick the knee.
 #    Report rows/s and p50/p99 write latency for each. Expect ~25 to saturate.
 
 # 3. Confirm pool never waits on acquire
@@ -207,9 +207,9 @@ Report before/after rows/s and latency in the same format for both.
 - NEVER raise the pool above ~20 per instance as an "optimization". More connections past the knee lowers throughput and raises latency.
 - ALWAYS bound the buffer and block on full. An unbounded buffer turns a DB slowdown into an OOM.
 - ALWAYS flush on shutdown (`ctx.Done()`); otherwise buffered rows are lost.
-- ALWAYS flush on interval even when nearly empty — a 3-row batch after 10 ms is correct; waiting for 100 rows at low traffic is a latency bug.
+- ALWAYS flush on interval even when nearly empty: a 3-row batch after 10 ms is correct; waiting for 100 rows at low traffic is a latency bug.
 - Use `COPY` only when `RETURNING` and `ON CONFLICT` are not needed. Otherwise `UNNEST`/multi-row INSERT.
-- Prefer `UNNEST` over generated `VALUES ($1),($2),...` — fixed statement text, no parameter-count limit issues (Postgres caps a single statement at 65535 bind parameters; `UNNEST` passes one array parameter and sidesteps it), plan cache friendly.
+- Prefer `UNNEST` over generated `VALUES ($1),($2),...`: fixed statement text, no parameter-count limit issues (Postgres caps a single statement at 65535 bind parameters; `UNNEST` passes one array parameter and sidesteps it), plan cache friendly.
 - Batch size: aim for the smallest size that saturates throughput (usually 25–100). Larger batches add latency without throughput.
 - One batch = one transaction. If per-row failure isolation matters, validate before buffering or split into smaller batches on error; do not silently drop the batch.
 - Do not batch across tables with FK dependencies in one COPY; order table writes within a transaction instead.

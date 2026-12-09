@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# pg-insert-perf.scan.sh — grep-based heuristics for Postgres insert anti-patterns.
+# pg-insert-perf.scan.sh: grep-based heuristics for Postgres insert anti-patterns.
 # Usage: scripts/pg-insert-perf.scan.sh [dir]   (default: .)
 set -u
 ROOT="${1:-.}"
@@ -23,7 +23,7 @@ done
 section "Already batched / COPY (leave alone, check batch size)"
 $G 'SendBatch|CopyFrom|copy_records_to_table|copy_from|cursor\.copy|copy_in|pg-copy-streams|UNNEST\(|executemany|execute_values' "$ROOT" || echo "  none"
 
-section "RETURNING * (drop if unused — blocks COPY)"
+section "RETURNING * (drop if unused, blocks COPY)"
 $G 'RETURNING[[:space:]]+\*' "$ROOT" --include='*.go' --include='*.sql' --include='*.py' --include='*.js' --include='*.ts' --include='*.rs' || echo "  none"
 
 section "Pool size configuration (flag >20 per instance or unbounded)"
@@ -33,4 +33,4 @@ section "Driver detection"
 $G 'jackc/pgx|lib/pq|database/sql|psycopg|asyncpg|sqlalchemy|require\(.pg.\)|from .pg.|postgres\.js|tokio-postgres|sqlx' "$ROOT" \
   --include='go.mod' --include='*.go' --include='requirements*.txt' --include='pyproject.toml' --include='package.json' --include='Cargo.toml' | cut -d: -f1 | sort -u || echo "  none"
 
-printf '\nHeuristic only — confirm each hit manually and classify per SKILL.md Phase 1.\n'
+printf '\nHeuristic only. Confirm each hit manually and classify per SKILL.md Phase 1.\n'
