@@ -126,7 +126,7 @@ semgrep scan --config=p/default --metrics=off .
 detekt --input . --excludes '**/build/**,**/.gradle/**' --config "$RUNDIR/complexity.detekt.yml"
 ktlint '**/*.kt' '**/*.kts' '!**/build/**'
 ```
-Expect passing tests and build, no real runtime CVE left, semgrep 0, an empty
+Expect passing tests and build, no open runtime CVE left, semgrep 0, an empty
 complexity gate, and no remaining finding the user agreed to fix. Keep every
 helper tool this run installed with Homebrew and the dependency-check database;
 never uninstall or delete them. Name the tools the run added in the report.

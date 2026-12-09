@@ -41,6 +41,6 @@ Quality   — detekt: L issues   complexity: X over limit   ktlint: S violations
 - [<id>] <file>:<line> [<severity>] — <message>
 
 ## Verdict
-Security: <🟢 green ONLY if 0 real runtime CVEs AND semgrep 0 AND no wrapper or version finding | 🔴 red: list fixes — and state what had no coverage>
+Security: <🟢 green ONLY if 0 open runtime CVEs (a CPE false positive stays open until a suppression closes it) AND semgrep 0 AND no wrapper or version finding | 🔴 red: list fixes — and state what had no coverage>
 Quality:  <🟢 green ONLY if detekt 0 AND complexity 0 AND ktlint 0 | 🟡 yellow: L lint, X over limit, S style>
 ```
