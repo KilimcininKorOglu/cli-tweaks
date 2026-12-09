@@ -51,7 +51,7 @@ If the argument doesn't match any catalog name, treat it as a file path and read
 
 ## Procedure
 
-1. **Resolve path** — catalog name → file path, or use provided path directly.
+1. **Resolve path**: catalog name → file path, or use provided path directly.
 
 2. **Read the file** using the Read tool. If the file doesn't exist:
    - For catalog names: "Design system '[name]' not found in catalog. Use `/design-ref list` to see available systems or `/design-ref generate <url>` to create one."
@@ -72,7 +72,7 @@ If the argument doesn't match any catalog name, treat it as a file path and read
 | Text       | [name] | [hex] |
 | Accent     | [name] | [hex] |
 
-**Typography:** [Primary font family] — [base size]
+**Typography:** [Primary font family], [base size]
 
 **Spacing:** [Base unit]px scale
 

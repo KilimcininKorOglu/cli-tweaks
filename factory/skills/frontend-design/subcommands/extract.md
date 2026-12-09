@@ -17,10 +17,10 @@ Identify reusable components, design tokens, and patterns in the codebase, then 
 - Read its structure: component organization, naming conventions, token files (if any), import/export patterns.
 - **CRITICAL**: If no design system exists, ASK the user for preferred location and structure before creating one. Do not create silently.
 - In the target area, identify:
-  - **Repeated components** — same UI used 3+ times (buttons, cards, inputs, modals, etc.)
-  - **Hard-coded values** — colors, spacing, typography, shadows that should be tokens
-  - **Inconsistent variations** — multiple implementations of the same concept
-  - **Reusable patterns** — layout, composition, and interaction patterns worth systematizing
+  - **Repeated components**: same UI used 3+ times (buttons, cards, inputs, modals, etc.)
+  - **Hard-coded values**: colors, spacing, typography, shadows that should be tokens
+  - **Inconsistent variations**: multiple implementations of the same concept
+  - **Reusable patterns**: layout, composition, and interaction patterns worth systematizing
 
 ### 2. Assess
 
@@ -35,13 +35,13 @@ Reject one-off, context-specific implementations.
 ### 3. Plan
 
 Present a concrete extraction plan to the user before writing code:
-- **Components to extract** — list with proposed names and props API
-- **Tokens to create** — primitive vs semantic, with naming hierarchy
-- **Variants** — what each component must support
-- **Naming conventions** — match existing design system patterns exactly
-- **Migration path** — how existing call sites will be updated
+- **Components to extract**: list with proposed names and props API
+- **Tokens to create**: primitive vs semantic, with naming hierarchy
+- **Variants**: what each component must support
+- **Naming conventions**: match existing design system patterns exactly
+- **Migration path**: how existing call sites will be updated
 
-Wait for approval. Design systems grow incrementally — extract what is clearly reusable now, not what might be reusable someday.
+Wait for approval. Design systems grow incrementally. Extract what is clearly reusable now, not what might be reusable someday.
 
 ### 4. Extract & Enrich
 
@@ -50,13 +50,13 @@ Build the new shared versions with:
 - **Components**:
   - Clear props API with sensible defaults
   - Proper variants (size, intent, state)
-  - Accessibility built in — ARIA, keyboard navigation, focus management
+  - Accessibility built in: ARIA, keyboard navigation, focus management
   - TypeScript types and JSDoc / prop documentation
   - Usage examples
 - **Tokens**:
   - Clear naming distinction between primitive (`color.blue.500`) and semantic (`color.action.primary`)
   - Documented when-to-use guidance
-  - Tokens should carry semantic meaning — do not tokenize every literal
+  - Tokens should carry semantic meaning; do not tokenize every literal
 - **Patterns**:
   - When to use, code example, variations and combinations
 
@@ -65,7 +65,7 @@ Build the new shared versions with:
 - Find every existing instance of the patterns just extracted
 - Replace each call site with the new shared version
 - Verify visual and functional parity
-- Delete the old implementations — no dead code left behind
+- Delete the old implementations, no dead code left behind
 
 ### 6. Document
 

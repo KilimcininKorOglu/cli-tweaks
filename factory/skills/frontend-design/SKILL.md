@@ -34,7 +34,7 @@ For subcommand routing:
 
 ### Path B: Build frontend (default)
 
-If no subcommand — build distinctive frontend code following the Design Guidelines below.
+If no subcommand, build distinctive frontend code following the Design Guidelines below.
 
 If a design system was loaded via Path A earlier in this conversation, use those
 tokens (colors, fonts, spacing, components). Otherwise, make bold creative choices.
@@ -51,7 +51,7 @@ Before coding, understand the context and commit to a BOLD aesthetic direction:
 - **Constraints**: Technical requirements (framework, performance, accessibility).
 - **Differentiation**: What makes this UNFORGETTABLE? What's the one thing someone will remember?
 
-Choose a clear conceptual direction and execute it with precision. Bold maximalism and refined minimalism both work — the key is intentionality, not intensity.
+Choose a clear conceptual direction and execute it with precision. Bold maximalism and refined minimalism both work. The key is intentionality, not intensity.
 
 Then implement working code (HTML/CSS/JS, React, Vue, etc.) that is:
 - Production-grade and functional
@@ -72,9 +72,9 @@ Then implement working code (HTML/CSS/JS, React, Vue, etc.) that is:
 - Generic AI aesthetics: overused fonts (Inter, Roboto, Arial), predictable layouts, and these default styles: a cream background, italic accent words in headlines, numbered "01/02/03" section labels, monospace labels, pill-shaped buttons
 - Cookie-cutter design that lacks context-specific character
 - Same choices across generations (vary themes, fonts, aesthetics every time)
-- Holding back — show what can truly be created when committing fully to a distinctive vision
-- Gradients of any kind — no linear, radial, or mesh gradients anywhere
-- Unnecessary hover effects — only add hover states when they serve a clear functional purpose
+- Holding back: show what can truly be created when committing fully to a distinctive vision
+- Gradients of any kind: no linear, radial, or mesh gradients anywhere
+- Unnecessary hover effects: only add hover states when they serve a clear functional purpose
 
 ### Implementation
 
