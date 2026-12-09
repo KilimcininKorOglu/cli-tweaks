@@ -44,20 +44,20 @@ Scan the entire Go project for security AND code-quality problems and produce a
 full report. Runs four complementary tools by default:
 
 Security:
-- **govulncheck** (`golang.org/x/vuln/cmd/govulncheck`) — known CVEs from the Go
+- **govulncheck** (`golang.org/x/vuln/cmd/govulncheck`): known CVEs from the Go
   vulnerability database (https://pkg.go.dev/vuln), stdlib and dependencies.
-- **gosec** (`github.com/securego/gosec/v2/cmd/gosec`) — static analysis for
+- **gosec** (`github.com/securego/gosec/v2/cmd/gosec`): static analysis for
   insecure code patterns (injection, weak crypto, unhandled errors, taint).
 
 Code quality:
-- **golangci-lint** (`github.com/golangci/golangci-lint/v2`) — aggregated linters
+- **golangci-lint** (`github.com/golangci/golangci-lint/v2`): aggregated linters
   (errcheck, unused, staticcheck, etc.); honors any `.golangci.*` config.
-- **modernize** (`golang.org/x/tools/go/analysis/passes/modernize`) — flags
+- **modernize** (`golang.org/x/tools/go/analysis/passes/modernize`): flags
   outdated idioms replaceable with modern Go equivalents.
-- **gocyclo** (`github.com/fzipp/gocyclo`) — the cyclomatic complexity gate; every
+- **gocyclo** (`github.com/fzipp/gocyclo`): the cyclomatic complexity gate; every
   function must stay at or below 10.
 
-**Default behavior is `scan`** — run ALL FOUR tools plus the gocyclo gate and report every finding.
+**Default behavior is `scan`**: run ALL FOUR tools plus the gocyclo gate and report every finding.
 `fix` additionally proposes and (with confirmation) applies remediation.
 
 ## Key facts you must not forget
@@ -66,7 +66,7 @@ Code quality:
 that builds the code**, NOT the `go` directive in `go.mod`. A stdlib finding
 usually means "the toolchain building this project is older than the patched
 release." Fix stdlib CVEs by raising the Go line in EVERY place that declares it
-— `go.mod`, `Dockerfile`, every CI workflow, and `.goreleaser.y*ml` — never by
+(`go.mod`, `Dockerfile`, every CI workflow, and `.goreleaser.y*ml`), never by
 editing project code; a stale `release.yml` ships CVE-carrying binaries even when
 `ci.yml` is green. Third-party module CVEs are fixed by upgrading the dependency.
 
@@ -78,22 +78,22 @@ which downloads and compiles with the **`go.mod` floor**, so the shipped binary
 carries every CVE fixed after that floor. `go-version-file: go.mod` resolves to
 that floor too, and a pinned `go-version: "1.22"` still auto-upgrades to the
 floor. Never trust a green scan whose `go version` differs from the `go.mod`
-floor — always scan pinned to the floor as well (see Step 1 and Prove the fix).
+floor; always scan pinned to the floor as well (see Step 1 and Prove the fix).
 
 **gosec** flags insecure code patterns. It runs taint analysis (v2.28+): G705
-(XSS — escape client-controlled data reflected into HTML) and G706 (log
-injection — strip CR/LF+control chars from client-controlled values before
+(XSS: escape client-controlled data reflected into HTML) and G706 (log
+injection: strip CR/LF+control chars from client-controlled values before
 logging). gosec recognizes stdlib sanitizers like `html.EscapeString` but NOT
-custom sanitizer funcs — for a proven-safe custom-sanitized line, annotate with
+custom sanitizer funcs. For a proven-safe custom-sanitized line, annotate with
 `// #nosec <RULE>` plus a justification comment rather than disabling the rule
-globally. In CI, pin gosec/govulncheck to fixed versions, never `@latest` — new
+globally. In CI, pin gosec/govulncheck to fixed versions, never `@latest`; new
 rule releases silently break pipelines. For ad-hoc LOCAL scans `@latest` is fine
 (and is the only option for modernize, which ships no stable binary); if the
 project's CI pins tool versions, match them locally so results agree.
 
 **Security vs quality are separate tiers.** Security findings (govulncheck,
 gosec) always rank above code-quality findings (golangci-lint, modernize). A
-lint or modernize hit never blocks on its own the way a called CVE does — report
+lint or modernize hit never blocks on its own the way a called CVE does. Report
 both, but never let quality noise bury a real vulnerability. modernize suggestions
 are optional idiom upgrades; apply them only in `fix` mode and only when they do
 not change behavior.
@@ -113,11 +113,11 @@ Verify this is a Go project and the tool is available.
 
 1. Confirm a `go.mod` exists at the repo root (or find it):
    ```bash
-   test -f go.mod && head -5 go.mod || echo "NO go.mod — not a Go project"
+   test -f go.mod && head -5 go.mod || echo "NO go.mod: not a Go project"
    ```
    If there is no `go.mod`, STOP and tell the user this is not a Go module.
 
-2. Record the building toolchain version — findings hinge on it:
+2. Record the building toolchain version; findings hinge on it:
    ```bash
    go version
    ```
@@ -132,11 +132,11 @@ Verify this is a Go project and the tool is available.
    rg -n -i --hidden 'go-version"?:|golang:[0-9]|GO_VERSION|GOTOOLCHAIN|golang\.org/dl/go' \
      -g '*.yml' -g '*.yaml' -g 'Dockerfile*' -g '*.Dockerfile' -g 'Makefile*' -g '*.mk' .
    ```
-   Flag any source whose Go version differs from the `go.mod` floor —
+   Flag any source whose Go version differs from the `go.mod` floor:
    `Dockerfile` base images, `go-version` / `go-version-file` in every workflow
    (`ci`, `release`, etc., not just one), `.goreleaser.y*ml`, `Makefile` build
    images, and container/CI configs. If `go version` (step 2) is NEWER than the
-   `go.mod` floor, a plain local scan is a false negative — you MUST also scan
+   `go.mod` floor, a plain local scan is a false negative; you MUST also scan
    pinned to the floor (Step 2, and Prove the fix). Prefer `go-version-file:
    go.mod` so CI cannot drift from the floor.
 
@@ -206,11 +206,11 @@ echo "over-limit functions: $(wc -l < "$RUNDIR/gocyclo.txt" | tr -d ' ')"
 Before classifying, confirm the report belongs to THIS module. The scan scope is
 whatever `go list ./...` prints; every gosec finding's file path MUST fall under
 the current repo root. If a path points outside it (a sibling project, a stale
-file), discard that finding and re-run gosec into a fresh `$RUNDIR` — never
+file), discard that finding and re-run gosec into a fresh `$RUNDIR`. Never
 report another project's issues as this one's.
 
 If step 3 showed `go version` differs from the `go.mod` floor (typically local
-is newer), ALSO run govulncheck pinned to the floor — this is what CI/release
+is newer), ALSO run govulncheck pinned to the floor; this is what CI/release
 actually build, and the authoritative security result:
 ```bash
 FLOOR=$(awk '/^go /{print $2; exit}' go.mod)
@@ -225,15 +225,15 @@ Notes:
 - `./...` covers all packages, including `cmd/` and `internal/`.
 - Exit codes: govulncheck `3` = CVE in **called** code; gosec `1` = issues;
   golangci-lint `1` = issues; modernize `3` = suggestions. `0` = clean for all.
-  None of these are tool errors — parse the findings.
+  None of these are tool errors; parse the findings.
 - If govulncheck errors because the toolchain is too old for the vuln DB, note
-  it and continue — the DB still resolves.
+  it and continue; the DB still resolves.
 - golangci-lint honors a repo `.golangci.*` config if present; otherwise it uses
   its defaults. Note which applied in the report.
 
 ## Step 3: Classify every finding
 
-**govulncheck** — for each CVE extract:
+**govulncheck**: for each CVE extract:
 - **ID** (e.g. `GO-2026-5856`) and its `pkg.go.dev/vuln/<ID>` link.
 - **Package** and whether it is **Standard library** or a third-party module.
 - **Found in** version and **Fixed in** version.
@@ -241,40 +241,40 @@ Notes:
   reaches ("Your code is affected") from ones only present in required modules
   ("found in modules you require, but your code doesn't appear to call these").
 
-**gosec** — for each finding extract:
+**gosec**: for each finding extract:
 - **Rule** (e.g. `G404`, `G705`) and **CWE**, file:line, code snippet.
 - **Severity** (HIGH/MEDIUM/LOW) and **Confidence** (HIGH/MEDIUM/LOW).
 - Judge whether it is a real risk or a **false positive** (e.g. taint that is
   already sanitized, or an operator-controlled value gosec cannot prove safe).
 
-**golangci-lint** — for each finding extract file:line, the **linter name**
+**golangci-lint**: for each finding extract file:line, the **linter name**
 (e.g. `errcheck`, `staticcheck`, `unused`) and the message.
 
-**modernize** — for each suggestion extract file:line and the modern idiom it
+**modernize**: for each suggestion extract file:line and the modern idiom it
 proposes (e.g. "Ranging over SplitSeq is more efficient"). These are optional
 improvements, not defects.
 
-**gocyclo** — for each line extract the complexity number, the package, the
+**gocyclo**: for each line extract the complexity number, the package, the
 function name, and file:line. Every line is a function over the limit of 10.
 Unlike modernize this is NOT optional: the limit is a project rule, and a
 function above it must be refactored into smaller single-responsibility
 functions, never suppressed and never given a raised threshold.
 
 Rank all findings by severity for action (security tier first, always):
-1. **Called stdlib CVE** — highest; fix by bumping the Go toolchain.
-2. **Go version drift** — a release, container or CI path declares a version
+1. **Called stdlib CVE**: highest; fix by bumping the Go toolchain.
+2. **Go version drift**: a release, container or CI path declares a version
    other than the module floor; fix by raising every declaring location. Ranked
    here because it is how a stdlib CVE reaches production while the local scan
    reads clean.
-3. **Called third-party CVE** — fix by upgrading the module.
-4. **gosec HIGH/MEDIUM real finding** — fix in code.
-5. **gosec LOW / false positive** — sanitize if cheap, else annotate `#nosec`.
-6. **Imported-only CVE** (not called) — note but not urgent.
-7. **golangci-lint issue** — quality; fix in code (correctness linters first).
-8. **Function over the complexity limit (gocyclo > 10)** — quality; refactor into
+3. **Called third-party CVE**: fix by upgrading the module.
+4. **gosec HIGH/MEDIUM real finding**: fix in code.
+5. **gosec LOW / false positive**: sanitize if cheap, else annotate `#nosec`.
+6. **Imported-only CVE** (not called): note but not urgent.
+7. **golangci-lint issue**: quality; fix in code (correctness linters first).
+8. **Function over the complexity limit (gocyclo > 10)**: quality; refactor into
    smaller functions. Ranked above modernize because it is a limit, not a
    suggestion.
-9. **modernize suggestion** — lowest; optional idiom upgrade, behavior-preserving.
+9. **modernize suggestion**: lowest; optional idiom upgrade, behavior-preserving.
 
 ## Step 4: Produce the report
 
@@ -284,7 +284,7 @@ shape exactly.
 
 **Verdict rule:** Quality is 🟢 green ONLY when golangci-lint, gocyclo AND
 modernize all report zero. Any modernize suggestion (or any lint issue) means quality is NOT
-clean — mark it 🟡 yellow and list the outstanding items. Never call a tier green
+clean; mark it 🟡 yellow and list the outstanding items. Never call a tier green
 while it still has open findings, however minor.
 
 For `report` mode, also write this to `VULN-REPORT.md` (or append to an
@@ -302,18 +302,18 @@ decision the run genuinely needs from the user still ends the turn.
 The fix is a toolchain bump, not a code change. Find the highest "Fixed in"
 across all stdlib findings and raise the Go line everywhere the Step 1 inventory
 found it:
-- `go.mod` — the `go X.Y.Z` directive (the floor CI/release resolve to)
-- `Dockerfile` — `FROM golang:X.Y-alpine@sha256:...` (fetch the new digest)
-- CI workflows — `go-version` in EVERY `.github/workflows/*.y*ml` (ci, release,
+- `go.mod`: the `go X.Y.Z` directive (the floor CI/release resolve to)
+- `Dockerfile`: `FROM golang:X.Y-alpine@sha256:...` (fetch the new digest)
+- CI workflows: `go-version` in EVERY `.github/workflows/*.y*ml` (ci, release,
   and any other), not just one; prefer `go-version-file: go.mod` so they track
   the floor automatically and cannot drift
-- `GOTOOLCHAIN` — every workflow step that sets it; replace the literal with
+- `GOTOOLCHAIN`: every workflow step that sets it; replace the literal with
   `GOTOOLCHAIN: local` next to a `go-version-file: go.mod` setup step rather
   than writing the new patch, so the pin tracks the floor and cannot drift
   below it on the next bump
-- `Makefile` / `*.mk` — the `golang:X.Y` image a local gate runs in
+- `Makefile` / `*.mk`: the `golang:X.Y` image a local gate runs in
 - `.goreleaser.y*ml` and any other container/CI config with a pinned Go version
-Keep every source on the same Go line — a stale `release.yml` ships CVE-carrying
+Keep every source on the same Go line; a stale `release.yml` ships CVE-carrying
 binaries even when `ci.yml` is green, and a stale `GOTOOLCHAIN` stops the job
 building at all.
 
@@ -352,13 +352,13 @@ until it prints nothing.
 ### modernize suggestions
 Apply ONLY when behavior-preserving and the user wants the idiom upgrade (e.g.
 `strings.SplitSeq` for range loops, `min`/`max` builtins, `slices`/`maps`
-helpers). These are optional — skip if they conflict with the project's minimum
+helpers). These are optional; skip if they conflict with the project's minimum
 Go version. Re-run the analyzer to confirm.
 
 ### Prove the fix
 The local toolchain rarely equals the new floor: it may lag (a local scan flags
-CVEs CI already fixes — false positive) or lead (a clean local scan hides CVEs
-the floor still ships — false negative). Either way, prove the fix pinned to the
+CVEs CI already fixes: false positive) or lead (a clean local scan hides CVEs
+the floor still ships: false negative). Either way, prove the fix pinned to the
 **exact new floor**, which is what CI/release build:
 ```bash
 go install golang.org/dl/go<X.Y.Z>@latest && go<X.Y.Z> download
@@ -391,7 +391,7 @@ report.
 - Keep security and code-quality findings in SEPARATE tiers in the report;
   security always ranks first. Never let lint/modernize noise bury a real CVE.
 - Report EVERY finding from all four tools, including imported-only CVEs, gosec
-  LOW issues, and modernize suggestions — do not silently drop anything.
+  LOW issues, and modernize suggestions; do not silently drop anything.
 - modernize suggestions are optional and behavior-preserving; apply only in
   `fix` mode with user agreement, never treat them as blocking defects.
 - Report the building toolchain version in every report; stdlib findings are
@@ -403,7 +403,7 @@ report.
 - Treat a `GOTOOLCHAIN` literal as drift on sight; it names a Go version, it
   matches none of the other inventory patterns, and a value below the floor
   fails the job on every push instead of shipping a vulnerable binary.
-- Never "fix" a stdlib CVE by editing project code — it is always a toolchain
+- Never "fix" a stdlib CVE by editing project code; it is always a toolchain
   bump; raise the Go line in EVERY source that declares it, not just go.mod.
 - For gosec false positives, prefer a real sanitizer/validator; use a
   line-scoped `// #nosec <RULE>` with justification only when the code is proven
