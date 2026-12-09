@@ -19,7 +19,7 @@ argument-hint: "[flowchart | sequence | er | class | state | c4 | gantt | journe
 
 Turns a description of a process, a data model or an architecture into Mermaid source that renders in markdown viewers. The argument names the diagram type and the subject. Without a type, choose one in Phase 1.
 
-## Phase 1 — Choose the type from the question
+## Phase 1: Choose the type from the question
 
 A diagram answers one question. Name the question first, then pick the type.
 
@@ -36,7 +36,7 @@ A diagram answers one question. Name the question first, then pick the type.
 
 If one diagram needs two questions answered, draw two diagrams. A diagram with more than about twenty nodes answers neither question well. Split it by level (context, container, component) or by phase.
 
-## Phase 2 — Write the source
+## Phase 2: Write the source
 
 Rules for every type:
 
@@ -227,7 +227,7 @@ journey
 
 Each step has a score from 1 (bad) to 5 (good) and one or more actors.
 
-## Phase 3 — Style through frontmatter config
+## Phase 3: Style through frontmatter config
 
 Set the theme in a frontmatter block at the top of the fence. The older `%%{init: ...}%%` directive is replaced by this form. Only the `base` theme accepts custom variables.
 
@@ -251,7 +251,7 @@ flowchart LR
 - Check a styled diagram in a light and a dark page. Variables that set a light fill usually need a dark text color to stay readable in both.
 - Use flat colors. Do not add gradients.
 
-## Phase 4 — Verify before you report
+## Phase 4: Verify before you report
 
 Every block must pass a parse check before you report it as done. A diagram that was only read through by eye has not been checked.
 
