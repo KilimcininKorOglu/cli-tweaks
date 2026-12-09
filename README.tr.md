@@ -305,6 +305,22 @@ Masaüstü bildirimleri `settings.json` dosyanızda özellik bazında yapıland�
 
 Her key JSON `true` olmalıdır. `"false"` metni dahil başka her değer özelliği kapalı bırakır ve stderr'e bildirilir.
 
+### Güvenlik Hook'larını Kapatma
+
+`git-protect.py` ve `bash-search-guard.py` varsayılan olarak açıktır. Birini kapatmak için `settings.json` dosyanızda ilgili key'i `false` yapın:
+
+```json
+{
+  "hookProtectGitignore": false,
+  "hookBlockBashSearch": false
+}
+```
+
+- `hookProtectGitignore`: `git-protect.py` hook'unu açar veya kapatır (varsayılan: `true`)
+- `hookBlockBashSearch`: `bash-search-guard.py` hook'unu açar veya kapatır (varsayılan: `true`)
+
+Key yoksa hook açık kalır. JSON `true` veya `false` dışındaki her değer de hook'u açık bırakır ve stderr'e bildirilir.
+
 ## Gereksinimler
 
 - Python 3.9+ (Factory Droid ve Claude Code hook'ları)

@@ -304,6 +304,22 @@ Desktop notifications are configured per-feature in your `settings.json`:
 
 Each key must be JSON `true`. Any other value, including the string `"false"`, leaves the feature off and is reported on stderr.
 
+### Turning Off the Safety Hooks
+
+`git-protect.py` and `bash-search-guard.py` are on by default. Set a key to `false` in your `settings.json` to turn one off:
+
+```json
+{
+  "hookProtectGitignore": false,
+  "hookBlockBashSearch": false
+}
+```
+
+- `hookProtectGitignore`: Turns `git-protect.py` on or off (default: `true`)
+- `hookBlockBashSearch`: Turns `bash-search-guard.py` on or off (default: `true`)
+
+A missing key leaves the hook on. Any value other than JSON `true` or `false` also leaves it on and is reported on stderr.
+
 ## Requirements
 
 - Python 3.9+ (Factory Droid and Claude Code hooks)
