@@ -87,7 +87,7 @@ proje belleğini artık enjekte etmez ve kaydetmez.
 | Alt komut             | Komut                             | Açıklama                                                         |
 |-----------------------|-----------------------------------|------------------------------------------------------------------|
 | `api-audit`           | `/bug-report api-audit`           | API performans, dayanıklılık, sözleşme ve yaşam döngüsü denetimi |
-| `cache-audit`         | `/bug-report cache-audit`         | Önbellek stratejisi, tutarlılık ve Redis/güvenlik denetimi       |
+| `cache-audit`         | `/bug-report cache-audit`         | Cache stratejisi, tutarlılık ve Redis/güvenlik denetimi          |
 | `disaster-recovery`   | `/bug-report disaster-recovery`   | Felaket kurtarma ve iş sürekliliği hazırlık denetimi             |
 | `error-review`        | `/bug-report error-review`        | Hata mesajı kalitesi, bilgi sızıntısı ve fallback denetimi       |
 | `feature-flags-audit` | `/bug-report feature-flags-audit` | Feature flag hijyeni, rollout güvenliği ve deney denetimi        |
@@ -121,13 +121,13 @@ proje belleğini artık enjekte etmez ve kaydetmez.
 | `ssti`                 | `/bug-report ssti`                 | Sunucu taraflı şablon enjeksiyonu tespiti                           |
 | `path-traversal`       | `/bug-report path-traversal`       | Path traversal ve dizin geçişi tespiti                              |
 | `graphql`              | `/bug-report graphql`              | GraphQL enjeksiyon ve kötüye kullanım tespiti                       |
-| `hardcoded-secrets`    | `/bug-report hardcoded-secrets`    | Sabit kodlanmış API anahtarı, token ve şifre tespiti                |
+| `hardcoded-secrets`    | `/bug-report hardcoded-secrets`    | Sabit kodlanmış API key'i, token ve şifre tespiti                   |
 | `cors`                 | `/bug-report cors`                 | CORS yanlış yapılandırma ve cross-origin saldırı tespiti            |
 | `open-redirect`        | `/bug-report open-redirect`        | Açık yönlendirme ve URL manipülasyonu tespiti                       |
 | `nosqli`               | `/bug-report nosqli`               | NoSQL injection (MongoDB, Redis, Elasticsearch) tespiti             |
 | `dependency-audit`     | `/bug-report dependency-audit`     | Tedarik zinciri güvenliği, CVE ve typosquatting denetimi            |
 | `data-exposure`        | `/bug-report data-exposure`        | Log, hata ve API yanıtlarında hassas veri sızıntısı                 |
-| `crypto`               | `/bug-report crypto`               | Zayıf şifreleme algoritması ve sabit anahtar tespiti                |
+| `crypto`               | `/bug-report crypto`               | Zayıf şifreleme algoritması ve sabit key tespiti                    |
 | `ci-cd`                | `/bug-report ci-cd`                | CI/CD pipeline güvenliği (GitHub Actions, GitLab CI)                |
 | `docker`               | `/bug-report docker`               | Konteyner güvenliği (Dockerfile, docker-compose)                    |
 | `rate-limiting`        | `/bug-report rate-limiting`        | Hız sınırlama ve brute force koruması denetimi                      |
@@ -303,7 +303,7 @@ Masaüstü bildirimleri `settings.json` dosyanızda özellik bazında yapıland�
 - `hookNotifyAskUser`: Soru cevap beklerken bildirim (varsayılan: `false`)
 - `hookNotifyStop`: Turn bittiğinde veya hatayla sonlandığında bildirim (varsayılan: `false`)
 
-Her anahtar JSON `true` olmalıdır. `"false"` metni dahil başka her değer özelliği kapalı bırakır ve stderr'e bildirilir.
+Her key JSON `true` olmalıdır. `"false"` metni dahil başka her değer özelliği kapalı bırakır ve stderr'e bildirilir.
 
 ## Gereksinimler
 
