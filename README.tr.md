@@ -264,7 +264,7 @@ Bellek sistemi, ajana oturumlar arası kalıcı ve projeye özel bir bellek sağ
 
 ### Sıkıştırma Sonrası Yeniden Enjeksiyon
 
-Bağlam penceresi sıkıştırıldığında AGENTS.md veya CLAUDE.md talimatları ve proje belleği kaybolur. Compact hook'ları sıkıştırma olaylarını tespit eder ve hem talimat dosyalarını hem de belleği yeniden enjekte ederek bağlamınızı canlı tutar.
+Bağlam penceresi sıkıştırıldığında AGENTS.md veya CLAUDE.md talimatları kaybolur. Sıkıştırmadan sonra `compact-reinject.py` proje talimat dosyasını, `session-start.py` ise global talimat dosyalarını yeniden enjekte eder. Proje belleğini bu hook'lar değil, `memory-save` plugin'i yeniden yükler.
 
 ### Commit Skill'i
 

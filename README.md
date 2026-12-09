@@ -263,7 +263,7 @@ The memory system gives your agent persistent, project-scoped memory across sess
 
 ### Compaction Re-injection
 
-When the context window gets compacted, your AGENTS.md or CLAUDE.md instructions and project memory are lost. The compact hooks detect compaction events and re-inject both instruction files and memory, keeping your context alive.
+When the context window gets compacted, your AGENTS.md or CLAUDE.md instructions are lost. After compaction, `compact-reinject.py` re-injects the project instruction file and `session-start.py` re-injects the global instruction files. Project memory is reloaded by the `memory-save` plugin, not by these hooks.
 
 ### Commit Skill
 
