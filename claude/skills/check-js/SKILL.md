@@ -45,18 +45,18 @@ problems and produce a full report. Runs four complementary tools by default:
 
 Security:
 - **package manager audit** (`npm audit` / `pnpm audit` / `yarn npm audit` /
-  `bun audit`) — known CVEs from the GitHub Advisory Database, resolved against
+  `bun audit`): known CVEs from the GitHub Advisory Database, resolved against
   the lockfile.
-- **semgrep** (`semgrep --config auto`) — static analysis for insecure code
+- **semgrep** (`semgrep --config auto`): static analysis for insecure code
   patterns (injection, XSS, hardcoded secrets, unsafe deserialization, taint).
 
 Code quality:
-- **ESLint** (`eslint`) — the project's configured linter; honors flat config
+- **ESLint** (`eslint`): the project's configured linter; honors flat config
   (`eslint.config.*`) or legacy `.eslintrc.*`.
-- **knip** (`knip`) — dead code, unused exports, unused files, and unused or
+- **knip** (`knip`): dead code, unused exports, unused files, and unused or
   undeclared dependencies; the modernization/hygiene tier.
 
-**Default behavior is `scan`** — run ALL FOUR tools and report every finding.
+**Default behavior is `scan`**: run ALL FOUR tools and report every finding.
 `fix` additionally proposes and (with confirmation) applies remediation.
 
 ## Key facts you must not forget
@@ -75,7 +75,7 @@ result.
 cannot tell whether your code reaches the vulnerable function, so every advisory
 in the tree looks "affected". Never downgrade a finding to "probably unreachable"
 on your own judgement. Report it, and use `npm ls <pkg>` / `pnpm why <pkg>` to
-show which dependency pulls it in — the fix usually belongs to the intermediate
+show which dependency pulls it in; the fix usually belongs to the intermediate
 package, not yours.
 
 **`npm audit fix --force` is destructive.** It installs semver-major upgrades to
@@ -107,14 +107,14 @@ exists but fails to load is a tool error. Report which config actually applied.
 
 **Security vs quality are separate tiers.** Security findings (audit, semgrep)
 always rank above code-quality findings (ESLint, knip). A style lint never blocks
-the way a CVE does — report both, but never let quality noise bury a real
+the way a CVE does. Report both, but never let quality noise bury a real
 vulnerability. knip findings are hygiene, not defects; apply them only in `fix`
 mode and only when removal is proven safe.
 
 **knip's default confidence is not proof.** Dynamic imports, framework
 conventions (route files, config files loaded by name), and plugin entry points
 routinely look "unused" to static analysis. NEVER delete a file or export on
-knip's word alone — verify each one, and prefer configuring knip's entry points
+knip's word alone; verify each one, and prefer configuring knip's entry points
 over deleting something the framework loads reflectively.
 
 ## Usage
@@ -133,13 +133,13 @@ are available.
 
 1. Confirm a `package.json` exists at the repo root (or find it):
    ```bash
-   test -f package.json && head -20 package.json || echo "NO package.json — not a JS project"
+   test -f package.json && head -20 package.json || echo "NO package.json: not a JS project"
    ```
    If there is no `package.json`, STOP and tell the user this is not a
-   JavaScript/TypeScript project. Note whether it declares `workspaces` — that
+   JavaScript/TypeScript project. Note whether it declares `workspaces`; that
    decides scan scope.
 
-2. Detect the package manager from the lockfile — never guess:
+2. Detect the package manager from the lockfile; never guess:
    ```bash
    ls -1 package-lock.json pnpm-lock.yaml yarn.lock bun.lockb bun.lock 2>/dev/null
    rg '"packageManager"' package.json
@@ -150,7 +150,7 @@ are available.
    label every advisory that follows as coming from a freshly resolved tree
    rather than the committed one.
 
-3. Record the runtime and manager versions — findings hinge on them:
+3. Record the runtime and manager versions; findings hinge on them:
    ```bash
    node --version && npm --version
    ```
@@ -165,7 +165,7 @@ are available.
    rg -n -i --hidden 'node-version"?:|node:[0-9]|NODE_VERSION' \
      -g '*.yml' -g '*.yaml' -g 'Dockerfile*' -g '*.Dockerfile' .
    ```
-   Flag any source whose Node version differs from the `engines` floor —
+   Flag any source whose Node version differs from the `engines` floor:
    `Dockerfile` base images, `node-version` in EVERY workflow (`ci`, `release`,
    etc., not just one), and container/CI configs. An end-of-life Node major is
    itself a security finding: it stops receiving patches.
@@ -179,7 +179,7 @@ are available.
 5. Ensure all four tools are available; install whichever is missing:
    ```bash
    command -v semgrep >/dev/null 2>&1 || brew install semgrep   # Homebrew Python rejects pip --user (PEP 668)
-   npx --yes eslint --version >/dev/null 2>&1 || echo "eslint not resolvable — check devDependencies"
+   npx --yes eslint --version >/dev/null 2>&1 || echo "eslint not resolvable: check devDependencies"
    npx --yes knip --version   >/dev/null 2>&1 || echo "knip will be fetched by npx"
    # the audit ships with the package manager; no install needed
    ```
@@ -218,7 +218,7 @@ npx knip ; echo "knip exit: $?"                         # exit 1 if issues
 npx knip --reporter json > "$RUNDIR/knip.json" 2>/dev/null
 
 # Cyclomatic complexity gate: every function must stay at or below 10.
-# Pass the rule explicitly — the project's config usually does not enable it,
+# Pass the rule explicitly; the project's config usually does not enable it,
 # and ESLint's own default for `complexity` is 20, not 10.
 npx eslint . --no-inline-config --rule '{"complexity":["error",10]}' \
   -f json -o "$RUNDIR/complexity.json" 2>/dev/null
@@ -236,7 +236,7 @@ Before classifying, confirm the report belongs to THIS project. The scan scope i
 the repo root and, in a monorepo, its declared workspaces; every finding's file
 path MUST fall under the current repo root. If a path points outside it (a
 sibling project, a stale file, a globally linked package), discard that finding
-and re-run the tool into a fresh `$RUNDIR` — never report another project's
+and re-run the tool into a fresh `$RUNDIR`. Never report another project's
 issues as this one's.
 
 Notes:
@@ -259,7 +259,7 @@ Notes:
 
 ## Step 3: Classify every finding
 
-**audit** — for each advisory extract:
+**audit**: for each advisory extract:
 - **ID** (e.g. `GHSA-xxxx-xxxx-xxxx`) and its advisory link, plus the CVE alias
   when one exists.
 - **Package** and whether it is a direct or transitive dependency. Resolve the
@@ -270,7 +270,7 @@ Notes:
 - **Severity** as reported (critical / high / moderate / low).
 - Whether the fix is semver-compatible or needs a **breaking** major bump.
 
-**semgrep** — for each finding extract:
+**semgrep**: for each finding extract:
 - **Rule ID** (e.g. `javascript.lang.security.audit.code-string-concat`) and the
   **CWE/OWASP** reference, file:line, code snippet.
 - **Severity** (ERROR/WARNING/INFO).
@@ -278,40 +278,40 @@ Notes:
   already validated, or an operator-controlled constant semgrep cannot prove
   safe).
 
-**ESLint** — for each finding extract file:line, the **rule name** (e.g.
+**ESLint**: for each finding extract file:line, the **rule name** (e.g.
 `no-unused-vars`, `@typescript-eslint/no-explicit-any`) and the message. Note
 error vs warning; security-plugin rules (`eslint-plugin-security`,
 `no-eval`-class rules) rank with the security tier, not with style.
 
-**knip** — for each finding extract the category (unused file, unused export,
+**knip**: for each finding extract the category (unused file, unused export,
 unused dependency, unlisted dependency, unresolved import) and the path. An
 **unlisted dependency** is the important one: code imports a package that is not
 declared, so the build works only by hoisting accident.
 
-**complexity** — for each `complexity` violation extract file:line, the function
+**complexity**: for each `complexity` violation extract file:line, the function
 name, and the reported complexity. Every one is a function over the limit of 10.
 Unlike a style rule this is NOT optional: the limit is a project rule, and a
 function above it must be refactored into smaller single-responsibility
 functions, never suppressed and never given a raised threshold.
 
 Rank all findings by severity for action (security tier first, always):
-1. **Critical/high CVE in `dependencies`** — highest; ships to production.
-2. **Node version drift or an end-of-life major** — a release, container or CI
+1. **Critical/high CVE in `dependencies`**: highest; ships to production.
+2. **Node version drift or an end-of-life major**: a release, container or CI
    path declares a version other than the `engines` floor, or the floor itself is
    EOL. Ranked here because it is how an unpatched runtime reaches production
    while the local scan reads clean.
-3. **Critical/high CVE in `devDependencies`** — build/CI compromise risk.
-4. **semgrep ERROR real finding** — fix in code.
-5. **Moderate/low CVE** — upgrade on the normal cycle.
-6. **semgrep WARNING / false positive** — validate if cheap, else annotate.
-7. **ESLint security-plugin rule** — treat as a code security finding.
-8. **knip unlisted dependency** — build correctness; declare it.
-9. **ESLint error** — quality; fix in code.
-10. **Function over the complexity limit (`complexity` > 10)** — quality;
+3. **Critical/high CVE in `devDependencies`**: build/CI compromise risk.
+4. **semgrep ERROR real finding**: fix in code.
+5. **Moderate/low CVE**: upgrade on the normal cycle.
+6. **semgrep WARNING / false positive**: validate if cheap, else annotate.
+7. **ESLint security-plugin rule**: treat as a code security finding.
+8. **knip unlisted dependency**: build correctness; declare it.
+9. **ESLint error**: quality; fix in code.
+10. **Function over the complexity limit (`complexity` > 10)**: quality;
     refactor into smaller functions. Ranked above warnings and hygiene because it
     is a limit, not a suggestion.
-11. **ESLint warning** — quality; lower.
-12. **knip unused file/export/dependency** — lowest; hygiene, verify before
+11. **ESLint warning**: quality; lower.
+12. **knip unused file/export/dependency**: lowest; hygiene, verify before
     deleting.
 
 ## Step 4: Produce the report
@@ -322,7 +322,7 @@ shape exactly.
 
 **Verdict rule:** Quality is 🟢 green ONLY when ESLint, the complexity gate AND knip
 all report zero.
-Any knip finding (or any lint problem) means quality is NOT clean — mark it
+Any knip finding (or any lint problem) means quality is NOT clean; mark it
 🟡 yellow and list the outstanding items. Never call a tier green while it still has
 open findings, however minor.
 
@@ -355,7 +355,7 @@ follow every step in it.
 - Keep security and code-quality findings in SEPARATE tiers in the report;
   security always ranks first. Never let lint/knip noise bury a real CVE.
 - Report EVERY finding from all four tools, including dev-dependency CVEs, low
-  severities, ESLint warnings, and knip hygiene items — do not silently drop
+  severities, ESLint warnings, and knip hygiene items; do not silently drop
   anything.
 - Label `dependencies` and `devDependencies` findings separately; a dev CVE is a
   build/CI supply-chain risk, not a production one, and must not be dropped.
@@ -372,7 +372,7 @@ follow every step in it.
   really linted; a green run that never opened a `.ts` file is a false negative.
 - Report the Node version and the `engines` floor in every report, and flag an
   end-of-life Node major as a security finding.
-- Never "fix" an end-of-life runtime by editing project code — it is a version
+- Never "fix" an end-of-life runtime by editing project code; it is a version
   bump; raise the Node version in EVERY source that declares it, then re-run the
   inventory and confirm none still names a version below the floor.
 - Write every machine-readable stream into a fresh `mktemp -d` run directory,

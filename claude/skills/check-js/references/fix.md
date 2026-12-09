@@ -24,7 +24,7 @@ Run the project's tests after every such bump, before moving to the next.
 ## Transitive CVEs with no parent release
 Only with the user's agreement, force the resolution:
 ```jsonc
-// package.json — npm / pnpm
+// package.json: npm / pnpm
 "overrides":    { "<vulnerable-pkg>": "<patched-version>" }
 // yarn
 "resolutions":  { "<vulnerable-pkg>": "<patched-version>" }
@@ -36,10 +36,10 @@ ships a fix.
 ## Node version drift or an end-of-life major
 The fix is a runtime bump, not a code change. Raise the Node version everywhere
 the Step 1 inventory found it:
-- `package.json` — the `engines.node` range (the floor CI resolves against)
-- `.nvmrc` — the local/CI default version
-- `Dockerfile` — the base image tag
-- CI workflows — `node-version` in EVERY `.github/workflows/*.y*ml` (ci, release,
+- `package.json`: the `engines.node` range (the floor CI resolves against)
+- `.nvmrc`: the local/CI default version
+- `Dockerfile`: the base image tag
+- CI workflows: `node-version` in EVERY `.github/workflows/*.y*ml` (ci, release,
   and any other), not just one; prefer `node-version-file: .nvmrc` so they track
   the floor automatically and cannot drift
 
