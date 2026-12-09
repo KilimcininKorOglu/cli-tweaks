@@ -54,7 +54,7 @@ MUTATORS = {"rm", "mv", "cp", "tee", "truncate", "install", "dd", "ln", "sed", "
 DESTINATION_LAST = {"cp", "install", "ln"}
 # Commands that write their file operands only with an in-place flag.
 IN_PLACE_EDITORS = {"sed", "gsed"}
-REDIRECTS = {">", ">>"}
+REDIRECTS = {">", ">>", "&>", "&>>"}
 GLOB_CHARS = "*?["
 # Below the 5 s hook registration timeout: a hook the host kills for running
 # too long does not block the call, so a slow git must fail here first.
@@ -535,7 +535,7 @@ def touchesGlobalIgnore(words):
 
 def isWriting(command, words):
     """True when this segment writes a file rather than reading one."""
-    return command in MUTATORS or any(word in (">", ">>") for word in words)
+    return command in MUTATORS or any(word in REDIRECTS for word in words)
 
 
 def namesGlobalIgnore(word):
