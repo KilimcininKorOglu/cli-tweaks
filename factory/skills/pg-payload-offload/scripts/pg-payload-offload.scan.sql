@@ -1,4 +1,4 @@
--- pg-payload-offload.scan.sql — find TOAST-heavy tables and columns, autovacuum pressure, partitioning.
+-- pg-payload-offload.scan.sql: find TOAST-heavy tables and columns, autovacuum pressure, partitioning.
 -- Run: psql "$DATABASE_URL" -f pg-payload-offload.scan.sql
 
 \echo '== 1. Tables by TOAST size (main vs toast) =='

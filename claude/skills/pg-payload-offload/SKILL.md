@@ -36,7 +36,7 @@ Keep hot payloads inline in Postgres, move cold ones to object storage, and do t
 | Disk fills; resizing local NVMe = provision a new DB     | No elastic disk; large WAL makes provisioning slow                |
 | Backups bloated with data nobody reads                   | Access follows a power law: > 1 day old ≈ never read             |
 
-The naive fix — a job that `UPDATE`s each row to point at S3 — is worse: every row becomes a dead tuple, autovacuum reclaims the whole partition, and one S3 PUT per row costs real money ($0.005 / 1000 PUTs; at 10^8 rows/day that is thousands of dollars per day).
+The naive fix (a job that `UPDATE`s each row to point at S3) is worse: every row becomes a dead tuple, autovacuum reclaims the whole partition, and one S3 PUT per row costs real money ($0.005 / 1000 PUTs; at 10^8 rows/day that is thousands of dollars per day).
 
 ## Phase 1: Scan
 
@@ -174,7 +174,7 @@ CREATE TRIGGER mirror_writes AFTER INSERT OR UPDATE OR DELETE ON payloads_2026_0
 
 Late writes into yesterday's partition (retries, backfills) are rare but must not be lost.
 
-**Precondition: the partition being offloaded must be effectively immutable during the run — append-only, no in-place `UPDATE` or `DELETE` of already-inserted rows.** A concurrent `DELETE` of a row the bulk loop has not copied yet is not captured: the trigger's `DELETE` affects 0 rows, then the bulk loop re-inserts the row and the swap resurrects it. The `UPDATE` branch is an upsert so a concurrent in-place update still lands, but do not run the offload against a partition that still takes deletes. Late `INSERT`s are safe; those rows just stay `INLINE` in the swapped partition (never offloaded), which is fine.
+**Precondition: the partition being offloaded must be effectively immutable during the run: append-only, no in-place `UPDATE` or `DELETE` of already-inserted rows.** A concurrent `DELETE` of a row the bulk loop has not copied yet is not captured: the trigger's `DELETE` affects 0 rows, then the bulk loop re-inserts the row and the swap resurrects it. The `UPDATE` branch is an upsert so a concurrent in-place update still lands, but do not run the offload against a partition that still takes deletes. Late `INSERT`s are safe; those rows just stay `INLINE` in the swapped partition (never offloaded), which is fine.
 
 **c. Paginate, pack, upload, insert into the copy**
 
@@ -191,7 +191,7 @@ LIMIT 5000;
 
 1. Split the batch into chunks (e.g. 500–2000 rows, grouped by tenant).
 2. Pack + upload chunks in parallel (goroutine pool sized to S3 concurrency).
-3. `INSERT INTO payloads_copy_... (id, inserted_at, tenant_id, location, external_key)` with `location='EXTERNAL'` and `ON CONFLICT (id, inserted_at) DO NOTHING` — the trigger may already have inserted a row that arrived live during the job, so a plain insert would hit a primary-key violation. Rows already `EXTERNAL` in the source are copied as-is. `COPY` cannot express `ON CONFLICT`, so `COPY` into a temp table first, then `INSERT INTO payloads_copy_... SELECT * FROM tmp ON CONFLICT DO NOTHING`, or use batched `UNNEST` inserts (see `/pg-insert-perf`).
+3. `INSERT INTO payloads_copy_... (id, inserted_at, tenant_id, location, external_key)` with `location='EXTERNAL'` and `ON CONFLICT (id, inserted_at) DO NOTHING`. The trigger may already have inserted a row that arrived live during the job, so a plain insert would hit a primary-key violation. Rows already `EXTERNAL` in the source are copied as-is. `COPY` cannot express `ON CONFLICT`, so `COPY` into a temp table first, then `INSERT INTO payloads_copy_... SELECT * FROM tmp ON CONFLICT DO NOTHING`, or use batched `UNNEST` inserts (see `/pg-insert-perf`).
 4. `UPDATE offload_progress SET last_id=..., last_inserted_at=...`.
 5. Repeat until the SELECT returns 0 rows.
 
@@ -219,7 +219,7 @@ ALTER TABLE payloads_2026_03_04 DROP CONSTRAINT copy_bound_chk;
 COMMIT;
 ```
 
-`DROP TABLE` frees the old heap and its TOAST relation outright — no dead tuples, nothing for autovacuum to do. The lock is held for milliseconds.
+`DROP TABLE` frees the old heap and its TOAST relation outright: no dead tuples, nothing for autovacuum to do. The lock is held for milliseconds.
 
 ### 2.4 Read path
 
