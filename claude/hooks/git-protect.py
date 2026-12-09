@@ -51,7 +51,9 @@ GIT_VALUE_OPTS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace"}
 STAGE_ALL_FLAGS = {"-A", "--all", "-u", "--update", "--no-ignore-removal"}
 MUTATORS = {"rm", "mv", "cp", "tee", "truncate", "install", "dd", "ln", "sed", "gsed"}
 GLOB_CHARS = "*?["
-GIT_TIMEOUT_SECONDS = 5
+# Below the 5 s hook registration timeout: a hook the host kills for running
+# too long does not block the call, so a slow git must fail here first.
+GIT_TIMEOUT_SECONDS = 2
 TOP_LEVELS = {}
 IGNORE_CASE = {}
 
