@@ -18,8 +18,8 @@ disable-model-invocation: true
 
 Add user action tracking and visual session replay to any web project. Two systems working together:
 
-1. **Audit Event Log** — Backend event sourcing. Every user action (search, page view, form submit, preference change) recorded as a timestamped event in the database. Admin panel shows per-visitor timeline.
-2. **Session Replay** — Frontend DOM recording via rrweb. Mouse movements, clicks, scrolls, and page mutations captured and replayed as video in admin panel.
+1. **Audit Event Log**: Backend event sourcing. Every user action (search, page view, form submit, preference change) recorded as a timestamped event in the database. Admin panel shows per-visitor timeline.
+2. **Session Replay**: Frontend DOM recording via rrweb. Mouse movements, clicks, scrolls, and page mutations captured and replayed as video in admin panel.
 
 Both systems share a `visitor_id` cookie for correlation.
 
@@ -29,14 +29,14 @@ This skill records visitor behavior in `audit_events`. To record data changes (w
 
 ```
 /audit-replay                # Full setup: scan project, add both systems
-/audit-replay scan           # Scan only — show what would change
+/audit-replay scan           # Scan only: show what would change
 /audit-replay events-only    # Add only audit event log (no rrweb)
 /audit-replay replay-only    # Add only session replay (assumes events exist)
 ```
 
 ## References
 
-This skill carries detailed references. **Consult the relevant file before implementing that part** — they hold the full per-stack detail kept out of the flow below, so the runtime only loads what the target project needs.
+This skill carries detailed references. **Consult the relevant file before implementing that part**; they hold the full per-stack detail kept out of the flow below, so the runtime only loads what the target project needs.
 
 | Reference | Consult for |
 |-----------|-------------|
@@ -61,14 +61,14 @@ Detect the project's language, framework, database, and admin panel:
 | C#       | ASP.NET Core                    | PostgreSQL, MySQL, SQLite, MongoDB |
 | Rust     | Axum, Actix, Rocket             | PostgreSQL, MySQL, SQLite, MongoDB |
 
-All eight languages and all four databases are fully supported — pull the matching block from `references/languages.md` and `references/databases.md`. The pattern is the same regardless of stack; only the API names and SQL dialect change.
+All eight languages and all four databases are fully supported; pull the matching block from `references/languages.md` and `references/databases.md`. The pattern is the same regardless of stack; only the API names and SQL dialect change.
 
 Identify:
-1. **Session/cookie mechanism** — existing session middleware, cookie library, auth system
-2. **Database layer** — ORM, query builder, raw SQL, migration system
-3. **Admin panel** — existing admin routes, templates, authentication
-4. **Template engine** — where to inject rrweb scripts
-5. **Static file serving** — where to place rrweb JS files
+1. **Session/cookie mechanism**: existing session middleware, cookie library, auth system
+2. **Database layer**: ORM, query builder, raw SQL, migration system
+3. **Admin panel**: existing admin routes, templates, authentication
+4. **Template engine**: where to inject rrweb scripts
+5. **Static file serving**: where to place rrweb JS files
 
 ### Phase 2: Visitor ID
 
@@ -86,9 +86,9 @@ Every visitor gets a persistent anonymous ID via cookie. Implementation depends 
 | SameSite   | Lax                                   |
 | Secure     | true (production) / false (localhost) |
 
-**ID generation** — use the language's crypto-secure random, not UUIDs. Examples: Node.js `crypto.randomBytes(16).toString('hex')`, Python `secrets.token_hex(16)`, Go `hex.EncodeToString` of 16 `crypto/rand` bytes. The generator and cookie-set call for **all 8 languages** are in `references/languages.md`.
+**ID generation**: use the language's crypto-secure random, not UUIDs. Examples: Node.js `crypto.randomBytes(16).toString('hex')`, Python `secrets.token_hex(16)`, Go `hex.EncodeToString` of 16 `crypto/rand` bytes. The generator and cookie-set call for **all 8 languages** are in `references/languages.md`.
 
-**Injection point** — add to the existing session/preference/auth middleware. If none exists, create a minimal middleware that reads/writes the cookie on every request. See `references/languages.md` for the per-framework middleware injection point.
+**Injection point**: add to the existing session/preference/auth middleware. If none exists, create a minimal middleware that reads/writes the cookie on every request. See `references/languages.md` for the per-framework middleware injection point.
 
 ### Phase 3: Database Schema
 
@@ -134,27 +134,27 @@ CREATE INDEX IF NOT EXISTS idx_replay_events_session ON replay_events(session_id
 
 ### Phase 4: Event Store Layer
 
-Create a data access layer with these operations (SQL shown canonical PostgreSQL — per-database syntax in `references/databases.md`, per-language fire-and-forget in `references/languages.md`):
+Create a data access layer with these operations (SQL shown canonical PostgreSQL; per-database syntax in `references/databases.md`, per-language fire-and-forget in `references/languages.md`):
 
 | Operation | SQL | Description |
 |-----------|-----|-------------|
 | `LogEvent(visitorID, eventType, path, data)` | `INSERT INTO audit_events ...` | Fire-and-forget, errors logged, never returned to the request |
 | `GetRecentSessions(limit)` | `SELECT visitor_id, COUNT(*), MIN(created_at), MAX(created_at) FROM audit_events GROUP BY visitor_id ORDER BY MAX(created_at) DESC LIMIT $1` | Session list for admin |
 | `GetVisitorTimeline(visitorID)` | `SELECT * FROM audit_events WHERE visitor_id=$1 ORDER BY created_at ASC` | Full event timeline |
-| `SaveReplayEvents(visitorID, sessionID, seq, events, url)` | `INSERT INTO replay_events` (create the `replay_sessions` row on the first batch) | Append one batch — see note below |
+| `SaveReplayEvents(visitorID, sessionID, seq, events, url)` | `INSERT INTO replay_events` (create the `replay_sessions` row on the first batch) | Append one batch; see note below |
 | `GetReplaySession(id)` | `SELECT batch FROM replay_events WHERE session_id=$1 ORDER BY seq` | Fetch and concatenate batches in order for playback |
 | `GetReplaySessions(visitorID)` | `SELECT id, page_url, started_at FROM replay_sessions WHERE visitor_id=$1` | List replays for a visitor |
 | `CleanupOldEvents(retentionDays)` | `DELETE FROM audit_events WHERE created_at < now() - interval ...` | Retention cleanup |
 
-**SaveReplayEvents — append-only batches:**
-Each batch is a NEW row in `replay_events` (`INSERT (session_id, seq, batch)`), never an append into one growing array. A single appended JSONB array forces every write to rewrite the whole TOAST-ed value (≈O(n²) writes, rows ballooning to MBs); separate rows keep each write O(1) and behave identically on PostgreSQL, MySQL, and SQLite — no DB-specific JSON-merge operator required. For MongoDB, insert each batch as its own document. On playback, read batches ordered by `seq` and concatenate them.
+**SaveReplayEvents (append-only batches):**
+Each batch is a NEW row in `replay_events` (`INSERT (session_id, seq, batch)`), never an append into one growing array. A single appended JSONB array forces every write to rewrite the whole TOAST-ed value (≈O(n²) writes, rows ballooning to MBs); separate rows keep each write O(1) and behave identically on PostgreSQL, MySQL, and SQLite; no DB-specific JSON-merge operator required. For MongoDB, insert each batch as its own document. On playback, read batches ordered by `seq` and concatenate them.
 
-**Orphan session handling:** If `sendBeacon` fires before the first batch response (sessionId is null), a new session is created. This may produce duplicate sessions for the same page visit. Acceptable trade-off — replay player can show both.
+**Orphan session handling:** If `sendBeacon` fires before the first batch response (sessionId is null), a new session is created. This may produce duplicate sessions for the same page visit. Acceptable trade-off: replay player can show both.
 
-**LogEvent pattern** — fire-and-forget. Never block the request. Log a failed insert with the project's logger, so a broken event store is visible; never return the error to the request. Do NOT reuse the request context in the detached task — it is cancelled when the handler returns and can kill the insert mid-flight (silent event loss):
+**LogEvent pattern**: fire-and-forget. Never block the request. Log a failed insert with the project's logger, so a broken event store is visible; never return the error to the request. Do NOT reuse the request context in the detached task; it is cancelled when the handler returns and can kill the insert mid-flight (silent event loss):
 
 ```go
-// Go — fresh context, NOT the request ctx (which is cancelled on handler return)
+// Go: fresh context, NOT the request ctx (which is cancelled on handler return)
 go func() {
     ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
     defer cancel()
@@ -163,10 +163,10 @@ go func() {
     }
 }()
 
-// Node.js — log the rejection, do not rethrow into the request
+// Node.js: log the rejection, do not rethrow into the request
 db.query("INSERT INTO ...", args).catch((err) => logger.error({ err }, "audit event insert failed"));
 
-// Python — keep a reference so the task isn't garbage-collected; needs a running loop
+// Python: keep a reference so the task isn't garbage-collected; needs a running loop
 task = asyncio.create_task(db.execute("INSERT INTO ...", args))
 _bg_tasks.add(task); task.add_done_callback(_bg_tasks.discard)
 ```
@@ -188,7 +188,7 @@ Identify user-facing handlers and add `LogEvent` calls. Common event types:
 | `login`         | User logs in                  | `{method}`                             |
 | `click_action`  | Significant button clicks     | `{action, target}`                     |
 
-**SPA note:** In single-page apps, server-side handlers only see the initial document load — all in-app navigation happens client-side. Emit `page_view` from the client on each route change (reuse the History API hook from Phase 6) and POST it to a lightweight `/api/event` endpoint, or the audit log misses every in-app navigation.
+**SPA note:** In single-page apps, server-side handlers only see the initial document load; all in-app navigation happens client-side. Emit `page_view` from the client on each route change (reuse the History API hook from Phase 6) and POST it to a lightweight `/api/event` endpoint, or the audit log misses every in-app navigation.
 
 **Error event capture:** Hook into the framework's error handler to log `error` events automatically:
 
@@ -216,17 +216,17 @@ Download rrweb and create a recorder script:
 
 | File | Source | Size |
 |------|--------|------|
-| `rrweb.min.js` | bundled UMD build of the current stable `rrweb` 2.0.x — exposes the global `rrweb` | ~170KB |
+| `rrweb.min.js` | bundled UMD build of the current stable `rrweb` 2.0.x; exposes the global `rrweb` | ~170KB |
 | `recorder.js` | Custom (see below) | ~1KB |
 
-**rrweb version note:** Pin the **current stable** `rrweb` 2.0.x — the main `rrweb` package still ships a bundled build that exposes the global `rrweb`. Do NOT use `@latest`, and do NOT switch to the scoped `@rrweb/all` / `@rrweb/record` packages here — those are still on `2.0.0-alpha` releases. Vendor the bundled/UMD file locally; the ES-module (`.js`) builds do not expose a global via a plain `<script>` tag.
+**rrweb version note:** Pin the **current stable** `rrweb` 2.0.x; the main `rrweb` package still ships a bundled build that exposes the global `rrweb`. Do NOT use `@latest`, and do NOT switch to the scoped `@rrweb/all` / `@rrweb/record` packages here; those are still on `2.0.0-alpha` releases. Vendor the bundled/UMD file locally; the ES-module (`.js`) builds do not expose a global via a plain `<script>` tag.
 
 **recorder.js template:**
 
 ```javascript
 (function () {
     if (typeof rrweb === 'undefined') return;
-    // Consent gate (Phase 10): recording is personal-data processing — do NOT record
+    // Consent gate (Phase 10): recording is personal-data processing; do NOT record
     // without consent. Consent banner + opt-out + getCookie helper: see references/admin-ui.md.
     if (!/(^|; )replay_consent=accepted(;|$)/.test(document.cookie)) return;
 
@@ -275,16 +275,16 @@ Download rrweb and create a recorder script:
 })();
 ```
 
-**Injection:** Add `<script>` tags at the end of `<body>` in the main layout template. Do NOT inject in admin pages. **Gate the recorder on user consent** (see Phase 10) — `recorder.js` must return early unless consent is given.
+**Injection:** Add `<script>` tags at the end of `<body>` in the main layout template. Do NOT inject in admin pages. **Gate the recorder on user consent** (see Phase 10); `recorder.js` must return early unless consent is given.
 
 **Replay ingest endpoint:** POST route that receives batches and calls `SaveReplayEvents`. Returns `{sessionId}` for subsequent batches.
 
 **Server-side safeguards:**
-- Limit request body size, but leave headroom for the initial full-DOM snapshot, which can exceed 1MB on complex pages — use ~4-8MB (or accept the first snapshot batch separately). A hard 1MB cap silently rejects the first batch and leaves the replay unplayable.
+- Limit request body size, but leave headroom for the initial full-DOM snapshot, which can exceed 1MB on complex pages; use ~4-8MB (or accept the first snapshot batch separately). A hard 1MB cap silently rejects the first batch and leaves the replay unplayable.
 - Reject requests without a valid `visitor_id` cookie
 - Rate limit: max 10 requests per minute per visitor_id
 
-**SPA support:** rrweb's single `record()` call already captures SPA route changes as DOM mutations — you do NOT need to restart recording per route. Only add the hook below if you want per-route segmentation (a separate replay per view). Detect real navigation by patching the History API — NOT a `MutationObserver`, which fires on every DOM change, not just navigation:
+**SPA support:** rrweb's single `record()` call already captures SPA route changes as DOM mutations; you do NOT need to restart recording per route. Only add the hook below if you want per-route segmentation (a separate replay per view). Detect real navigation by patching the History API, NOT a `MutationObserver`, which fires on every DOM change, not just navigation:
 
 ```javascript
 // For SPA: detect real route changes via the History API
@@ -305,9 +305,9 @@ Download rrweb and create a recorder script:
 })();
 ```
 
-### Phase 7: Admin Panel — Audit Log
+### Phase 7: Admin Panel (Audit Log)
 
-Create admin pages for viewing audit data. The full spec — session-list filters/search/pagination/sort, visitor-timeline event detail with JSON view, and admin security hardening — is in **`references/admin-ui.md`**. Two core views:
+Create admin pages for viewing audit data. The full spec (session-list filters/search/pagination/sort, visitor-timeline event detail with JSON view, and admin security hardening) is in **`references/admin-ui.md`**. Two core views:
 
 **1. Session List** (`/admin/audit`):
 
@@ -330,7 +330,7 @@ Create admin pages for viewing audit data. The full spec — session-list filter
 
 Plus a **Replay** section showing available replay sessions with `[play]` buttons.
 
-### Phase 8: Admin Panel — Replay Player
+### Phase 8: Admin Panel (Replay Player)
 
 Download rrweb-player and add playback UI. The player loading/empty/error states and the replay-list layout are in **`references/admin-ui.md`**.
 
@@ -338,10 +338,10 @@ Download rrweb-player and add playback UI. The player loading/empty/error states
 
 | File | Source | Size |
 |------|--------|------|
-| `rrweb-player.min.js` | UMD build of `rrweb-player` (`umd/rrweb-player.min.js` or `dist/index.umd.cjs`) — exposes the global `rrwebPlayer` | ~115KB |
+| `rrweb-player.min.js` | UMD build of `rrweb-player` (`umd/rrweb-player.min.js` or `dist/index.umd.cjs`); exposes the global `rrwebPlayer` | ~115KB |
 | `rrweb-player.min.css` | `rrweb-player`'s `dist/style.css` | ~5KB |
 
-**Critical — load the UMD build, not the ES module.** The player's `.js` build (`dist/index.js`) is an ES module and will NOT define the global `rrwebPlayer` when loaded via a plain `<script>` tag — `new rrwebPlayer(...)` below would throw `ReferenceError`. Use the UMD build (`umd/rrweb-player.min.js` or `dist/index.umd.cjs`).
+**Critical: load the UMD build, not the ES module.** The player's `.js` build (`dist/index.js`) is an ES module and will NOT define the global `rrwebPlayer` when loaded via a plain `<script>` tag; `new rrwebPlayer(...)` below would throw `ReferenceError`. Use the UMD build (`umd/rrweb-player.min.js` or `dist/index.umd.cjs`).
 
 **Player initialization:**
 
@@ -375,20 +375,20 @@ If no background job exists, create a simple scheduled task or suggest adding on
 ### Phase 10: Consent & Opt-out UI (end-user)
 
 Recording is personal-data processing, so the recorder must be **consent-gated**. Build the end-user surface:
-- **Consent banner** on first visit (no `replay_consent` cookie yet) — explains what is recorded, links to the privacy policy, Accept/Decline.
+- **Consent banner** on first visit (no `replay_consent` cookie yet): explains what is recorded, links to the privacy policy, Accept/Decline.
 - **Opt-out** control (settings/footer) to withdraw consent later; optionally offer data erasure (delete this visitor's rows).
-- **Recorder bootstrap gate** — `recorder.js` returns early unless `replay_consent === 'accepted'`.
+- **Recorder bootstrap gate**: `recorder.js` returns early unless `replay_consent === 'accepted'`.
 
 Full spec + a framework-agnostic reference implementation (consent banner HTML/JS, opt-out, recorder gate) is in **`references/admin-ui.md`** (Part 2).
 
 ## Privacy & Security
 
-- `visitor_id` is anonymous — no PII, no IP address stored
+- `visitor_id` is anonymous: no PII, no IP address stored
 - **rrweb records ALL visible page text, not just inputs.** `maskAllInputs: true` masks only `<input>` values; names, emails, addresses, and order details rendered as page text are captured verbatim unless excluded. Mark every PII-bearing element with `.rr-block` (not recorded) or `.pii` (`maskTextSelector`, text masked). Do NOT treat `maskAllInputs` alone as GDPR compliance.
 - Event data should never contain passwords, tokens, or personal data
 - Replay recordings should only be accessible to authenticated admins
 - Add `Cache-Control: no-store` to replay data endpoints
-- GDPR: obtain cookie/recording consent before recording in EU jurisdictions — session replay of PII-bearing pages is personal-data processing
+- GDPR: obtain cookie/recording consent before recording in EU jurisdictions; session replay of PII-bearing pages is personal-data processing
 
 ## Adapting to Framework
 
@@ -416,7 +416,7 @@ When running in scan mode, report without making changes:
 |--------------------|----------|-----------------------------------------|
 | Language/Framework | detected | Go / Echo v4                            |
 | Database           | detected | PostgreSQL (pgx)                        |
-| Session/Cookie     | missing  | No visitor_id — will add to prefs middleware |
+| Session/Cookie     | missing  | No visitor_id; will add to prefs middleware |
 | Migration System   | detected | internal/db/migrate.go (hardcoded list) |
 | Admin Panel        | detected | /admin/* with JWT auth                  |
 | Template Engine    | detected | Go html/template, layout.html           |
@@ -432,8 +432,8 @@ When running in scan mode, report without making changes:
 - templates/consent-banner.html (end-user consent UI)
 
 ### Files to Modify
-- internal/prefs/prefs.go — add VisitorID
-- internal/handler/search.go — add LogEvent
+- internal/prefs/prefs.go: add VisitorID
+- internal/handler/search.go: add LogEvent
 - ...
 ```
 
@@ -451,12 +451,12 @@ After implementation, provide:
 - NEVER inject rrweb in admin/authenticated pages
 - ALWAYS use crypto-secure random for visitor_id generation
 - ALWAYS use fire-and-forget for event logging (never block requests)
-- ALWAYS mask inputs AND block/mask PII-bearing visible text in rrweb (`maskAllInputs: true` plus `.rr-block` / `maskTextSelector` on PII elements) — inputs alone do not cover rendered personal data
+- ALWAYS mask inputs AND block/mask PII-bearing visible text in rrweb (`maskAllInputs: true` plus `.rr-block` / `maskTextSelector` on PII elements); inputs alone do not cover rendered personal data
 - ALWAYS add retention cleanup (default 30 days)
 - ALWAYS protect admin audit/replay endpoints with authentication
-- ALWAYS consent-gate the recorder where consent is legally required — recording captures visible PII text, so it is personal-data processing
+- ALWAYS consent-gate the recorder where consent is legally required; recording captures visible PII text, so it is personal-data processing
 - ALWAYS use `no-store` cache control on replay data endpoints
 - PREFER appending to existing middleware over creating new ones
 - PREFER the project's existing migration system over standalone SQL
 - PREFER the project's existing admin panel patterns over new UI
-- Download rrweb/player locally — do NOT use CDN links in production
+- Download rrweb/player locally; do NOT use CDN links in production

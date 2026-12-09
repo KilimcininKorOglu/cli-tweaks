@@ -1,6 +1,6 @@
 # Language Reference
 
-Per-language building blocks for the eight supported languages. Detect the project's language/framework in Phase 1, then use the matching row from each table. These are the integration points — wire them into the project's existing session/middleware/admin code; do NOT scaffold a new app.
+Per-language building blocks for the eight supported languages. Detect the project's language/framework in Phase 1, then use the matching row from each table. These are the integration points: wire them into the project's existing session/middleware/admin code; do NOT scaffold a new app.
 
 If the project already has a session or cookie system, add `visitor_id` to it instead of creating a separate cookie (see SKILL.md Phase 2).
 
@@ -37,18 +37,18 @@ All must set: `Path=/`, `Max-Age=1 year`, `HttpOnly`, `SameSite=Lax`, `Secure` i
 
 ## Fire-and-forget LogEvent (never block the request; log errors, never return them to the request)
 
-Critical: in detached tasks, do NOT reuse the request context/scope — it ends when the handler returns and can kill the insert mid-flight.
+Critical: in detached tasks, do NOT reuse the request context/scope; it ends when the handler returns and can kill the insert mid-flight.
 
 | Language       | Pattern                                                                                                                                                    |
 |----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Go             | `go func(){ ctx,cancel:=context.WithTimeout(context.Background(),5*time.Second); defer cancel(); if _,err:=pool.Exec(ctx, ...); err!=nil { log.Error("audit insert failed","err",err) } }()` — fresh ctx, NOT the request ctx |
+| Go             | `go func(){ ctx,cancel:=context.WithTimeout(context.Background(),5*time.Second); defer cancel(); if _,err:=pool.Exec(ctx, ...); err!=nil { log.Error("audit insert failed","err",err) } }()`: fresh ctx, NOT the request ctx |
 | Node.js        | `db.query(...).catch(err=>logger.error({err},'audit insert failed'))`                                                                                      |
 | Python (async) | `t=asyncio.create_task(db.execute(...)); _bg.add(t); t.add_done_callback(_bg.discard)` (keep a ref; needs a running loop)                                  |
 | Python (sync)  | a `ThreadPoolExecutor`: `executor.submit(insert, ...)`                                                                                                     |
-| PHP            | request is synchronous — keep the INSERT minimal, or flush the response first with `fastcgi_finish_request()` then insert, or push to a queue              |
+| PHP            | request is synchronous; keep the INSERT minimal, or flush the response first with `fastcgi_finish_request()` then insert, or push to a queue              |
 | Ruby           | `Thread.new { ActiveRecord::Base.connection_pool.with_connection { insert } }`, or enqueue a background job                                                |
 | Java (Spring)  | `@Async` method, or `CompletableFuture.runAsync(() -> repo.insert(...))` (on a dedicated executor)                                                         |
-| C#             | `_ = Task.Run(async () => { try { await db.InsertAsync(...); } catch (Exception ex) { logger.LogError(ex, "audit insert failed"); } })` — discard the Task, not the error |
+| C#             | `_ = Task.Run(async () => { try { await db.InsertAsync(...); } catch (Exception ex) { logger.LogError(ex, "audit insert failed"); } })`: discard the Task, not the error |
 | Rust           | `tokio::spawn(async move { if let Err(e) = sqlx::query(...).execute(&pool).await { tracing::error!(error = %e, "audit insert failed"); } })` (clone the pool, not request state) |
 
 ## Error-event hook (auto-log `error` events)
@@ -86,5 +86,5 @@ Hook the framework's central error handler so every unhandled error becomes an `
 ## Notes
 
 - **Prefer reusing existing infrastructure.** If the project already has session/auth middleware, an ORM, a migration system, an admin panel, or a background job runner, extend those rather than adding parallel machinery (see SKILL.md "Adapting to Framework").
-- **Languages not listed here:** apply the same five integration points — crypto-secure 16-byte hex id, cookie with the Phase 2 flags, fire-and-forget insert on a fresh context, central error hook, and an early request middleware. The pattern is language-agnostic; only the API names change.
+- **Languages not listed here:** apply the same five integration points: crypto-secure 16-byte hex id, cookie with the Phase 2 flags, fire-and-forget insert on a fresh context, central error hook, and an early request middleware. The pattern is language-agnostic; only the API names change.
 - **Async vs sync runtimes:** fire-and-forget assumes a long-lived server process (Go, Node, Java, .NET, Rust, async Python). For request-per-process models (classic PHP-FPM), either flush the response before inserting or route events through a queue/worker.

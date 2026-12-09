@@ -1,14 +1,14 @@
 # Admin Panel & End-User UI Reference
 
-Two UI surfaces this skill must build: the **admin panel** (for viewing audit logs and replays) and the **end-user UI** (consent + opt-out, required because recording is personal-data processing). Both are framework-agnostic specs — integrate them into the project's existing admin/template system and design language; build only what's missing.
+Two UI surfaces this skill must build: the **admin panel** (for viewing audit logs and replays) and the **end-user UI** (consent + opt-out, required because recording is personal-data processing). Both are framework-agnostic specs: integrate them into the project's existing admin/template system and design language; build only what's missing.
 
 ---
 
-## Part 1 — Admin Panel
+## Part 1: Admin Panel
 
 Three pages. All sit behind the project's existing admin authentication; never expose them publicly.
 
-### Page 1 — Session List (`/admin/audit`)
+### Page 1: Session List (`/admin/audit`)
 
 Lists visitors by most recent activity. Backed by `GetRecentSessions` (see `references/databases.md`) plus the filter/sort/paging clauses below.
 
@@ -20,7 +20,7 @@ Lists visitors by most recent activity. Backed by `GetRecentSessions` (see `refe
 | Last Seen  | Latest `created_at`                 |
 | Action     | `[view]` → visitor timeline         |
 
-Controls (all server-side, reflected in the query — do not load every row and filter client-side):
+Controls (all server-side, reflected in the query; do not load every row and filter client-side):
 - **Filter:** date range (last seen between X–Y), event type, minimum event count
 - **Search:** `visitor_id` prefix match
 - **Sort:** last seen (default, DESC), event count, first seen
@@ -28,7 +28,7 @@ Controls (all server-side, reflected in the query — do not load every row and 
 
 Empty state: "No sessions recorded yet."
 
-### Page 2 — Visitor Timeline (`/admin/audit/:visitorId`)
+### Page 2: Visitor Timeline (`/admin/audit/:visitorId`)
 
 Chronological list of one visitor's events. Backed by `GetVisitorTimeline` + `GetReplaySessions`.
 
@@ -43,7 +43,7 @@ Features: per-visitor event-type filter; collapsible full-JSON view; "back to se
 
 **Replay section** (same page): list the visitor's replay sessions (page_url, started_at) each with a `[play]` button that opens the player.
 
-### Page 3 — Replay Player
+### Page 3: Replay Player
 
 Plays back an rrweb session. Reuses the player setup from SKILL.md Phase 8 (load the **UMD** build of `rrweb-player`, global `rrwebPlayer`).
 
@@ -64,7 +64,7 @@ Plays back an rrweb session. Reuses the player setup from SKILL.md Phase 8 (load
 
 ### Admin security (all three pages)
 
-- **Authentication required** — wire into the project's existing admin auth (session/JWT/basic). Never public.
+- **Authentication required**: wire into the project's existing admin auth (session/JWT/basic). Never public.
 - **`Cache-Control: no-store`** on every audit and replay data endpoint.
 - **Rate limit** the ingest endpoint (`/api/replay`): max 10 req/min per `visitor_id`.
 - **Origin/CSRF:** validate origin on the ingest POST; CSRF-protect any admin state-changing action.
@@ -72,24 +72,24 @@ Plays back an rrweb session. Reuses the player setup from SKILL.md Phase 8 (load
 
 ---
 
-## Part 2 — End-User UI
+## Part 2: End-User UI
 
-rrweb recording + a tracking cookie is personal-data processing. In consent-required jurisdictions (EU/UK GDPR and similar), recording MUST be gated on consent — `maskAllInputs` does not remove this obligation (visible PII text is still captured; see SKILL.md Privacy & Security).
+rrweb recording + a tracking cookie is personal-data processing. In consent-required jurisdictions (EU/UK GDPR and similar), recording MUST be gated on consent; `maskAllInputs` does not remove this obligation (visible PII text is still captured; see SKILL.md Privacy & Security).
 
-### Component 1 — Consent banner
+### Component 1: Consent banner
 
 - Shown on first visit when no consent cookie exists.
 - States plainly what is recorded (anonymized session replay + usage analytics) and links to the privacy policy.
 - **Accept** / **Decline** buttons. The choice is stored in a `replay_consent` cookie (1 year).
 - Decline → the recorder never starts; no replay data is sent.
 
-### Component 2 — Opt-out
+### Component 2: Opt-out
 
 - A persistent control (account settings or footer link) so users can withdraw consent later.
 - Opt-out sets `replay_consent=declined` and stops the recorder immediately.
 - Optionally offer data erasure (GDPR right to erasure): delete this visitor's `audit_events` / `replay_*` rows.
 
-### Component 3 — Recording indicator (optional)
+### Component 3: Recording indicator (optional)
 
 A small, unobtrusive "session recording active" indicator. Some jurisdictions/policies expect visible transparency; include it when in doubt.
 

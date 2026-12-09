@@ -105,7 +105,7 @@ CREATE INDEX IF NOT EXISTS idx_replay_events_session ON replay_events(session_id
 
 ### MongoDB
 
-No DDL — collections are created on first insert. Use three collections mirroring the SQL tables; create indexes explicitly:
+No DDL: collections are created on first insert. Use three collections mirroring the SQL tables; create indexes explicitly:
 
 ```javascript
 db.audit_events.createIndex({ visitor_id: 1, created_at: -1 });
@@ -117,7 +117,7 @@ db.replay_events.createIndex({ session_id: 1, seq: 1 });
 Document shapes:
 - `audit_events`: `{ visitor_id, event_type, event_data: {}, path, created_at: ISODate }`
 - `replay_sessions`: `{ _id, visitor_id, page_url, started_at, updated_at }`
-- `replay_events`: `{ session_id, seq, batch: [...], created_at }` — one document per batch (append-only, same as the SQL design)
+- `replay_events`: `{ session_id, seq, batch: [...], created_at }`: one document per batch (append-only, same as the SQL design)
 
 ## Canonical event-store queries (PostgreSQL)
 
@@ -128,7 +128,7 @@ Adjust the placeholder and JSON/time syntax per the delta table below.
 INSERT INTO audit_events (visitor_id, event_type, path, event_data)
 VALUES ($1, $2, $3, $4);
 
--- GetRecentSessions(limit) — session list for admin
+-- GetRecentSessions(limit): session list for admin
 SELECT visitor_id, COUNT(*) AS events,
        MIN(created_at) AS first_seen, MAX(created_at) AS last_seen
 FROM audit_events
@@ -141,11 +141,11 @@ SELECT * FROM audit_events
 WHERE visitor_id = $1
 ORDER BY created_at ASC;
 
--- SaveReplayEvents — first batch creates the session, then append rows
+-- SaveReplayEvents: first batch creates the session, then append rows
 INSERT INTO replay_sessions (visitor_id, page_url) VALUES ($1, $2) RETURNING id;  -- first batch only
 INSERT INTO replay_events (session_id, seq, batch) VALUES ($1, $2, $3);            -- every batch
 
--- GetReplaySession(id) — read batches in order, concatenate in app code
+-- GetReplaySession(id): read batches in order, concatenate in app code
 SELECT batch FROM replay_events WHERE session_id = $1 ORDER BY seq;
 
 -- GetReplaySessions(visitorID)
@@ -174,7 +174,7 @@ DELETE FROM replay_sessions WHERE started_at < now() - interval '30 days';
 
 ## Notes
 
-- **Replay append is append-only on every database.** Never concatenate into one growing JSON array — that forces full-value rewrites (O(n²)) and SQLite has no JSON-array-append operator anyway. One row/document per batch keeps writes O(1) everywhere.
+- **Replay append is append-only on every database.** Never concatenate into one growing JSON array: that forces full-value rewrites (O(n²)) and SQLite has no JSON-array-append operator anyway. One row/document per batch keeps writes O(1) everywhere.
 - **MySQL JSON path operator:** `->>` (unquoting extract) works on MySQL 8.0+. On older 5.7 use `JSON_UNQUOTE(JSON_EXTRACT(...))`.
 - **SQLite JSON1:** `json_extract` requires the JSON1 extension, bundled in modern SQLite builds. If unavailable, parse the TEXT column in application code.
 - **GetRecentSessions at scale:** the `GROUP BY visitor_id` aggregate scans `audit_events`; for very large tables add a summary/rollup table or a materialized view rather than aggregating live.
