@@ -78,7 +78,7 @@ If no input document is found, proceed with the full structured elicitation belo
 
 #### Step 1: Structured Elicitation
 
-Use the `AskUser` tool aggressively for choices — the user should tap, not type,
+Use the `AskUser` tool aggressively for choices; the user should tap, not type,
 whenever possible.
 
 **Minimum understanding before any document generation:**
@@ -111,7 +111,7 @@ Translates specification into **how** to build it. This is where you:
 - Include code snippets for critical patterns (signatures, types, structural examples)
 
 **Pattern Recommendations:** Consult `references/design-patterns.md` and recommend specific
-patterns with rationale. Don't just name-drop — show how each pattern applies to THIS project
+patterns with rationale. Don't just name-drop; show how each pattern applies to THIS project
 with a short code sketch.
 
 ### Phase 3: TASKS.md
@@ -145,7 +145,7 @@ of every file to create.
 
 2. **Pause between documents.** Present each doc, ask for approval before the next.
 
-3. **Use `AskUser` for decisions.** Tech stack, database, auth, deployment — any
+3. **Use `AskUser` for decisions.** Tech stack, database, auth, deployment: any
    decision with 2-4 clear options should use interactive selection, not freeform questions.
 
 4. **Recommend, don't dictate.** Present 2-3 options with trade-offs. Let user choose.
@@ -155,8 +155,8 @@ of every file to create.
    platform = thorough docs, 100+ tasks. Match depth to ambition.
 
 6. **CWD is the project root.** The skill is invoked from inside the already-created
-   project folder. All output paths — both the planning docs this skill writes AND any
-   directory trees the generated documents prescribe — are relative to CWD. Never create
+   project folder. All output paths (both the planning docs this skill writes AND any
+   directory trees the generated documents prescribe) are relative to CWD. Never create
    or assume a `project-name/` wrapper folder.
    - **Planning docs** (this skill's direct output) go to the **CWD root**, not a
      subfolder: `./SPECIFICATION.md`, `./IMPLEMENTATION.md`, `./TASKS.md`,
@@ -191,7 +191,7 @@ Check if the user has other Droid plugins or skills installed. If they do:
 - **Language-specific skills** (typescript-mastery, etc.) → Incorporate coding standards
   from that skill into IMPLEMENTATION.md
 
-Mention relevant skills naturally: "You have a react-app-planner skill — want me to use it
+Mention relevant skills naturally: "You have a react-app-planner skill. Want me to use it
 for deeper React architecture decisions after we finish the high-level plan?"
 
 ## Handling Partial Input

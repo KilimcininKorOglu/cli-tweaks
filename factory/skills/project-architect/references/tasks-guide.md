@@ -1,6 +1,6 @@
 # Tasks Guide
 
-How to write TASKS.md — ordered, actionable work items that a developer or **Droid**
+How to write TASKS.md: ordered, actionable work items that a developer or **Droid**
 can execute sequentially to build the entire project.
 
 ## Principles
@@ -18,7 +18,7 @@ can execute sequentially to build the entire project.
 ## Template
 
 ```markdown
-# [Project Name] — Tasks
+# [Project Name]: Tasks
 
 > Ordered work breakdown derived from IMPLEMENTATION.md.
 > Execute sequentially. Each task is completable in a single session.
@@ -49,17 +49,17 @@ can execute sequentially to build the entire project.
 > directory. **Do NOT create or `cd` into a `project-name/` subfolder.** Every file
 > path in this task is relative to CWD, and every command runs in CWD. The planning
 > documents (SPECIFICATION.md, IMPLEMENTATION.md, TASKS.md, BRANDING.md, PROMPT.md)
-> already live at the CWD root — leave them untouched.
+> already live at the CWD root; leave them untouched.
 
 **Files to create (all paths relative to CWD):**
-- `package.json` / `go.mod` / `Cargo.toml` — with all dependencies from IMPLEMENTATION.md §1.3
-- `.gitignore` — language-appropriate
-- `tsconfig.json` / equivalent — strict mode
+- `package.json` / `go.mod` / `Cargo.toml`: with all dependencies from IMPLEMENTATION.md §1.3
+- `.gitignore`: language-appropriate
+- `tsconfig.json` / equivalent: strict mode
 - `.eslintrc` / linting config
 - `.prettierrc` / formatting config
-- `Makefile` / `justfile` / npm scripts — dev, build, test, lint commands
-- `docker-compose.yml` — dev environment (database, cache if needed)
-- `README.md` — minimal with project name and setup instructions
+- `Makefile` / `justfile` / npm scripts: dev, build, test, lint commands
+- `docker-compose.yml`: dev environment (database, cache if needed)
+- `README.md`: minimal with project name and setup instructions
 - All directories from IMPLEMENTATION.md §3.1 (empty with `.gitkeep` if needed)
 
 **Commands to run (in CWD, no `cd` into a subfolder):**
@@ -86,9 +86,9 @@ can execute sequentially to build the entire project.
 **Define all domain entities, interfaces, and shared types.**
 
 **Files to create:**
-- `[path]/types.ts` or `[path]/domain/` — all entity types from SPECIFICATION.md §5.1
-- `[path]/errors.ts` or `[path]/errors/` — custom error types from IMPLEMENTATION.md §7.1
-- `[path]/interfaces.ts` or `[path]/ports/` — repository/service interfaces
+- `[path]/types.ts` or `[path]/domain/`: all entity types from SPECIFICATION.md §5.1
+- `[path]/errors.ts` or `[path]/errors/`: custom error types from IMPLEMENTATION.md §7.1
+- `[path]/interfaces.ts` or `[path]/ports/`: repository/service interfaces
 
 **Code requirements:**
 - Every entity from the data model must have a corresponding type
@@ -113,8 +113,8 @@ can execute sequentially to build the entire project.
 **[One-sentence summary of what this task delivers.]**
 
 **Files to create/modify:**
-- `[exact/path/file.ext]` — [purpose]
-- `[exact/path/file.ext]` — [purpose]
+- `[exact/path/file.ext]`: [purpose]
+- `[exact/path/file.ext]`: [purpose]
 
 **Description:**
 [Detailed instructions. What to implement, which patterns to use (reference
@@ -244,9 +244,9 @@ Adapt phases to the project. Common patterns:
 
 Each task needs 3-6 criteria. Each must be:
 
-**Verifiable** — can be checked true/false
-**Specific** — no ambiguous language
-**Machine-testable preferred** — can be automated as a test
+**Verifiable**: can be checked true/false
+**Specific**: no ambiguous language
+**Machine-testable preferred**: can be automated as a test
 
 ### Strong Examples
 - "`npm test` passes with 0 failures"
@@ -268,11 +268,11 @@ Each task needs 3-6 criteria. Each must be:
 
 Tasks should be written so Droid can execute them efficiently:
 
-1. **List every file** to create or modify — Droid works best with explicit targets
-2. **Include the pattern** to follow — reference IMPLEMENTATION.md section for the code pattern
-3. **State the test command** — Droid should run tests after implementation
-4. **Reference dependencies** — Droid needs to know what's already built
-5. **Keep context self-contained** — don't say "as discussed above", repeat key context
+1. **List every file** to create or modify; Droid works best with explicit targets
+2. **Include the pattern** to follow; reference IMPLEMENTATION.md section for the code pattern
+3. **State the test command**: Droid should run tests after implementation
+4. **Reference dependencies**: Droid needs to know what's already built
+5. **Keep context self-contained**: don't say "as discussed above", repeat key context
 
 ### Example: Droid-Optimized Task
 
@@ -282,11 +282,11 @@ Tasks should be written so Droid can execute them efficiently:
 **Implement user registration with email/password.**
 
 **Files to create:**
-- `src/handlers/auth.ts` — register handler function
-- `src/services/auth-service.ts` — registration business logic
-- `src/validators/auth.ts` — Zod schemas for register input
-- `tests/handlers/auth.test.ts` — handler tests
-- `tests/services/auth-service.test.ts` — service tests
+- `src/handlers/auth.ts`: register handler function
+- `src/services/auth-service.ts`: registration business logic
+- `src/validators/auth.ts`: Zod schemas for register input
+- `tests/handlers/auth.test.ts`: handler tests
+- `tests/services/auth-service.test.ts`: service tests
 
 **Implementation:**
 1. Create Zod schema: `{ email: z.string().email(), password: z.string().min(8), name: z.string().min(1) }`
@@ -294,7 +294,7 @@ Tasks should be written so Droid can execute them efficiently:
 3. POST /api/v1/auth/register handler: parse body → call service → return 201 with user data
 4. Error cases: duplicate email → 409, validation failure → 400, server error → 500
 
-**Pattern:** Service Layer pattern from IMPLEMENTATION.md §2.2 — handler calls service, service calls repository.
+**Pattern:** Service Layer pattern from IMPLEMENTATION.md §2.2: handler calls service, service calls repository.
 
 **Tests:**
 - Unit: AuthService.register with valid/invalid/duplicate data (mock repository)
@@ -313,7 +313,7 @@ Tasks should be written so Droid can execute them efficiently:
 ## Quality Checklist
 
 - [ ] Task 1 starts from blank project
-- [ ] Tasks are in executable order — no forward dependencies
+- [ ] Tasks are in executable order; no forward dependencies
 - [ ] Every specification feature appears in at least one task
 - [ ] Every implementation module is covered
 - [ ] Acceptance criteria are verifiable in every task

@@ -1,7 +1,7 @@
 # Design Patterns Reference
 
 When generating IMPLEMENTATION.md, consult this catalog to recommend patterns that fit the
-project's specific needs. Don't recommend patterns for their own sake — each recommendation
+project's specific needs. Don't recommend patterns for their own sake; each recommendation
 must solve a concrete problem in THIS project.
 
 ## How to Use This Reference
@@ -77,7 +77,7 @@ class OrderService {
   constructor(private orders: OrderRepo, private inventory: InventoryRepo, private payments: PaymentGateway) {}
   
   async placeOrder(input: PlaceOrderInput): Promise<Order> {
-    // Validate inventory, charge payment, create order — orchestration logic
+    // Validate inventory, charge payment, create order: orchestration logic
   }
 }
 ```
@@ -177,13 +177,13 @@ inter-service communication.
 consistent filtering (`?status=active&sort=created_at`).
 
 ### API Versioning
-**URL-based:** `/api/v1/users` — simple, explicit, easy to route.
-**Header-based:** `Accept: application/vnd.api+json;version=1` — cleaner URLs, harder to test.
+**URL-based:** `/api/v1/users`: simple, explicit, easy to route.
+**Header-based:** `Accept: application/vnd.api+json;version=1`: cleaner URLs, harder to test.
 **Recommendation:** URL-based for simplicity unless there's a specific reason not to.
 
 ### Pagination
-**Offset-based:** `?page=2&limit=20` — simple, allows jumping to pages.
-**Cursor-based:** `?cursor=abc123&limit=20` — better for real-time data, no duplicates.
+**Offset-based:** `?page=2&limit=20`: simple, allows jumping to pages.
+**Cursor-based:** `?cursor=abc123&limit=20`: better for real-time data, no duplicates.
 **Recommendation:** Offset for admin/dashboard views, cursor for feeds/timelines.
 
 ### Rate Limiting Patterns
@@ -256,7 +256,7 @@ Schema validation (Zod/Joi/JSON Schema) → business rule validation → sanitiz
 ### Container / Presentational Components
 **When:** Separating data logic from visual rendering in component-based UIs.
 **How:** Containers fetch data and manage state, presentationals receive props and render.
-**Modern variant:** Custom hooks replace containers — hook handles logic, component renders.
+**Modern variant:** Custom hooks replace containers; hook handles logic, component renders.
 
 ### Compound Components
 **When:** Complex UI components with multiple configurable sub-parts.

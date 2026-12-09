@@ -4,7 +4,7 @@ Interactive technology selection guide. When the user needs help choosing a stac
 through decisions using `AskUser` with clear trade-offs for each option.
 
 **Important:** Always verify the LATEST stable versions of recommended technologies via web
-search before including them in documents. Frameworks and libraries evolve rapidly — don't
+search before including them in documents. Frameworks and libraries evolve rapidly; don't
 assume version numbers from training data are current.
 
 ---

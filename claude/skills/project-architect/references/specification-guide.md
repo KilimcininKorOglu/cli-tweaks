@@ -1,6 +1,6 @@
 # Specification Guide
 
-How to write SPECIFICATION.md — the foundational document that captures **what** the project
+How to write SPECIFICATION.md: the foundational document that captures **what** the project
 is and **what** it does. This document is technology-aware but implementation-agnostic.
 
 ## Principles
@@ -9,7 +9,7 @@ is and **what** it does. This document is technology-aware but implementation-ag
 2. **Specific boundaries.** Every feature has clear scope, quantified where possible.
 3. **Include non-goals.** What the project does NOT do is equally important.
 4. **Write for the implementer.** Someone with only this document should understand full scope.
-5. **Mark unknowns.** Use `[TBD: reason]` for undecided aspects — never guess.
+5. **Mark unknowns.** Use `[TBD: reason]` for undecided aspects; never guess.
 
 ---
 
@@ -19,14 +19,14 @@ The following template uses section numbers for cross-referencing from IMPLEMENT
 and TASKS.md. Remove sections that don't apply to the project.
 
 ```markdown
-# [Project Name] — Specification
+# [Project Name]: Specification
 
 > [One-line tagline or description]
 
 **Source:** [Traceability line. If derived from an existing input file like
 `prd.md`, cite it: "Derived from `./prd.md` (read YYYY-MM-DD). Engineering gaps
 filled via targeted elicitation." If authored fresh, state: "Authored from
-discovery session on YYYY-MM-DD." This line stays in the final document — it
+discovery session on YYYY-MM-DD." This line stays in the final document; it
 tells future readers where the requirements came from.]
 
 ## 1. Overview
@@ -38,7 +38,7 @@ This is the elevator pitch expanded.]
 
 ### 1.2 Target Audience
 
-[Specific audience segments. Not "developers" — be precise:
+[Specific audience segments. Not "developers"; be precise:
 "Backend developers building microservices who need X without Y's complexity."]
 
 ### 1.3 Key Differentiators
@@ -78,7 +78,7 @@ edge cases, and constraints.]
 **Description:** [Detailed behavior description from the user's perspective.]
 
 **Acceptance Criteria:**
-- [ ] [Testable criterion — something a test could verify]
+- [ ] [Testable criterion: something a test could verify]
 - [ ] [Testable criterion]
 - [ ] [Testable criterion]
 
@@ -94,7 +94,7 @@ edge cases, and constraints.]
 
 ## 4. Architecture Overview
 
-[Conceptual view — NOT the implementation plan. Describe the major components and how
+[Conceptual view, NOT the implementation plan. Describe the major components and how
 they interact at a high level.]
 
 ### 4.1 System Components
@@ -144,7 +144,7 @@ Data retention policies if any.]
 
 ### 6.1 API Style
 
-[REST / GraphQL / gRPC / WebSocket / mixed — state the choice and brief reasoning.]
+[REST / GraphQL / gRPC / WebSocket / mixed: state the choice and brief reasoning.]
 
 ### 6.2 Endpoint Overview
 
@@ -253,7 +253,7 @@ Data retention policies if any.]
 
 ### 11.2 Non-Goals
 
-[Features explicitly NOT in scope. Be generous here — 5+ non-goals prevent scope creep.]
+[Features explicitly NOT in scope. Be generous here: 5+ non-goals prevent scope creep.]
 
 - **[Non-goal]**: [Why it's excluded and when it might be reconsidered]
 
@@ -271,8 +271,8 @@ Data retention policies if any.]
 
 [Capabilities planned for later versions. Helps the implementer design for extensibility.]
 
-- **v1.1**: [Feature] — [Brief description]
-- **v2.0**: [Feature] — [Brief description]
+- **v1.1**: [Feature]: [Brief description]
+- **v2.0**: [Feature]: [Brief description]
 ```
 
 ---

@@ -1,6 +1,6 @@
 # Droid Prompt Guide
 
-How to write PROMPT.md — a **single-shot prompt** that Droid can execute to build the
+How to write PROMPT.md: a **single-shot prompt** that Droid can execute to build the
 entire project from scratch. This is the most important output of the Project Architect skill.
 
 ## What Makes a Great Droid Prompt
@@ -11,13 +11,13 @@ is spelled out. The prompt IS the source of truth.
 
 ## Principles
 
-1. **Self-contained.** The prompt includes everything needed. No "see SPECIFICATION.md" — 
+1. **Self-contained.** The prompt includes everything needed. No "see SPECIFICATION.md";
    inline the relevant parts.
 2. **Ordered by build sequence.** Follow the task order from TASKS.md. Foundation first,
    features next, polish last.
 3. **Explicit about files.** Name every file to create. Include the path.
 4. **Include code for patterns.** For complex patterns (auth flow, middleware stack, state
-   machine), include 10-30 line code sketches. Not full implementations — structural examples
+   machine), include 10-30 line code sketches. Not full implementations; structural examples
    that show the pattern's shape.
 5. **Specify versions.** Every dependency with exact version number.
 6. **Include test expectations.** What tests to write, what they should verify.
@@ -28,7 +28,7 @@ is spelled out. The prompt IS the source of truth.
 ## Prompt Structure
 
 ```markdown
-# [Project Name] — Droid Implementation Prompt
+# [Project Name]: Droid Implementation Prompt
 
 ## Project Overview
 
@@ -47,14 +47,14 @@ Just enough context for Droid to understand what it's building.]
 
 > **Working directory:** The project folder already exists and is your CWD. Do NOT
 > create a `project-name/` wrapper folder. Do NOT `cd` into a subfolder before
-> scaffolding. All paths in this prompt — and all commands below — run relative to
+> scaffolding. All paths in this prompt (and all commands below) run relative to
 > the current working directory. The planning documents (SPECIFICATION.md,
 > IMPLEMENTATION.md, TASKS.md, BRANDING.md and this PROMPT.md) live at the CWD root
-> and must be left in place — they are the source of truth for every decision in
+> and must be left in place; they are the source of truth for every decision in
 > this prompt.
 
 [Complete directory tree from IMPLEMENTATION.md §3.1. Every file and directory.
-Root is always `.` (CWD) — never a wrapper folder.]
+Root is always `.` (CWD); never a wrapper folder.]
 
 ```
 .
@@ -107,7 +107,7 @@ is non-trivial.]
 
 **Pattern:**
 ```[language]
-// Structural example — show the shape, not full implementation
+// Structural example: show the shape, not full implementation
 interface UserRepository {
   findById(id: string): Promise<User | null>;
   findByEmail(email: string): Promise<User | null>;
@@ -209,7 +209,7 @@ Include structural code examples for:
 - Plugin systems (if applicable)
 - Event systems (if applicable)
 
-Keep sketches to 10-30 lines. Show interfaces, type signatures, and structure — not
+Keep sketches to 10-30 lines. Show interfaces, type signatures, and structure, not
 full implementations.
 
 ### 3. Be Explicit About Edge Cases
@@ -266,7 +266,7 @@ Each sub-prompt should be self-contained with all necessary context repeated.
 
 ## Quality Checklist
 
-- [ ] Prompt is self-contained — no external document references needed
+- [ ] Prompt is self-contained; no external document references needed
 - [ ] Every file to create is listed with its path
 - [ ] Every dependency is listed with its exact version
 - [ ] Every config file has its complete content

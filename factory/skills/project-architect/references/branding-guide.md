@@ -1,6 +1,6 @@
 # Branding Guide
 
-How to write BRANDING.md — the identity document for a project's public face.
+How to write BRANDING.md: the identity document for a project's public face.
 Optional but valuable for any project with users, contributors, or a public presence.
 
 ## Principles
@@ -15,7 +15,7 @@ Optional but valuable for any project with users, contributors, or a public pres
 ## Template
 
 ```markdown
-# [Project Name] — Branding Guide
+# [Project Name]: Branding Guide
 
 ## 1. Name & Identity
 
@@ -41,7 +41,7 @@ Optional but valuable for any project with users, contributors, or a public pres
 
 ### 2.2 Specifications
 - **Primary mark**: [full logo description]
-- **Icon mark**: [simplified for small sizes — favicon, app icon]
+- **Icon mark**: [simplified for small sizes: favicon, app icon]
 - **Wordmark**: [text-only variant]
 - **Minimum size**: [smallest display size]
 - **Clear space**: [breathing room around logo]
@@ -129,7 +129,7 @@ Optional but valuable for any project with users, contributors, or a public pres
 
 ### 5.1 Personality
 [3-5 adjectives with behavioral descriptions]
-- **[Adjective]**: [What this means in writing — example sentence]
+- **[Adjective]**: [What this means in writing, with an example sentence]
 
 ### 5.2 Writing Rules
 - Headlines: [Style guidance]

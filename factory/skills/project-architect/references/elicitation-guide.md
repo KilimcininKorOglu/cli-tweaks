@@ -14,23 +14,23 @@ Use `AskUser` tool for structured choices; reserve freeform for open-ended quest
 
 ## Question Tiers
 
-**Tier 1 — Blockers** (always ask if unanswered):
+**Tier 1: Blockers** (always ask if unanswered):
 Cannot generate SPECIFICATION.md without these.
 
-**Tier 2 — Important** (ask for medium+ projects):
+**Tier 2: Important** (ask for medium+ projects):
 Significantly improve document quality.
 
-**Tier 3 — Depth** (ask for large projects or engaged users):
+**Tier 3: Depth** (ask for large projects or engaged users):
 Add thoroughness and prevent design mistakes.
 
 ---
 
 ## Discovery Flow
 
-### Step 1: Project Identity (Tier 1 — always ask)
+### Step 1: Project Identity (Tier 1, always ask)
 
 **Freeform:**
-"Describe what you want to build in a few sentences — the problem it solves and who it's for."
+"Describe what you want to build in a few sentences: the problem it solves and who it's for."
 
 **Then use `AskUser`:**
 
@@ -227,14 +227,14 @@ need translation into a technical SPECIFICATION.md.
 
 PRDs are rarely written with engineering in mind. Expect to ask the user about:
 
-1. **Data model details** — PRD says "users have profiles", SPEC needs field-level
+1. **Data model details**: PRD says "users have profiles", SPEC needs field-level
    entities with types and constraints (§5)
-2. **API contract shape** — PRD says "REST API for mobile", SPEC needs endpoint list,
+2. **API contract shape**: PRD says "REST API for mobile", SPEC needs endpoint list,
    auth model, error format (§6)
-3. **Tech stack constraints** — PRD rarely specifies language / framework / database
-4. **Non-functional requirements** — latency targets, throughput, resource limits (§10)
-5. **Deployment model** — where it runs, how it's distributed, environments (§9)
-6. **Security specifics** — auth method, permission model, data protection (§8)
+3. **Tech stack constraints**: PRD rarely specifies language / framework / database
+4. **Non-functional requirements**: latency targets, throughput, resource limits (§10)
+5. **Deployment model**: where it runs, how it's distributed, environments (§9)
+6. **Security specifics**: auth method, permission model, data protection (§8)
 
 ### Extraction Flow
 
@@ -242,7 +242,7 @@ PRDs are rarely written with engineering in mind. Expect to ask the user about:
 2. **Map** each PRD section to SPEC sections using the table above. Draft SPEC
    content directly from the PRD where possible.
 3. **Identify gaps** using the list above. These become the only questions you
-   ask the user via `AskUser` — narrow, targeted, 2-6 questions total.
+   ask the user via `AskUser`, narrow, targeted, 2-6 questions total.
 4. **Present a summary** before generating any document:
    > "I read your `prd.md` and extracted: [decisions]. I still need: [gaps].
    > Quick questions: [`AskUser` items]."
@@ -253,7 +253,7 @@ PRDs are rarely written with engineering in mind. Expect to ask the user about:
 
 - If the PRD contradicts itself, **flag the contradiction explicitly** instead of
   silently picking one interpretation.
-- Mark unresolved items with `[TBD: question]` in the generated SPEC — never
+- Mark unresolved items with `[TBD: question]` in the generated SPEC; never
   invent details the PRD does not contain.
 - If a requirement is vague ("fast", "scalable"), ask a targeted follow-up to
   quantify it before writing SPEC §10.

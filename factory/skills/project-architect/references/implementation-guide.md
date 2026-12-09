@@ -1,6 +1,6 @@
 # Implementation Guide
 
-How to write IMPLEMENTATION.md — the technical blueprint that translates the specification
+How to write IMPLEMENTATION.md: the technical blueprint that translates the specification
 into **how** the project will be built. This document makes all architecture decisions,
 recommends design patterns, defines concrete structures, and includes code sketches.
 
@@ -9,9 +9,9 @@ recommends design patterns, defines concrete structures, and includes code sketc
 ## Principles
 
 1. **Justify every choice.** "Use PostgreSQL because: relational data with complex joins,
-   strong JSONB support for flexible fields, and team familiarity" — not just "use PostgreSQL."
+   strong JSONB support for flexible fields, and team familiarity", not just "use PostgreSQL."
 2. **Be concrete.** Show directory trees, file names, module boundaries, interface signatures.
-3. **Recommend patterns with code sketches.** Don't just name-drop patterns — show a 5-15 line
+3. **Recommend patterns with code sketches.** Don't just name-drop patterns; show a 5-15 line
    example of how the pattern applies to THIS project.
 4. **Reference the specification.** Every decision traces to a requirement.
 5. **Verify versions.** Use web search to confirm latest stable versions before recommending.
@@ -21,7 +21,7 @@ recommends design patterns, defines concrete structures, and includes code sketc
 ## Template
 
 ```markdown
-# [Project Name] — Implementation Plan
+# [Project Name]: Implementation Plan
 
 > Technical blueprint derived from SPECIFICATION.md.
 
@@ -31,17 +31,17 @@ recommends design patterns, defines concrete structures, and includes code sketc
 
 | Layer      | Technology | Version | Rationale                                |
 |------------|------------|---------|------------------------------------------|
-| Language   | [lang]     | [ver]   | [Why — specific to this project's needs] |
+| Language   | [lang]     | [ver]   | [Why: specific to this project's needs]  |
 | Runtime    | [runtime]  | [ver]   | [If applicable]                          |
 | Framework  | [fw]       | [ver]   | [Why this over alternatives]             |
-| Database   | [db]       | [ver]   | [Why — match to data model needs]        |
+| Database   | [db]       | [ver]   | [Why: match to data model needs]         |
 | ORM / Data | [orm]      | [ver]   | [Why this approach]                      |
 | Frontend   | [fw]       | [ver]   | [If applicable]                          |
 | CSS        | [approach] | [ver]   | [If applicable]                          |
 | Testing    | [tool]     | [ver]   | [Why this test framework]                |
 | Linting    | [tool]     | [ver]   | [Tool + config]                          |
 | Build      | [tool]     | [ver]   | [If applicable]                          |
-| CI/CD      | [platform] | —       | [Why this platform]                      |
+| CI/CD      | [platform] | -       | [Why this platform]                      |
 | Container  | [tool]     | [ver]   | [If applicable]                          |
 
 ### 1.2 Key Technical Decisions
@@ -87,7 +87,7 @@ monolith vs services, dependency philosophy.]
 **Code Sketch:**
 ```[language]
 // Show the pattern applied to this project's domain
-// 5-15 lines — interfaces, type signatures, structural example
+// 5-15 lines: interfaces, type signatures, structural example
 ```
 
 ### 2.2 [Pattern Name]
@@ -107,7 +107,7 @@ monolith vs services, dependency philosophy.]
 > **Root = current working directory.** The project folder already exists and is the
 > CWD. Do NOT wrap the tree in a `project-name/` directory. All paths below are
 > relative to CWD. The planning documents (SPECIFICATION.md, IMPLEMENTATION.md,
-> TASKS.md, BRANDING.md, PROMPT.md) already live at the CWD root — do not delete or
+> TASKS.md, BRANDING.md, PROMPT.md) already live at the CWD root; do not delete or
 > move them. The `docs/` folder in the tree below is reserved for the project's own
 > runtime documentation (API docs, architecture notes, etc.).
 
@@ -144,7 +144,7 @@ monolith vs services, dependency philosophy.]
 [Adapt this to the project's language and framework. The example above is Go-style.
 For TypeScript/Next.js it would be `src/app/`, `src/components/`, `src/lib/`, etc.
 The key is: EVERY file that will be created should be represented or implied.
-Always keep `.` as the tree root — never introduce a wrapper folder.]
+Always keep `.` as the tree root; never introduce a wrapper folder.]
 
 **Structural Philosophy:** [Explain the organizing principle]
 - Feature-based vs layer-based grouping
@@ -157,11 +157,11 @@ Always keep `.` as the tree root — never introduce a wrapper folder.]
 #### Module: [Name]
 - **Path**: `[directory path]`
 - **Responsibility**: [Single clear sentence]
-- **Exports**: [What this module exposes — functions, types, interfaces]
+- **Exports**: [What this module exposes: functions, types, interfaces]
 - **Imports**: [What it depends on from other modules]
 - **Key Files**:
-  - `[file.ext]` — [purpose]
-  - `[file.ext]` — [purpose]
+  - `[file.ext]`: [purpose]
+  - `[file.ext]`: [purpose]
 
 [Repeat for each module. Every feature from the specification should map to a module.]
 
@@ -204,7 +204,7 @@ CREATE INDEX idx_users_email ON users(email);
 
 ### 4.3 Data Access Pattern
 
-[ORM/query builder/raw SQL — with rationale and example.]
+[ORM/query builder/raw SQL, with rationale and example.]
 
 ```[language]
 // Example: How a typical query looks in this project
@@ -316,7 +316,7 @@ func (r *UserRepo) FindByEmail(ctx context.Context, email string) (*domain.User,
 | Key    | Type   | Default | Env Var      | Description                |
 |--------|--------|---------|--------------|----------------------------|
 | port   | int    | 8080    | PORT         | HTTP server port           |
-| db.url | string | —       | DATABASE_URL | Database connection string |
+| db.url | string | -       | DATABASE_URL | Database connection string |
 | ...    | ...    | ...     | ...          | ...                        |
 
 ## 9. Testing Strategy
