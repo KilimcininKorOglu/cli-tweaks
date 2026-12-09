@@ -116,7 +116,7 @@ extension UITableView {
         register(nib, forCellReuseIdentifier: T.reuseIdentifier)
     }
 
-    // Generic dequeue — returns the concrete cell type
+    // Generic dequeue: returns the concrete cell type
     func dequeueReusableCell<T: UITableViewCell>(for indexPath: IndexPath) -> T where T: ReusableView {
         guard let cell = dequeueReusableCell(withIdentifier: T.reuseIdentifier, for: indexPath) as? T else {
             fatalError("Could not dequeue cell with identifier: \(T.reuseIdentifier)")
@@ -203,7 +203,7 @@ class ProfileListViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        // Type-safe register — no string identifiers
+        // Type-safe register, no string identifiers
         tableView.register(ProfileCell.self)
 
         tableView.dataSource = self
@@ -217,7 +217,7 @@ extension ProfileListViewController: UITableViewDataSource {
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        // Type-safe dequeue — returns ProfileCell directly
+        // Type-safe dequeue: returns ProfileCell directly
         let cell: ProfileCell = tableView.dequeueReusableCell(for: indexPath)
         cell.configure(name: "User \(indexPath.row)", subtitle: "Details here")
         return cell
@@ -1069,7 +1069,7 @@ extension SwipeableCellsViewController: UITableViewDataSource {
     }
 }
 
-// MARK: - UITableViewDelegate — Swipe Actions
+// MARK: - UITableViewDelegate (Swipe Actions)
 extension SwipeableCellsViewController: UITableViewDelegate {
 
     // MARK: Trailing Swipe Actions (swipe left)
@@ -1175,7 +1175,7 @@ class PlaylistDiffableDataSource: UITableViewDiffableDataSource<PlaylistSection,
         return true
     }
 
-    // Handle the move — update the snapshot to match the new order
+    // Handle the move: update the snapshot to match the new order
     override func tableView(_ tableView: UITableView, moveRowAt sourceIndexPath: IndexPath,
                             to destinationIndexPath: IndexPath) {
         guard let sourceItem = itemIdentifier(for: sourceIndexPath) else { return }
@@ -1198,7 +1198,7 @@ class PlaylistDiffableDataSource: UITableViewDiffableDataSource<PlaylistSection,
             currentSnapshot.appendItems([sourceItem], toSection: .main)
         }
 
-        // Apply without animation — the table view already animated the move
+        // Apply without animation (the table view already animated the move)
         apply(currentSnapshot, animatingDifferences: false)
     }
 

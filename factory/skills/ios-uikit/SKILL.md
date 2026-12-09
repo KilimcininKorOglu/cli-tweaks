@@ -15,7 +15,7 @@ disable-model-invocation: true
 
 # Programmatic UIKit Development
 
-Build, review, and improve programmatic UIKit applications following production-ready patterns. All UI is built in code — no Storyboards.
+Build, review, and improve programmatic UIKit applications following production-ready patterns. All UI is built in code, no Storyboards.
 
 ## Usage
 
@@ -34,7 +34,7 @@ Build, review, and improve programmatic UIKit applications following production-
 - Use factory functions for repetitive UI element creation.
 - Use `weak` references for delegates and `[weak self]` in closures to prevent retain cycles.
 - Prefer `async/await` for new code; `Result<Success, Error>` for completion handler APIs.
-- Always dispatch UI updates to the main thread — use `@MainActor` or `MainActor.run {}`.
+- Always dispatch UI updates to the main thread. Use `@MainActor` or `MainActor.run {}`.
 - Extract custom views flush to their container; parent manages spacing.
 - Use child view controllers for complex, self-contained screen sections.
 - Consult relevant reference files before implementing any topic.
@@ -99,7 +99,7 @@ Consult the reference file for each topic relevant to the current task:
 
 ## Correctness Checklist
 
-Hard rules — violations are always bugs:
+Hard rules (violations are always bugs):
 
 ### Layout
 - [ ] Every programmatic view sets `translatesAutoresizingMaskIntoConstraints = false`
@@ -150,7 +150,7 @@ Hard rules — violations are always bugs:
 | Core Data threading crash | Accessing managed object on wrong queue | `references/networking.md` |
 | Nav bar title missing | Not setting `title` or `navigationItem.title` | `references/uinavigationcontroller.md` |
 | Async callback UI freeze | Missing `@MainActor` or `DispatchQueue.main` dispatch | `references/architecture-patterns.md` |
-| Combine subscription no fire | Subscriber deallocated — store in `cancellables` | `references/communication-patterns.md` |
+| Combine subscription no fire | Subscriber deallocated, store in `cancellables` | `references/communication-patterns.md` |
 
 ## Modern Swift Notes
 
@@ -162,4 +162,4 @@ When working with UIKit in modern Swift (2025+):
 - **Diffable Data Source** is the standard for table/collection view data management
 - **UICollectionViewCompositionalLayout** replaces manual flow layout calculations
 - **UIViewPropertyAnimator** provides interruptible, scrubbable animations
-- Completion handlers remain valid for existing codebases — do not force-migrate without reason
+- Completion handlers remain valid for existing codebases. Do not force-migrate without reason
