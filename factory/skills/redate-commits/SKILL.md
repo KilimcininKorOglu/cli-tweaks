@@ -112,7 +112,7 @@ git push --force
 - **ALWAYS** show the planned date distribution BEFORE applying
 - **ALWAYS** warn that this operation rewrites ALL commit hashes
 - **ALWAYS** warn that force push will be needed
-- **NEVER** automatically force push — ask the user first
+- **NEVER** automatically force push. Ask the user first
 - **NEVER** run on a shared branch without explicit user confirmation
 - If `filter-branch` fails, the original refs are preserved in `refs/original/`
 
