@@ -50,6 +50,11 @@ FILE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
 GIT_VALUE_OPTS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace"}
 STAGE_ALL_FLAGS = {"-A", "--all", "-u", "--update", "--no-ignore-removal"}
 MUTATORS = {"rm", "mv", "cp", "tee", "truncate", "install", "dd", "ln", "sed", "gsed"}
+# Commands whose last operand is the only file they write.
+DESTINATION_LAST = {"cp", "install", "ln"}
+# Commands that write their file operands only with an in-place flag.
+IN_PLACE_EDITORS = {"sed", "gsed"}
+REDIRECTS = {">", ">>"}
 GLOB_CHARS = "*?["
 # Below the 5 s hook registration timeout: a hook the host kills for running
 # too long does not block the call, so a slow git must fail here first.
@@ -524,8 +529,8 @@ def checkGit(words, entries, cwd):
 
 
 def touchesGlobalIgnore(words):
-    """True when a word names the global gitignore file."""
-    return any(".gitignore_global" in word for word in words)
+    """True when any word names the global gitignore file."""
+    return any(namesGlobalIgnore(word) for word in words)
 
 
 def isWriting(command, words):
@@ -533,9 +538,84 @@ def isWriting(command, words):
     return command in MUTATORS or any(word in (">", ">>") for word in words)
 
 
-def checkGlobalIgnoreWrite(command, words):
+def namesGlobalIgnore(word):
+    """True when a word names the global gitignore file."""
+    return ".gitignore_global" in word
+
+
+def redirectTargets(words):
+    """Return the files a segment's output redirections write."""
+    return [words[i + 1] for i in range(len(words) - 1) if words[i] in REDIRECTS]
+
+
+def withoutRedirects(words):
+    """Return the words with every output redirection and its target removed."""
+    kept = []
+    skip = False
+    for word in words:
+        if skip:
+            skip = False
+        elif word in REDIRECTS:
+            skip = True
+        else:
+            kept.append(word)
+    return kept
+
+
+def isHomeDirectory(dest, cwd):
+    """True when a destination resolves to the directory holding the ignore file."""
+    home = os.path.realpath(os.path.dirname(os.path.expanduser(GITIGNORE_GLOBAL)))
+    return os.path.realpath(os.path.join(cwd, os.path.expanduser(dest))) == home
+
+
+def hasFlag(args, letter, longName):
+    """True when a short flag group holds the letter or the long option is present."""
+    for arg in args:
+        if arg.startswith(longName):
+            return True
+        if arg[:1] == "-" and arg[1:2] != "-" and letter in arg:
+            return True
+    return False
+
+
+def copyWritesIgnore(args, cwd):
+    """True when cp, install or ln writes the ignore file.
+
+    The last operand is the destination. A source named like the ignore file
+    writes it when the destination is its directory or cannot be resolved.
+    With a target-directory flag, or a single operand, every operand counts.
+    """
+    operands = [a for a in args if not a.startswith("-")]
+    if hasFlag(args, "t", "--target-directory") or len(operands) < 2:
+        return touchesGlobalIgnore(args)
+    dest = operands[-1]
+    if namesGlobalIgnore(dest):
+        return True
+    if not touchesGlobalIgnore(operands[:-1]):
+        return False
+    return "$" in dest or "`" in dest or isHomeDirectory(dest, cwd)
+
+
+def editsInPlace(args):
+    """True when sed's arguments carry an in-place flag (-i, -i.bak, -ni, --in-place)."""
+    return hasFlag(args, "i", "--in-place")
+
+
+def writesGlobalIgnore(command, words, cwd):
+    """True when this segment writes the global gitignore rather than reading it."""
+    if any(namesGlobalIgnore(target) for target in redirectTargets(words)):
+        return True
+    args = withoutRedirects(words)[1:]
+    if command in DESTINATION_LAST:
+        return copyWritesIgnore(args, cwd)
+    if command in IN_PLACE_EDITORS:
+        return editsInPlace(args) and touchesGlobalIgnore(args)
+    return command in MUTATORS and touchesGlobalIgnore(args)
+
+
+def checkGlobalIgnoreWrite(command, words, cwd):
     """Block a Bash write to the global gitignore file itself."""
-    if touchesGlobalIgnore(words) and isWriting(command, words):
+    if touchesGlobalIgnore(words) and writesGlobalIgnore(command, words, cwd):
         return f"this command rewrites {GITIGNORE_GLOBAL}"
     return ""
 
@@ -559,7 +639,7 @@ def checkGitignoreNegation(command, words, entries, cwd):
 
 def checkIgnoreFileWrite(command, words, entries, cwd):
     """Block any Bash route that weakens the ignore rules themselves."""
-    return checkGlobalIgnoreWrite(command, words) or checkGitignoreNegation(
+    return checkGlobalIgnoreWrite(command, words, cwd) or checkGitignoreNegation(
         command, words, entries, cwd
     )
 
