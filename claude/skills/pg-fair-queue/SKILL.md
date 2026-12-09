@@ -32,9 +32,9 @@ One FIFO queue: tenant Bob enqueues 10,000 tasks, tenant Alice enqueues 1. Alice
 
 ## Why Not `PARTITION BY`
 
-The obvious fix — `row_number() OVER (PARTITION BY group_key ORDER BY id)` then `ORDER BY rn, id` — fails three ways:
+The obvious fix (`row_number() OVER (PARTITION BY group_key ORDER BY id)` then `ORDER BY rn, id`) fails three ways:
 
-1. `FOR UPDATE` is not allowed with window functions. Splitting into two CTEs "works" but the first CTE selects rows already locked by other workers, and the second CTE's `SKIP LOCKED` then discards them — concurrent workers pop 0 rows.
+1. `FOR UPDATE` is not allowed with window functions. Splitting into two CTEs "works" but the first CTE selects rows already locked by other workers, and the second CTE's `SKIP LOCKED` then discards them: concurrent workers pop 0 rows.
 2. The window aggregate scans **every** `QUEUED` row. At ~25k queued rows the pop query exceeds the polling interval, workers stall, backlog grows, and the system cannot recover by adding workers.
 3. `JOIN LATERAL` per group scales with group count; decrementing ranks after reads scales with group size. Neither is constant-time.
 
@@ -51,7 +51,7 @@ Enqueue for group j:
 Consequences:
 - Within one block, at most one task per group → `ORDER BY id` is round-robin across groups.
 - A group with a deep backlog spreads across many future blocks; a new task from an idle group lands in the **current** block, i.e. near the head.
-- Pop is `WHERE status='QUEUED' ORDER BY id LIMIT n FOR UPDATE SKIP LOCKED` — pure index scan, ~constant time (measured ~20 ms for 100 rows at 1M queued / 1k groups).
+- Pop is `WHERE status='QUEUED' ORDER BY id LIMIT n FOR UPDATE SKIP LOCKED`: pure index scan, ~constant time (measured ~20 ms for 100 rows at 1M queued / 1k groups).
 - Per-group concurrency `c`: only consider `id < min_queued_id + c × BLOCK_LEN`. A group can appear at most `c` times in that window.
 
 Constraints:
@@ -157,7 +157,7 @@ Drop the `id <` bound for no per-group limit.
 
 The `id <` window bounds a group to at most `c` tasks in a **single pop's** candidate set (a group has one task per block, so `c` blocks hold at most `c`). It is not a hard cap on tasks `RUNNING` per group across workers over time. For a strict global limit, also track a running count per group and skip a group at its cap.
 
-### 2.4 Advance the global pointer — same transaction as pop
+### 2.4 Advance the global pointer (same transaction as pop)
 
 `max_assigned_block` is the block of the dispatch frontier: the highest block whose tasks have left `QUEUED`. Advance it from the rows this pop just dispatched, not by scanning for the highest non-`QUEUED` task.
 
@@ -169,7 +169,7 @@ SET max_assigned_block = GREATEST(max_assigned_block, $1::bigint / 1048576);
 
 Pop takes the lowest `QUEUED` ids, so `max(id)` of the popped rows is the new frontier. This is O(popped) and keeps the pop transaction constant-time.
 
-NEVER advance the pointer with `SELECT ... WHERE status <> 'QUEUED' ORDER BY id DESC LIMIT 1`. Under a backlog the highest ids are all `QUEUED` future blocks, so that scan skips every queued row above the frontier — O(queued) per pop, the exact trap this design exists to avoid.
+NEVER advance the pointer with `SELECT ... WHERE status <> 'QUEUED' ORDER BY id DESC LIMIT 1`. Under a backlog the highest ids are all `QUEUED` future blocks, so that scan skips every queued row above the frontier: O(queued) per pop, the exact trap this design exists to avoid.
 
 Without this advance, idle groups keep landing in old blocks and fairness degrades.
 
@@ -184,10 +184,10 @@ Without this advance, idle groups keep landing in old blocks and fairness degrad
 
 ```bash
 # 1. Seed: 1000 groups, skewed (one group 90% of tasks), 1M rows
-# 2. EXPLAIN ANALYZE the pop query — expect Index Scan on tasks_queued_idx, no WindowAgg, no Seq Scan
-# 3. Run 10 workers simultaneously — each must pop `limit` rows on the first poll, none 0
+# 2. EXPLAIN ANALYZE the pop query: expect Index Scan on tasks_queued_idx, no WindowAgg, no Seq Scan
+# 3. Run 10 workers simultaneously: each must pop `limit` rows on the first poll, none 0
 # 4. Fairness: enqueue 1 task for a fresh group behind a 100k backlog; it must be dispatched within ~1 poll
-# 5. Concurrency: with c=5, count RUNNING per group — never > 5 from a single pop window
+# 5. Concurrency: with c=5, count RUNNING per group: never > 5 from a single pop window
 # 6. Pointer: after draining, task_ptrs.max_assigned_block == max block of any group
 ```
 
@@ -195,7 +195,7 @@ Without this advance, idle groups keep landing in old blocks and fairness degrad
 
 - **Default to `scan`.** Fix is a migration with an ID-scheme change; require explicit `fix`.
 - NEVER use window functions in the pop path. Rank at write time, not read time.
-- ALWAYS use `FOR UPDATE SKIP LOCKED` on the *same* SELECT that filters and orders — never pre-select in a CTE then lock in a second one.
+- ALWAYS use `FOR UPDATE SKIP LOCKED` on the *same* SELECT that filters and orders. Never pre-select in a CTE then lock in a second one.
 - ALWAYS update `task_ptrs` in the pop transaction; it is what keeps the round-robin honest.
 - ALWAYS advance `max_assigned_block` from the `max(id)` of the popped rows, never by scanning `status <> 'QUEUED' ORDER BY id DESC`; the scan is O(queued) per pop.
 - ALWAYS define `BLOCK_LEN` once and assert `count(task_groups) < BLOCK_LEN` in a health check.
