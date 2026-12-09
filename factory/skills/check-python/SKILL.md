@@ -46,27 +46,27 @@ Scan the entire Python project for security AND code-quality problems and
 produce a full report. Runs four complementary tools by default:
 
 Security:
-- **pip-audit** (`pypa/pip-audit`) — known CVEs from the Python Packaging
+- **pip-audit** (`pypa/pip-audit`): known CVEs from the Python Packaging
   Advisory Database and the OSV feed, resolved against the project's declared
   dependencies.
-- **bandit** (`PyCQA/bandit`) — Python-specific insecure code patterns (`eval`,
+- **bandit** (`PyCQA/bandit`): Python-specific insecure code patterns (`eval`,
   `exec`, `pickle`, `subprocess` with `shell=True`, weak hashes, hardcoded
   passwords, disabled TLS verification).
-- **Semgrep** (`semgrep/semgrep` Docker image, `p/python` + `p/owasp-top-ten`) —
+- **Semgrep** (`semgrep/semgrep` Docker image, `p/python` + `p/owasp-top-ten`):
   security pattern rules with cross-file taint; catches the injection and SSRF
   chains bandit's single-file AST pass does not reach.
 
 Code quality:
-- **ruff** (`astral-sh/ruff`) — the lint tier; honors any `ruff.toml`,
+- **ruff** (`astral-sh/ruff`): the lint tier; honors any `ruff.toml`,
   `.ruff.toml` or `[tool.ruff]` config.
-- **ruff `UP` rules** — the modernization tier; the pyupgrade rule set, run as a
+- **ruff `UP` rules**: the modernization tier; the pyupgrade rule set, run as a
   separate selection so idiom upgrades never hide inside the lint count.
-- **ruff `C901`** — the cyclomatic complexity gate; every function must stay at
+- **ruff `C901`**: the cyclomatic complexity gate; every function must stay at
   or below 10.
-- **mypy** (`python/mypy`) — the type tier, and ONLY when the project already
+- **mypy** (`python/mypy`): the type tier, and ONLY when the project already
   configures it. An unconfigured repository is not scanned with mypy.
 
-**Default behavior is `scan`** — run ALL FOUR tools plus the complexity gate and
+**Default behavior is `scan`**: run ALL FOUR tools plus the complexity gate and
 report every finding. `fix` additionally proposes and (with confirmation)
 applies remediation.
 
@@ -107,7 +107,7 @@ finding on its own.
 
 **Security vs quality are separate tiers.** Security findings (pip-audit,
 bandit, Semgrep) always rank above code-quality findings (ruff, `UP`, mypy). A
-lint or modernization hit never blocks on its own the way a reachable CVE does —
+lint or modernization hit never blocks on its own the way a reachable CVE does;
 report both, but never let quality noise bury a real vulnerability.
 
 ## Usage
@@ -124,24 +124,24 @@ report both, but never let quality noise bury a real vulnerability.
 Verify this is a Python project, determine its shape, and get the tools.
 
 1. Confirm this is a Python project and record its dependency shape. A manifest
-   is NOT required — a plain script tree still gets the three static-analysis
+   is NOT required; a plain script tree still gets the three static-analysis
    tiers:
    ```bash
    # head exits 0 on empty input, so test the output itself, not the pipeline status
    [ -n "$(find . -name '*.py' -not -path './.git/*' -not -path './.venv/*' -not -path './venv/*' -print -quit)" ] \
-     || echo "NO .py files — not a Python project"
+     || echo "NO .py files: not a Python project"
    ls pyproject.toml requirements*.txt setup.py setup.cfg Pipfile poetry.lock uv.lock pylock.*.toml 2>/dev/null \
-     || echo "NO manifest — plain script mode"
+     || echo "NO manifest: plain script mode"
    ```
    STOP only when there are no `.py` files at all. Record the mode:
-   - **Manifest mode** — `pip-audit` runs against the declared dependencies.
+   - **Manifest mode**: `pip-audit` runs against the declared dependencies.
      Note the source layout (`src/`, the package directory, `tests/`); it decides
      the scan scope.
-   - **Plain script mode** (no manifest) — `pip-audit` has nothing to resolve.
+   - **Plain script mode** (no manifest): `pip-audit` has nothing to resolve.
      The other tiers still run. Record the absent SCA surface as a finding of its
      own rather than a clean result.
 
-2. Record the runtime version — findings hinge on it:
+2. Record the runtime version; findings hinge on it:
    ```bash
    python3 --version && python3 -m pip --version
    ```
@@ -156,8 +156,8 @@ Verify this is a Python project, determine its shape, and get the tools.
    rg -n -i --hidden 'python-version"?:|python:[0-9]|PYTHON_VERSION|basepython|envlist' \
      -g '*.yml' -g '*.yaml' -g 'Dockerfile*' -g '*.Dockerfile' -g 'tox.ini' -g 'Makefile*' .
    ```
-   Flag any source whose Python version differs from the `requires-python` floor
-   — `Dockerfile` base images, `python-version` in EVERY workflow (`ci`,
+   Flag any source whose Python version differs from the `requires-python` floor:
+   `Dockerfile` base images, `python-version` in EVERY workflow (`ci`,
    `release`, and any other, not just one), `tox.ini` envlist, `.python-version`,
    `runtime.txt`, and container or CI configs. Check the floor against
    https://devguide.python.org/versions/; an end-of-life branch is a security
@@ -261,13 +261,13 @@ Before classifying, confirm the report belongs to THIS project. Every finding's
 file path MUST fall under the current repo root, and none may sit inside
 `.venv/`, `venv/`, `site-packages/`, `build/` or `dist/`. If a path points
 outside it (a sibling project, a stale file), discard that finding and re-run the
-tool into a fresh `$RUNDIR` — never report another project's issues as this
+tool into a fresh `$RUNDIR`. Never report another project's issues as this
 one's.
 
 Notes:
 - Exit codes: pip-audit `1` = vulnerabilities found; bandit `1` = issues;
   semgrep `1` = findings; ruff `1` = violations. `0` = clean for all. None of
-  these are tool errors — parse the findings.
+  these are tool errors; parse the findings.
 - NEVER pass `--exit-zero` to bandit or `--exit-zero` to ruff. A suppressed exit
   code turns a failing gate into a green one.
 - ruff honors a repo `ruff.toml`, `.ruff.toml` or `[tool.ruff]` config if
@@ -278,59 +278,59 @@ Notes:
 
 ## Step 3: Classify every finding
 
-**pip-audit** — for each vulnerability extract:
+**pip-audit**: for each vulnerability extract:
 - **ID** (`GHSA-…`, `PYSEC-…`, `CVE-…`) and its advisory link.
 - **Package** and the **installed/resolved version**.
 - **Fix versions**, and whether a fix exists at all.
 - **Direct vs transitive**: a direct dependency is fixed in the manifest; a
   transitive one may need a constraint or a parent bump.
 
-**bandit** — for each finding extract:
+**bandit**: for each finding extract:
 - **Test ID** (e.g. `B602`, `B301`) and **CWE**, file:line, code snippet.
 - **Severity** (HIGH/MEDIUM/LOW) and **Confidence** (HIGH/MEDIUM/LOW).
 - Judge whether it is a real risk or a **false positive** (a literal command
   passed to `subprocess`, an `assert` inside `tests/`, a hash used for a
   non-security checksum).
 
-**Semgrep** — for each finding extract the rule ID, file:line, the message and
+**Semgrep**: for each finding extract the rule ID, file:line, the message and
 the taint path when the rule reports one. A Semgrep finding that bandit missed is
 usually a cross-file flow; keep the whole path in the report, not just the sink.
 
-**ruff** — for each violation extract file:line, the **rule code** (e.g. `F401`,
+**ruff**: for each violation extract file:line, the **rule code** (e.g. `F401`,
 `E722`, `B008`) and the message.
 
-**ruff `UP`** — for each suggestion extract file:line and the modern idiom it
+**ruff `UP`**: for each suggestion extract file:line and the modern idiom it
 proposes (e.g. "Use `X | Y` for type annotations"). These are optional
 improvements, not defects, and they are bounded by the `requires-python` floor.
 
-**ruff `C901`** — for each line extract the function name, its complexity number
+**ruff `C901`**: for each line extract the function name, its complexity number
 and file:line. Every line is a function over the limit of 10. Unlike the `UP`
 tier this is NOT optional: the limit is a project rule, and a function above it
 must be refactored into smaller single-responsibility functions, never suppressed
 and never given a raised threshold.
 
-**mypy** (when configured) — for each error extract file:line, the error code
+**mypy** (when configured): for each error extract file:line, the error code
 (e.g. `[arg-type]`, `[return-value]`) and the message.
 
 Rank all findings by severity for action (security tier first, always):
-1. **Reachable CVE in a direct dependency** — highest; fix by bumping the pin.
-2. **Python version drift or an end-of-life branch** — a release, container or
+1. **Reachable CVE in a direct dependency**: highest; fix by bumping the pin.
+2. **Python version drift or an end-of-life branch**: a release, container or
    CI path declares a version other than the floor, or the floor itself is out
    of support; fix by raising every declaring location. Ranked here because it
    is how a runtime CVE reaches production while the local scan reads clean.
-3. **CVE in a transitive dependency** — fix by bumping the parent or adding a
+3. **CVE in a transitive dependency**: fix by bumping the parent or adding a
    constraint.
-4. **bandit or Semgrep HIGH/MEDIUM real finding** — fix in code.
-5. **bandit LOW / false positive** — sanitize if cheap, else annotate `# nosec`
+4. **bandit or Semgrep HIGH/MEDIUM real finding**: fix in code.
+5. **bandit LOW / false positive**: sanitize if cheap, else annotate `# nosec`
    with a justification.
-6. **Unpinned dependency set** — note as a finding; the SCA result describes one
+6. **Unpinned dependency set**: note as a finding; the SCA result describes one
    resolution only.
-7. **ruff lint violation** — quality; fix in code (correctness rules first).
-8. **Function over the complexity limit (`C901`)** — quality; refactor into
+7. **ruff lint violation**: quality; fix in code (correctness rules first).
+8. **Function over the complexity limit (`C901`)**: quality; refactor into
    smaller functions. Ranked above the modernization tier because it is a limit,
    not a suggestion.
-9. **mypy error** (when configured) — quality; fix the annotation or the code.
-10. **ruff `UP` suggestion** — lowest; optional idiom upgrade,
+9. **mypy error** (when configured): quality; fix the annotation or the code.
+10. **ruff `UP` suggestion**: lowest; optional idiom upgrade,
     behavior-preserving within the declared floor.
 
 ## Step 4: Produce the report
@@ -341,7 +341,7 @@ shape exactly.
 
 **Verdict rule:** Quality is 🟢 green ONLY when ruff, `C901`, the `UP` tier and mypy
 all report zero. Any `UP` suggestion (or any lint violation) means quality is NOT
-clean — mark it 🟡 yellow and list the outstanding items. Never call a tier green
+clean; mark it 🟡 yellow and list the outstanding items. Never call a tier green
 while it still has open findings, however minor. "mypy: not configured" is not a
 pass; report it as a gap in the quality surface.
 
@@ -387,7 +387,7 @@ follow every step in it.
   security always ranks first. Never let lint or modernization noise bury a real
   CVE.
 - Report EVERY finding from all four tools, including transitive-only CVEs,
-  bandit LOW issues, and `UP` suggestions — do not silently drop anything.
+  bandit LOW issues, and `UP` suggestions; do not silently drop anything.
 - `UP` suggestions are optional and behavior-preserving; apply only in `fix` mode
   with user agreement, never treat them as blocking defects.
 - Report the runtime version and the `requires-python` floor in every report;

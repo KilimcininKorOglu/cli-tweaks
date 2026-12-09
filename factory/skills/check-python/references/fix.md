@@ -33,7 +33,7 @@ resolution it ships.
 ## End-of-life or drifting Python version
 Raise the version everywhere the Step 1 inventory found it: `requires-python`,
 `.python-version`, `runtime.txt`, `Dockerfile` base images, `python-version` in
-EVERY workflow, and `tox.ini` envlist. Keep every source on the same branch — a
+EVERY workflow, and `tox.ini` envlist. Keep every source on the same branch; a
 stale `release.yml` ships an end-of-life runtime even when `ci.yml` is green.
 After raising the floor, re-run the Step 1 inventory and confirm no source still
 names a version below it.
@@ -74,7 +74,7 @@ an error. A `# type: ignore[<code>]` needs the specific code and a reason.
 ## ruff `UP` suggestions
 Apply ONLY when behavior-preserving and the user wants the idiom upgrade (`X | Y`
 annotations, `dict` over `Dict`, f-strings over `%`-formatting). These are
-optional — skip any that the `requires-python` floor cannot parse. Re-run the
+optional; skip any that the `requires-python` floor cannot parse. Re-run the
 `UP` selection to confirm.
 
 ## Prove the fix
