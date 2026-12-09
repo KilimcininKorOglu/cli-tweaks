@@ -55,6 +55,8 @@ DESTINATION_LAST = {"cp", "install", "ln"}
 # Commands that write their file operands only with an in-place flag.
 IN_PLACE_EDITORS = {"sed", "gsed"}
 REDIRECTS = {">", ">>", "&>", "&>>"}
+# Characters a redirection operator token is made of.
+REDIRECT_CHARS = set("<>&|")
 GLOB_CHARS = "*?["
 # Below the 5 s hook registration timeout: a hook the host kills for running
 # too long does not block the call, so a slow git must fail here first.
@@ -548,14 +550,26 @@ def redirectTargets(words):
     return [words[i + 1] for i in range(len(words) - 1) if words[i] in REDIRECTS]
 
 
+def isRedirectToken(word):
+    """True for a redirection operator such as >, 2>'s >, >&, <, >| or &>>."""
+    return bool(word) and set(word) <= REDIRECT_CHARS and word not in OPERATORS
+
+
 def withoutRedirects(words):
-    """Return the words with every output redirection and its target removed."""
+    """Return the words with every redirection removed.
+
+    The operator, its target word and a file-descriptor number written right
+    before it (the 2 of 2>/dev/null) all go, so none of them is mistaken for a
+    command operand.
+    """
     kept = []
     skip = False
     for word in words:
         if skip:
             skip = False
-        elif word in REDIRECTS:
+        elif isRedirectToken(word):
+            if len(kept) > 1 and kept[-1].isdigit():
+                kept.pop()
             skip = True
         else:
             kept.append(word)
