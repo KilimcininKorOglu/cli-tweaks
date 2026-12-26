@@ -2,198 +2,142 @@
 
 [Türkçe](README.tr.md)
 
-A collection of skills for Claude Code that add planning, audits, code scans, and more. Install them as one plugin, on your machine or in cloud sessions, or copy single skills into your skills directory.
-
-## Skills
-
-| Skill                          | Command                         | Description                                                                                                                                                      |
-|--------------------------------|---------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `task-plan`                    | `/task-plan`                    | PRD breakdown into features with autonomous execution and checkpointing                                                                                          |
-| `bug-report`                   | `/bug-report`                   | General bug analysis plus focused audit subcommands writing to BUG-REPORT.md                                                                                     |
-| `initialize`                   | `/initialize`                   | Scans the codebase and writes AGENTS.md                                                                                                                          |
-| `redate-commits`               | `/redate-commits`               | Rewrites commit dates across a selected range with safe workflow warnings                                                                                        |
-| `frontend-design`              | `/frontend-design`              | Frontend code generation with 28-site design system catalog                                                                                                      |
-| `version-update-skill-creator` | `/version-update-skill-creator` | Scans project and creates a tailored version-update skill                                                                                                        |
-| `draft-to-article`             | `/draft-to-article`             | Format drafts for X Articles, LinkedIn, or Medium/Substack                                                                                                       |
-| `ios-uikit`                    | `/ios-uikit`                    | Programmatic UIKit development with 20 reference documents                                                                                                       |
-| `ios-simulator`                | `/ios-simulator`                | iOS simulator automation with 22 Node.js scripts for semantic navigation                                                                                         |
-| `audit-replay`                 | `/audit-replay`                 | User action tracking, audit event logging, and rrweb session replay                                                                                              |
-| `http-cache`                   | `/http-cache`                   | HTTP caching with ETag and Cache-Control header implementation                                                                                                   |
-| `add-log`                      | `/add-log`                      | Adds centralized request, audit, and application logging                                                                                                         |
-| `goal-prep`                    | `/goal-prep`                    | Converts free-form work into a verifiable `/goal` completion condition                                                                                           |
-| `handoff`                      | `/handoff`                      | Writes a measured handoff text so a new session can continue the work without this conversation                                                                  |
-| `check-golang`                 | `/check-golang`                 | Runs four Go scans (govulncheck, gosec, golangci-lint, modernize) into a ranked report                                                                           |
-| `check-swift`                  | `/check-swift`                  | Runs four Swift scans (dependency-check, semgrep, SwiftLint, swift-format) into a ranked report                                                                  |
-| `check-rust`                   | `/check-rust`                   | Runs four Rust scans (cargo-audit, cargo-deny, clippy, edition check) into a ranked report                                                                       |
-| `check-js`                     | `/check-js`                     | Runs four JS/TS scans (package audit, semgrep, ESLint, knip) into a ranked report                                                                                |
-| `check-php`                    | `/check-php`                    | Runs five PHP scans (composer audit, Progpilot taint, Semgrep, PHPStan, Rector) plus the PHPMD complexity gate into a ranked report                              |
-| `check-python`                 | `/check-python`                 | Runs four Python scans (pip-audit, bandit, Semgrep, ruff) plus the ruff pyupgrade tier, the `C901` complexity gate and mypy when configured into a ranked report |
-| `check-kotlin`                 | `/check-kotlin`                 | Runs four Kotlin scans (dependency-check, semgrep, detekt, ktlint) plus the detekt complexity gate and an optional Android Lint deep scan into a ranked report   |
-| `go-time-int64`                | `/go-time-int64`                | Replaces Go `time.Time` fields in hot structs with `int64` to cut memory and GC pressure                                                                         |
-| `pg-fair-queue`                | `/pg-fair-queue`                | Designs a fair multi-tenant Postgres task queue with write-time block-ID round-robin                                                                             |
-| `pg-insert-perf`               | `/pg-insert-perf`               | Speeds up Postgres inserts with buffered batches or COPY and a right-sized pool                                                                                  |
-| `pg-payload-offload`           | `/pg-payload-offload`           | Offloads cold Postgres payloads to object storage by partition write-and-swap                                                                                    |
-| `rust-mem-layout`              | `/rust-mem-layout`              | Shrinks bulk-instantiated Rust structs' footprint and allocation count                                                                                           |
-| `release-notes-writer`         | `/release-notes-writer`         | Turns a git range into a user-facing changelog: classifies commits, drops internal noise, rewrites entries                                                       |
-| `mermaid-author`               | `/mermaid-author`               | Writes Mermaid diagrams for markdown docs and checks that each block parses: flowchart, sequence, ER, class, state, C4, Gantt, journey                           |
-| `seo-audit-fix`                | `/seo-audit-fix`                | Audits and fixes classic and AI search optimization: crawling, sitemap, titles, structured data, hreflang, Core Web Vitals, AI crawler access                    |
-| `locale-ready`                 | `/locale-ready`                 | Audits and fixes internationalization: locale file parity, hardcoded UI text, plurals, formatting, right-to-left layout                                          |
-| `shell-script-craft`           | `/shell-script-craft`           | Writes, reviews and hardens bash scripts for Linux administration, with 26 tested templates for backups, monitoring, logs, users and services                    |
-| `container-craft`              | `/container-craft`              | Audits and fixes Dockerfiles, Compose files and .dockerignore, verified by a real build and a real start                                                         |
-| `actions-workflow-writer`      | `/actions-workflow-writer`      | Generates GitHub Actions workflows with SHA-pinned actions, least-privilege permissions and actionlint validation                                                |
-| `repo-autopilot`               | `/repo-autopilot`               | Sets up GitHub repository automation: AI review and triage, stale cleanup, comment commands, branch reports and protection                                       |
-| `analytics-kit`                | `/analytics-kit`                | Works with Google Analytics 4 in two modes: `admin` changes account and property settings with the Admin API, `report` builds reports with the Data API          |
-| `mcp-plugin-wiring`            | `/mcp-plugin-wiring`            | Connects an MCP server to a Claude Code plugin: picks the transport and credential path, writes the config, validates the plugin, checks the tool names          |
-| `plugin-hook-wiring`           | `/plugin-hook-wiring`           | Adds hooks to a Claude Code plugin: picks the event and handler type, writes the config and script, validates the plugin, proves a blocking hook live            |
-| `rust-port-kit`                | `/rust-port-kit`                | Ports a legacy program to a safe Rust crate: baseline, blueprint, parity proof against the legacy binary, optional PGO test, measured-only report                |
-| `project-architect`            | `/project-architect`            | Documentation-first planning: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING and a single-shot PROMPT                                                            |
-| `x-post-optimizer`             | `/x-post-optimizer`             | Writes, reviews and improves X posts for reach, plans posting and finds why an X account does not grow                                                           |
-| `fxtwitter-reader`             | `/fxtwitter-reader`             | Reads public X posts, threads, X Articles and profiles through the FxTwitter API, with no login or API key                                                       |
-| `retro-web-2000`               | `/retro-web-2000`               | Builds or reviews web UI in the style of late 1990s and early 2000s portals, on an accessible and responsive base                                                |
-
-### `bug-report` audit subcommands
-
-**Workflow**
-
-| Subcommand | Command           | Description                                                       |
-|------------|-------------------|-------------------------------------------------------------------|
-| `fix`      | `/bug-report fix` | Disciplined single-bug fix workflow with commit and report update |
-
-**General audits**
-
-| Subcommand            | Command                           | Description                                                     |
-|-----------------------|-----------------------------------|-----------------------------------------------------------------|
-| `api-audit`           | `/bug-report api-audit`           | API performance, resilience, contract, and lifecycle audit      |
-| `cache-audit`         | `/bug-report cache-audit`         | Caching strategy, consistency, and Redis/security audit         |
-| `disaster-recovery`   | `/bug-report disaster-recovery`   | Disaster recovery and business continuity readiness audit       |
-| `error-review`        | `/bug-report error-review`        | Error message quality, disclosure, and fallback-state audit     |
-| `feature-flags-audit` | `/bug-report feature-flags-audit` | Feature flag hygiene, rollout safety, and experimentation audit |
-| `observability-audit` | `/bug-report observability-audit` | Logging, metrics, tracing, and debugging-readiness audit        |
-| `queue-audit`         | `/bug-report queue-audit`         | Queue, worker, retry, and DLQ resilience audit                  |
-| `tech-debt`           | `/bug-report tech-debt`           | Technical debt, dead code detection, and test quality audit     |
-| `tenant-isolation`    | `/bug-report tenant-isolation`    | Multi-tenant isolation and cross-tenant leakage audit           |
-| `ai-code-audit`       | `/bug-report ai-code-audit`       | AI-generated code detection, security, and quality audit        |
-
-**Security audits (checklist-based)**
-
-| Subcommand             | Command                            | Description                                                                        |
-|------------------------|------------------------------------|------------------------------------------------------------------------------------|
-| `integration-security` | `/bug-report integration-security` | Third-party integration, webhook, OAuth, and SSRF audit                            |
-| `serialization-audit`  | `/bug-report serialization-audit`  | Serialization, parsing, XXE, and data transformation security audit                |
-| `session-audit`        | `/bug-report session-audit`        | Session lifecycle, JWT vulnerability detection, cookies, and CSRF audit            |
-| `upload-security`      | `/bug-report upload-security`      | File upload validation, storage, media processing, and download security audit     |
-| `business-logic`       | `/bug-report business-logic`       | Business logic flaws, workflow bypass, race conditions, and payment security audit |
-
-**Security scans (three-phase: recon, batched verify, merge)**
-
-| Subcommand             | Command                            | Description                                                      |
-|------------------------|------------------------------------|------------------------------------------------------------------|
-| `security-sweep`       | `/bug-report security-sweep`       | Run all 28 security scans with a rolling 2-worker pool           |
-| `sec-recon`            | `/bug-report sec-recon`            | Codebase architecture and security posture reconnaissance        |
-| `access-control`       | `/bug-report access-control`       | IDOR and missing authentication/authorization detection          |
-| `sqli`                 | `/bug-report sqli`                 | SQL injection detection                                          |
-| `xss`                  | `/bug-report xss`                  | Cross-site scripting detection                                   |
-| `rce`                  | `/bug-report rce`                  | Remote code execution and command injection detection            |
-| `ssrf`                 | `/bug-report ssrf`                 | Server-side request forgery detection                            |
-| `ssti`                 | `/bug-report ssti`                 | Server-side template injection detection                         |
-| `path-traversal`       | `/bug-report path-traversal`       | Path traversal and directory traversal detection                 |
-| `graphql`              | `/bug-report graphql`              | GraphQL injection and abuse detection                            |
-| `hardcoded-secrets`    | `/bug-report hardcoded-secrets`    | Hardcoded API key, token, and password detection                 |
-| `cors`                 | `/bug-report cors`                 | CORS misconfiguration and cross-origin attack detection          |
-| `open-redirect`        | `/bug-report open-redirect`        | Open redirect and URL manipulation detection                     |
-| `nosqli`               | `/bug-report nosqli`               | NoSQL injection (MongoDB, Redis, Elasticsearch) detection        |
-| `dependency-audit`     | `/bug-report dependency-audit`     | Supply chain security, CVE, and typosquatting audit              |
-| `data-exposure`        | `/bug-report data-exposure`        | Sensitive data exposure in logs, errors, and APIs                |
-| `crypto`               | `/bug-report crypto`               | Cryptography weakness detection (weak algorithms, keys)          |
-| `ci-cd`                | `/bug-report ci-cd`                | CI/CD pipeline security (GitHub Actions, GitLab CI)              |
-| `docker`               | `/bug-report docker`               | Container security (Dockerfile, docker-compose)                  |
-| `rate-limiting`        | `/bug-report rate-limiting`        | Rate limiting and brute force protection audit                   |
-| `websocket`            | `/bug-report websocket`            | WebSocket security (origin, auth, message injection)             |
-| `header-injection`     | `/bug-report header-injection`     | HTTP header injection and CRLF detection                         |
-| `clickjacking`         | `/bug-report clickjacking`         | Clickjacking protection (X-Frame-Options, CSP)                   |
-| `mass-assignment`      | `/bug-report mass-assignment`      | Mass assignment and parameter pollution detection                |
-| `ldap`                 | `/bug-report ldap`                 | LDAP injection in search filters and DN construction             |
-| `privilege-escalation` | `/bug-report privilege-escalation` | Role elevation, forged role claims, unguarded admin routes       |
-| `race-condition`       | `/bug-report race-condition`       | Race condition and TOCTOU detection on shared state              |
-| `iac`                  | `/bug-report iac`                  | Terraform, Kubernetes, Helm, and cloud template misconfiguration |
-| `local-ipc`            | `/bug-report local-ipc`            | Desktop and mobile IPC, webview bridge, and deep link security   |
-
-## Directory Structure
-
-```
-cli-tweaks/
-  .claude-plugin/    <-- Plugin and marketplace manifests
-  skills/            <-- One directory per skill
-```
+42 skills for Claude Code: planning, code checks, performance, web, mobile, CI and more.
 
 ## Installation
 
-Install the plugin or copy the skills, not both. With both, every skill loads twice.
-
-### Plugin: Claude Code on your machine
+Run these commands in Claude Code:
 
 ```
 /plugin marketplace add KilimcininKorOglu/cli-tweaks
 /plugin install cli-tweaks@cli-tweaks
 ```
 
-### Plugin: cloud sessions
+Then call a skill with the plugin prefix, for example `/cli-tweaks:bug-report`.
 
-Cloud sessions load the plugins of your claude.ai account, not the ones installed on your machine.
+### Cloud sessions
 
-1. Open [claude.ai/customize/plugins](https://claude.ai/customize/plugins).
-2. Select **Add**, then **Add marketplace**, and enter `KilimcininKorOglu/cli-tweaks`.
-3. Add the `cli-tweaks` plugin from that marketplace.
-4. Start a new cloud session.
+Cloud sessions load the plugins of your claude.ai account. Open [claude.ai/customize/plugins](https://claude.ai/customize/plugins), select **Add > Add marketplace**, enter `KilimcininKorOglu/cli-tweaks` and add the `cli-tweaks` plugin. Claude Code on your machine also loads it when you use the same account.
 
-Claude Code on your machine also downloads the plugins of your claude.ai account when you are signed in to the same account.
+### Updates
 
-### Plugin command names
+Auto-update is off when you add the marketplace in Claude Code, and on when you add it on claude.ai. To turn it on, run `/plugin`, open **Marketplaces**, select `cli-tweaks` and turn on auto-update.
 
-A plugin skill carries the plugin name as a prefix: `/bug-report` in the tables above becomes `/cli-tweaks:bug-report`.
-
-### Plugin updates
-
-Auto-update is off by default for a marketplace you add in Claude Code. To turn it on, run `/plugin`, open the **Marketplaces** tab, select `cli-tweaks` and turn on auto-update.
-
-To update by hand, run these commands in a terminal, then run `/reload-plugins` in an open session:
+To update by hand, run these commands in a terminal, then `/reload-plugins` in Claude Code:
 
 ```bash
 claude plugin marketplace update cli-tweaks
 claude plugin update cli-tweaks@cli-tweaks
 ```
 
-Auto-update is on by default for a marketplace you add on claude.ai.
+### Single skills
 
-### Copy the skills (degit)
-
-No need to clone the entire repo. [degit](https://github.com/Rich-Harris/degit) copies only the files you need.
-
-```bash
-npx degit KilimcininKorOglu/cli-tweaks/skills /tmp/cli-tweaks-skills
-cp -r /tmp/cli-tweaks-skills/* ~/.claude/skills/
-rm -rf /tmp/cli-tweaks-skills
-```
-
-### Copy the skills (git clone)
+To use only some skills, copy them instead of installing the plugin. A copied skill has no prefix: `/bug-report`.
 
 ```bash
 git clone https://github.com/KilimcininKorOglu/cli-tweaks.git
-cd cli-tweaks
-
-cp -r skills/* ~/.claude/skills/
+mkdir -p ~/.claude/skills
+cp -r cli-tweaks/skills/bug-report ~/.claude/skills/
 ```
 
-### Selective Install
+Do not combine both methods, because each copied skill then loads twice.
 
-Copy only the skill directories you need, for example:
+## Skills
 
-```bash
-cp -r skills/bug-report ~/.claude/skills/
-```
+### Planning
+
+| Skill               | What it does                                                       |
+|---------------------|--------------------------------------------------------------------|
+| `task-plan`         | Splits a PRD into features and implements them step by step        |
+| `project-architect` | Writes the specification, plan, tasks and branding before any code |
+| `goal-prep`         | Turns a free-form request into a verifiable `/goal` condition      |
+| `handoff`           | Writes a handoff text so a new session can continue the work       |
+| `initialize`        | Scans the codebase and writes `AGENTS.md`                          |
+
+### Code checks
+
+| Skill          | What it does                                                      |
+|----------------|-------------------------------------------------------------------|
+| `bug-report`   | Finds bugs and security issues and writes them to `BUG-REPORT.md` |
+| `check-golang` | Go: govulncheck, gosec, golangci-lint, modernize                  |
+| `check-js`     | JavaScript and TypeScript: package audit, Semgrep, ESLint, knip   |
+| `check-kotlin` | Kotlin: dependency-check, Semgrep, detekt, ktlint                 |
+| `check-php`    | PHP: composer audit, Progpilot, Semgrep, PHPStan, Rector, PHPMD   |
+| `check-python` | Python: pip-audit, bandit, Semgrep, ruff, mypy when configured    |
+| `check-rust`   | Rust: cargo-audit, cargo-deny, clippy, edition check              |
+| `check-swift`  | Swift: dependency-check, Semgrep, SwiftLint, swift-format         |
+
+Each `check-*` skill merges the results into one ranked report.
+
+### Performance and data
+
+| Skill                | What it does                                                       |
+|----------------------|--------------------------------------------------------------------|
+| `go-time-int64`      | Replaces `time.Time` with `int64` in hot Go structs to save memory |
+| `rust-mem-layout`    | Reduces the memory and allocations of Rust structs held in bulk    |
+| `rust-port-kit`      | Ports a legacy program to Rust and proves that the output matches  |
+| `pg-fair-queue`      | Designs a Postgres task queue that is fair to every tenant         |
+| `pg-insert-perf`     | Speeds up Postgres inserts with batches or COPY                    |
+| `pg-payload-offload` | Moves large, cold Postgres payloads to object storage              |
+
+### Web and mobile
+
+| Skill             | What it does                                                  |
+|-------------------|---------------------------------------------------------------|
+| `frontend-design` | Builds web interfaces, with a catalog of 28 design systems    |
+| `retro-web-2000`  | Builds web interfaces in the style of early 2000s portals     |
+| `seo-audit-fix`   | Audits and fixes a site for web search and AI answers         |
+| `locale-ready`    | Finds missing translations and hardcoded text, and fixes them |
+| `http-cache`      | Adds ETag and Cache-Control caching                           |
+| `analytics-kit`   | Manages Google Analytics 4 settings and builds reports        |
+| `add-log`         | Adds central request, audit and application logs              |
+| `audit-replay`    | Tracks user actions and adds rrweb session replay             |
+| `ios-uikit`       | Develops programmatic UIKit interfaces                        |
+| `ios-simulator`   | Drives the iOS simulator with scripts                         |
+
+### Git, CI and servers
+
+| Skill                          | What it does                                                      |
+|--------------------------------|-------------------------------------------------------------------|
+| `actions-workflow-writer`      | Writes GitHub Actions workflows with pinned actions               |
+| `repo-autopilot`               | Sets up AI review, triage, stale cleanup and branch protection    |
+| `redate-commits`               | Rewrites commit dates across a range                              |
+| `version-update-skill-creator` | Creates a version update skill for your project                   |
+| `container-craft`              | Audits and fixes Dockerfiles and Compose files with a real build  |
+| `shell-script-craft`           | Writes and reviews bash scripts for Linux servers, with templates |
+
+### Writing
+
+| Skill                  | What it does                                                 |
+|------------------------|--------------------------------------------------------------|
+| `release-notes-writer` | Turns a git range into a changelog for users                 |
+| `mermaid-author`       | Writes Mermaid diagrams and checks that they parse           |
+| `draft-to-article`     | Formats a draft for X Articles, LinkedIn, Medium or Substack |
+| `x-post-optimizer`     | Writes and improves X posts for reach                        |
+| `fxtwitter-reader`     | Reads public X posts and profiles without a login            |
+
+### Claude Code plugins
+
+| Skill                | What it does                                                |
+|----------------------|-------------------------------------------------------------|
+| `mcp-plugin-wiring`  | Connects an MCP server to a plugin and validates the config |
+| `plugin-hook-wiring` | Adds hooks to a plugin and tests them                       |
+
+## bug-report subcommands
+
+Without a subcommand, `bug-report` runs a general bug analysis. Add a subcommand for a focused check, for example `/cli-tweaks:bug-report sqli`.
+
+| Purpose                 | Subcommands                                                                                                                                                                    |
+|-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Fix reported bugs       | `fix`                                                                                                                                                                          |
+| Reliability and quality | `api-audit`, `cache-audit`, `disaster-recovery`, `error-review`, `feature-flags-audit`, `observability-audit`, `queue-audit`, `tech-debt`, `tenant-isolation`, `ai-code-audit` |
+| Security audits         | `integration-security`, `serialization-audit`, `session-audit`, `upload-security`, `business-logic`                                                                            |
+| All security scans      | `security-sweep`                                                                                                                                                               |
+| Injection               | `sqli`, `nosqli`, `xss`, `rce`, `ssrf`, `ssti`, `ldap`, `graphql`, `header-injection`, `path-traversal`                                                                        |
+| Access and data         | `access-control`, `privilege-escalation`, `mass-assignment`, `race-condition`, `rate-limiting`, `hardcoded-secrets`, `data-exposure`, `crypto`                                 |
+| Browser and clients     | `cors`, `clickjacking`, `open-redirect`, `websocket`, `local-ipc`                                                                                                              |
+| Infrastructure          | `sec-recon`, `dependency-audit`, `ci-cd`, `docker`, `iac`                                                                                                                      |
 
 ## License
 
-MIT
-
-The `project-architect` skill is third-party work by ersin ([ersinkoc/project-architect](https://github.com/ersinkoc/project-architect)), distributed under its own MIT license. The full notice ships with the skill as `project-architect/LICENSE.txt`.
+MIT. The `project-architect` skill comes from [ersinkoc/project-architect](https://github.com/ersinkoc/project-architect) and keeps its own MIT license in `skills/project-architect/LICENSE.txt`.
