@@ -1,0 +1,61 @@
+name: Sync OpenCode Branch
+
+# The opencode branch holds the OpenCode plugin: a small entry file and a copy of
+# skills/. It is a separate branch because Claude Code, Codex and Antigravity copy the
+# whole main branch to the user, and the entry file has no use there. This workflow
+# replaces the copy after every change to the skills.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'skills/**'
+      - '.github/workflows/sync-opencode.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-opencode
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Copy the skills to the opencode branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the opencode branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: opencode
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Replace the skills with the copy on main
+        run: |
+          git fetch --depth=1 origin main
+          git rm -r -q skills
+          git checkout FETCH_HEAD -- skills
+
+      # A skill that the plugin cannot read stops here and never reaches the users.
+      - name: Check the plugin
+        run: |
+          npm ci --no-fund --no-audit
+          npm run lint
+          npm test
+
+      - name: Commit and push
+        run: |
+          if git diff --cached --quiet; then
+            echo "The skills are already up to date."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -q -m "chore: sync the skills from main@$(git rev-parse --short FETCH_HEAD)"
+          git push origin HEAD:opencode
