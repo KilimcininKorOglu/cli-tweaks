@@ -1,0 +1,11 @@
+{
+  "name": "cli-tweaks",
+  "description": "Skills for planning, audits, security scans, language checks, database tuning and writing",
+  "author": {
+    "name": "KilimcininKorOglu"
+  },
+  "homepage": "https://github.com/KilimcininKorOglu/cli-tweaks",
+  "repository": "https://github.com/KilimcininKorOglu/cli-tweaks",
+  "license": "MIT",
+  "keywords": ["skills", "audit", "security", "planning"]
+}

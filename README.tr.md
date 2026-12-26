@@ -79,6 +79,15 @@ Antigravity CLI ve masaüstü uygulaması aynı plugin klasörünü kullanır, b
 
 Güncellemek için aynı komutu yeniden çalıştırın. Komut, kurulu kopyayı yenisiyle değiştirir. Plugin'i kaldırmak için `agy plugin uninstall cli-tweaks` komutunu çalıştırın.
 
+## Diğer agent'lar
+
+| Agent | Kurulum                                                                                                                               | Güncelleme                                  |
+|-------|---------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------|
+| Devin | `devin plugins install KilimcininKorOglu/cli-tweaks`                                                                                  | `devin plugins update cli-tweaks`           |
+| Droid | `droid plugin marketplace add https://github.com/KilimcininKorOglu/cli-tweaks`, ardından `droid plugin install cli-tweaks@cli-tweaks` | `droid plugin update cli-tweaks@cli-tweaks` |
+| Grok  | `grok plugin install KilimcininKorOglu/cli-tweaks`                                                                                    | `grok plugin update`                        |
+| Pi    | `pi install git:github.com/KilimcininKorOglu/cli-tweaks`                                                                              | `pi update`                                 |
+
 ## Skill'ler
 
 ### Planlama

@@ -79,6 +79,15 @@ The Antigravity CLI and the desktop app share the plugin folder, so one installa
 
 To update, run the same command again. It replaces the installed copy. To remove the plugin, run `agy plugin uninstall cli-tweaks`.
 
+## Other agents
+
+| Agent | Install                                                                                                                           | Update                                      |
+|-------|-----------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------|
+| Devin | `devin plugins install KilimcininKorOglu/cli-tweaks`                                                                              | `devin plugins update cli-tweaks`           |
+| Droid | `droid plugin marketplace add https://github.com/KilimcininKorOglu/cli-tweaks`, then `droid plugin install cli-tweaks@cli-tweaks` | `droid plugin update cli-tweaks@cli-tweaks` |
+| Grok  | `grok plugin install KilimcininKorOglu/cli-tweaks`                                                                                | `grok plugin update`                        |
+| Pi    | `pi install git:github.com/KilimcininKorOglu/cli-tweaks`                                                                          | `pi update`                                 |
+
 ## Skills
 
 ### Planning
