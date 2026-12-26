@@ -20,14 +20,14 @@ Supports subcommands: `add`, `status`, `run`.
 
 ## Subcommands
 
-| Command                          | Description                          |
-|----------------------------------|--------------------------------------|
-| `/task-plan`                     | Analyze PRD, generate/update tasks   |
-| `/task-plan docs/PRD.md`         | Specify PRD path                     |
-| `/task-plan add "description"`   | Add a new feature inline             |
-| `/task-plan add @docs/spec.md`   | Add feature from file                |
-| `/task-plan status`              | Show task status table               |
-| `/task-plan run`                 | Run all tasks autonomously           |
+| Command                        | Description                        |
+|--------------------------------|------------------------------------|
+| `/task-plan`                   | Analyze PRD, generate/update tasks |
+| `/task-plan docs/PRD.md`       | Specify PRD path                   |
+| `/task-plan add "description"` | Add a new feature inline           |
+| `/task-plan add @docs/spec.md` | Add feature from file              |
+| `/task-plan status`            | Show task status table             |
+| `/task-plan run`               | Run all tasks autonomously         |
 
 ## Operating Mode
 
@@ -40,13 +40,13 @@ On each execution:
 ## Finding PRD File
 
 1. If provided as argument: `$ARGUMENTS`
-2. Otherwise search project root: `PRD.md`, `SPEC.md`, `prd.md`, `spec.md`, `docs/PRD.md`, `docs/SPEC.md`
+2. Otherwise search the project root, `docs/`, `specifications/` and `specs/` for `PRD.md`, `SPEC.md`, `prd.md` or `spec.md`
 
 ## Core Steps
 
 ### Step 1: Find and Read PRD File
 
-Search for PRD/SPEC in project root and docs/, specifications/, specs/ directories.
+Find the file as described in "Finding PRD File" and read it in full.
 
 ### Step 2: Analyze Existing Task Structure
 
