@@ -32,16 +32,16 @@ Scan the project's HTTP layer, identify static and dynamic endpoints, and implem
 
 Detect the project's language and HTTP framework:
 
-| Language   | Frameworks to detect                                          |
-|------------|---------------------------------------------------------------|
-| Go         | net/http, chi, gin, echo, fiber, gorilla/mux                  |
-| Node.js    | express, fastify, koa, hapi, next.js, nuxt                    |
-| Python     | flask, django, fastapi, starlette                             |
-| Rust       | actix-web, axum, warp, rocket                                 |
-| PHP        | laravel, symfony, plain (no framework)                        |
-| Java       | Spring MVC / Spring Boot, JAX-RS (Jersey), plain Servlets     |
-| C# / .NET  | ASP.NET Core (MVC, Razor Pages, Minimal API)                  |
-| Ruby       | Rails, Sinatra                                                |
+| Language  | Frameworks to detect                                      |
+|-----------|-----------------------------------------------------------|
+| Go        | net/http, chi, gin, echo, fiber, gorilla/mux              |
+| Node.js   | express, fastify, koa, hapi, next.js, nuxt                |
+| Python    | flask, django, fastapi, starlette                         |
+| Rust      | actix-web, axum, warp, rocket                             |
+| PHP       | laravel, symfony, plain (no framework)                    |
+| Java      | Spring MVC / Spring Boot, JAX-RS (Jersey), plain Servlets |
+| C# / .NET | ASP.NET Core (MVC, Razor Pages, Minimal API)              |
+| Ruby      | Rails, Sinatra                                            |
 
 Identify:
 1. **Static endpoints**: serve files from disk, embed, or public directory (HTML, CSS, JS, JSON, XML, TXT, images, fonts)
@@ -54,17 +54,17 @@ Identify:
 
 Assign each endpoint a caching strategy:
 
-| Type                                            | Cache-Control                          | ETag   | 304 Support |
-|-------------------------------------------------|----------------------------------------|--------|-------------|
-| Immutable assets (JS/CSS with hash in filename) | `public, max-age=31536000, immutable`  | no     | no          |
-| Static files (HTML, robots.txt, sitemap, etc.)  | `public, max-age=3600`                 | yes    | yes         |
-| Landing page / index HTML                       | `public, max-age=300`                  | yes    | yes         |
-| Public API responses (non-sensitive, cacheable) | `public, max-age=60` (or as suitable)  | yes    | yes         |
-| Non-deterministic responses (random selection, shuffle, sampling, rotation) | `no-store`        | no     | no          |
-| Real-time API responses (live data)             | `no-store`                             | no     | no          |
-| Template-rendered pages with non-sensitive user data | `private, no-cache`               | yes    | yes         |
-| Sensitive pages (auth, admin, payment, banking) | `no-store`                             | no     | no          |
-| SSE / WebSocket streams                         | `no-store`                             | no     | no          |
+| Type                                                                        | Cache-Control                         | ETag | 304 Support |
+|-----------------------------------------------------------------------------|---------------------------------------|------|-------------|
+| Immutable assets (JS/CSS with hash in filename)                             | `public, max-age=31536000, immutable` | no   | no          |
+| Static files (HTML, robots.txt, sitemap, etc.)                              | `public, max-age=3600`                | yes  | yes         |
+| Landing page / index HTML                                                   | `public, max-age=300`                 | yes  | yes         |
+| Public API responses (non-sensitive, cacheable)                             | `public, max-age=60` (or as suitable) | yes  | yes         |
+| Non-deterministic responses (random selection, shuffle, sampling, rotation) | `no-store`                            | no   | no          |
+| Real-time API responses (live data)                                         | `no-store`                            | no   | no          |
+| Template-rendered pages with non-sensitive user data                        | `private, no-cache`                   | yes  | yes         |
+| Sensitive pages (auth, admin, payment, banking)                             | `no-store`                            | no   | no          |
+| SSE / WebSocket streams                                                     | `no-store`                            | no   | no          |
 
 **Important distinctions:**
 - `no-cache` ≠ "don't cache": it means "cache but revalidate every use." For truly sensitive data use `no-store`.
@@ -80,12 +80,12 @@ Assign each endpoint a caching strategy:
 
 Compute a content hash at **startup time** (not per-request) for embedded/static files. SHA-256 is the safe default: the cost is paid once at startup, so hash speed rarely matters; reach for a faster non-cryptographic hash (xxHash, FNV) only if startup time is measurably affected:
 
-| Language | Hash function                 | Format                              |
-|----------|-------------------------------|-------------------------------------|
-| Go       | `crypto/sha256`               | `fmt.Sprintf(`"%x"`, hash)`         |
-| Node.js  | `crypto.createHash('sha256')` | `'"' + hash.digest('hex') + '"'`    |
-| Python   | `hashlib.sha256()`            | `f'"{h.hexdigest()}"'`              |
-| Rust     | `sha2::Sha256`                | `format!("\"{}\"", hex)`            |
+| Language | Hash function                 | Format                                |
+|----------|-------------------------------|---------------------------------------|
+| Go       | `crypto/sha256`               | `fmt.Sprintf(`"%x"`, hash)`           |
+| Node.js  | `crypto.createHash('sha256')` | `'"' + hash.digest('hex') + '"'`      |
+| Python   | `hashlib.sha256()`            | `f'"{h.hexdigest()}"'`                |
+| Rust     | `sha2::Sha256`                | `format!("\"{}\"", hex)`              |
 | PHP      | `hash_file('sha256', $path)`  | `'"' . hash_file('sha256', $p) . '"'` |
 
 ETag value MUST be wrapped in double quotes per RFC 9110 §8.8.3: `"abc123..."`.
@@ -144,12 +144,12 @@ Set these headers on ALL cacheable responses (both 200 and 304):
 
 Set `Vary` whenever the response varies along an axis the cache should distinguish:
 
-| Condition                                     | Required Vary value           |
-|-----------------------------------------------|-------------------------------|
-| Response uses gzip/brotli compression         | `Accept-Encoding`             |
-| Response varies by language (i18n)            | `Accept-Language`             |
-| Response varies by auth state                 | `Cookie` or `Authorization`   |
-| Content negotiation (JSON vs HTML)            | `Accept`                      |
+| Condition                             | Required Vary value         |
+|---------------------------------------|-----------------------------|
+| Response uses gzip/brotli compression | `Accept-Encoding`           |
+| Response varies by language (i18n)    | `Accept-Language`           |
+| Response varies by auth state         | `Cookie` or `Authorization` |
+| Content negotiation (JSON vs HTML)    | `Accept`                    |
 
 **Compression + ETag interaction:** If a compression middleware (gzip/brotli) sits AFTER your handler, ETag is computed on the uncompressed body but the wire body differs by `Accept-Encoding`. Two safe options:
 
@@ -451,27 +451,27 @@ curl -sI -H 'Accept-Encoding: identity' <url> | grep -iE 'etag|vary|content-enco
 ## Rules
 
 - **Default to `scan` mode.** Cache bugs are sinister and hard to detect. Apply only after explicit review.
-- NEVER cache authenticated HTML unless route is explicitly classified as safe.
-- NEVER cache SSE or WebSocket endpoints.
+- Never cache authenticated HTML unless route is explicitly classified as safe.
+- Never cache SSE or WebSocket endpoints.
 - Use `no-store` (not `no-cache`, not "no header") for: auth, admin, payment, banking, medical, user PII, real-time API responses.
-- NEVER give a cacheable max-age to endpoints whose response is intentionally random/per-request (random selection, shuffle, sampling, rotation): the browser will replay the same "random" payload until max-age expires. Use `no-store`. ETag does not help here either: with `no-cache` + ETag the revalidation always misses (the tag differs every time), wasting a round-trip for nothing.
+- Never give a cacheable max-age to endpoints whose response is intentionally random/per-request (random selection, shuffle, sampling, rotation): the browser will replay the same "random" payload until max-age expires. Use `no-store`. ETag does not help here either: with `no-cache` + ETag the revalidation always misses (the tag differs every time), wasting a round-trip for nothing.
 - When one route mixes deterministic and random variants by query parameter, set Cache-Control inside each handler branch, never as a blanket route-level or pre-middleware header.
 - Use `private, no-cache` only for non-sensitive personalized HTML (e.g., user dashboard with public-ish data).
-- ALWAYS wrap ETag values in double quotes (RFC 9110).
-- ALWAYS parse `If-None-Match` as a comma-separated list and support `*` and weak validators (`W/`).
+- Always wrap ETag values in double quotes (RFC 9110).
+- Always parse `If-None-Match` as a comma-separated list and support `*` and weak validators (`W/`).
 - Use weak ETags (`W/"..."`) when:
   - Computing from metadata (mtime + size)
   - Response passes through compression middleware
   - Template render output may have non-semantic differences
-- ALWAYS compute hash at startup for static/embedded files in long-running processes; use APCu/equivalent for request-per-process runtimes (PHP-FPM).
-- ALWAYS set both `ETag` and `Cache-Control` together.
-- ALWAYS handle `If-None-Match` before writing response body or doing expensive work.
-- ALWAYS set `Vary` when response varies by encoding, language, auth, or content negotiation.
+- Always compute hash at startup for static/embedded files in long-running processes; use APCu/equivalent for request-per-process runtimes (PHP-FPM).
+- Always set both `ETag` and `Cache-Control` together.
+- Always handle `If-None-Match` before writing response body or doing expensive work.
+- Always set `Vary` when response varies by encoding, language, auth, or content negotiation.
 - For files with content hash in filename (e.g., `app.a1b2c3.js`), use `immutable` and skip ETag (it's redundant and may trigger unnecessary conditional requests).
 - Prefer hashed filenames over query-string cache-busting when a build pipeline exists.
 - Keep max-age reasonable: HTML 5min, static 1hr, immutable assets 1yr.
 - If the project uses a CDN (Cloudflare, Fastly), use `s-maxage` for edge cache TTL distinct from browser `max-age`.
-- ALWAYS add URL-based cache-busting (hashed filename or `?v=hash`) to local asset includes: server header changes alone cannot invalidate existing browser caches.
+- Always add URL-based cache-busting (hashed filename or `?v=hash`) to local asset includes: server header changes alone cannot invalidate existing browser caches.
 - Never include volatile fields (timestamps, random tokens, request IDs) in responses that use ETag: they make every ETag unique and defeat caching. (Note the inverse failure mode too: content that MUST differ per request must not be cached at all; see the non-deterministic rule above. Volatile fields break caching where you want it; max-age breaks randomness where you don't.)
 - Consider `Last-Modified` alongside `ETag` for static files: improves compatibility with older proxies and clients using `If-Modified-Since`.
 - For embedded assets, consider memory cost: loading multi-MB files into RAM at startup may not be appropriate for large media; stream from disk with `http.ServeContent` or equivalent instead.
