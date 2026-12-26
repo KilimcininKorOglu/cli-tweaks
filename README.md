@@ -2,17 +2,9 @@
 
 [Türkçe](README.tr.md)
 
-A collection of hooks and skills for Claude Code that add planning, audits, smart commits, and more. Drop them into your home directory and they work out of the box.
+A collection of skills for Claude Code that add planning, audits, smart commits, and more. Drop them into your skills directory and they work out of the box.
 
-## What's Included
-
-### Hooks
-
-| Hook             | Event                         | Description                                                                                                                                                                                                                                                                                                                                                                          |
-|------------------|-------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `git-protect.py` | PreToolUse (Bash, Write/Edit) | Keeps a path listed in the global gitignore out of git: `git add` even with `--force`, an operand it cannot prove safe (`.`, `-A`, a glob, a directory, a variable), `git update-index --add`, `git -c core.excludesfile=`, `git commit`/`git mv` on a protected path, a Bash, Write or Edit change to `~/.gitignore_global`, and a Bash write of a `!` negation into a `.gitignore` |
-
-### Skills
+## Skills
 
 | Skill                          | Command                         | Description                                                                                                                                                      |
 |--------------------------------|---------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -59,7 +51,7 @@ A collection of hooks and skills for Claude Code that add planning, audits, smar
 | `x-post-optimizer`             | `/x-post-optimizer`             | Writes, reviews and improves X posts for reach, plans posting and finds why an X account does not grow                                                           |
 | `fxtwitter-reader`             | `/fxtwitter-reader`             | Reads public X posts, threads, X Articles and profiles through the FxTwitter API, with no login or API key                                                       |
 
-#### `bug-report` audit subcommands
+### `bug-report` audit subcommands
 
 **Workflow**
 
@@ -130,12 +122,7 @@ A collection of hooks and skills for Claude Code that add planning, audits, smar
 
 ```
 cli-tweaks/
-  claude/            <-- Claude Code (copy to ~/.claude/)
-    hooks/
-    skills/
-    settings.json.example
-  tests/git-protect/        <-- Behavior suites for git-protect.py
-  Makefile                  <-- make test, make lint
+  skills/            <-- One directory per skill (copy to ~/.claude/skills/)
 ```
 
 ## Installation
@@ -144,20 +131,10 @@ cli-tweaks/
 
 No need to clone the entire repo. [degit](https://github.com/Rich-Harris/degit) copies only the files you need.
 
-**Fresh install** (no existing config):
-
 ```bash
-npx degit KilimcininKorOglu/cli-tweaks/claude ~/.claude
-```
-
-**Merge with existing setup**:
-
-```bash
-npx degit KilimcininKorOglu/cli-tweaks/claude/hooks /tmp/cli-tweaks-hooks
-npx degit KilimcininKorOglu/cli-tweaks/claude/skills /tmp/cli-tweaks-skills
-cp -r /tmp/cli-tweaks-hooks/* ~/.claude/hooks/
+npx degit KilimcininKorOglu/cli-tweaks/skills /tmp/cli-tweaks-skills
 cp -r /tmp/cli-tweaks-skills/* ~/.claude/skills/
-rm -rf /tmp/cli-tweaks-hooks /tmp/cli-tweaks-skills
+rm -rf /tmp/cli-tweaks-skills
 ```
 
 ### Alternative: git clone
@@ -166,63 +143,22 @@ rm -rf /tmp/cli-tweaks-hooks /tmp/cli-tweaks-skills
 git clone https://github.com/KilimcininKorOglu/cli-tweaks.git
 cd cli-tweaks
 
-cp -r claude/hooks/* ~/.claude/hooks/
-cp -r claude/skills/* ~/.claude/skills/
+cp -r skills/* ~/.claude/skills/
 ```
-
-### Hook Registration
-
-After copying the files, register the hooks: merge the `hooks` section of `claude/settings.json.example` into your `~/.claude/settings.json`, or use the example as a starting point.
 
 ### Selective Install
 
-Pick only what you need:
+Copy only the skill directories you need, for example:
 
 ```bash
-# Just the gitignore guard
-cp claude/hooks/git-protect.py ~/.claude/hooks/
-
-# Just the commit skill
-cp -r claude/skills/commit ~/.claude/skills/
+cp -r skills/commit ~/.claude/skills/
 ```
-
-Then add the corresponding hook entries to your `settings.json`.
 
 ## How It Works
 
 ### Commit Skill
 
 The `/commit` skill gathers full git context before committing (status, diff, branch, recent log), matches your repository's existing commit style, enforces a git safety protocol, and supports flags like `--amend`, `--wip`, `--push`, and `--all`.
-
-### Turning Off the Gitignore Guard
-
-`git-protect.py` is on by default. Set `hookProtectGitignore` to `false` in your `settings.json` to turn it off:
-
-```json
-{
-  "hookProtectGitignore": false
-}
-```
-
-A missing key leaves the hook on. Any value other than JSON `true` or `false` also leaves it on and is reported on stderr.
-
-## Requirements
-
-- Python 3.9+ (hooks)
-- [lizard](https://github.com/terryyin/lizard), only for `make test` and `make lint`
-
-## Development
-
-`make test` checks the complexity limit, compiles every hook and runs the `git-protect.py` behavior suites. Each suite runs in a throwaway home directory with its own global gitignore and git config, so your own settings never affect the result.
-
-| Command                                                                     | What it does                                                  |
-|-----------------------------------------------------------------------------|---------------------------------------------------------------|
-| `make test`                                                                 | Runs `make lint`, then compiles the hooks and runs all suites |
-| `make lint`                                                                 | Fails when a function has a cyclomatic complexity above 10    |
-| `python3 -I tests/git-protect/test_fix.py claude/hooks/git-protect.py`      | Runs one suite against one hook copy                          |
-| `python3 -I tests/git-protect/test_fix.py claude/hooks/git-protect.py case` | Runs one group of `test_fix.py`                               |
-
-The suites are `read_probe.py`, `test_fix.py` (groups `case`, `dironly`, `negation`, `symlink` and `timeout`) and `test_anchor.py`.
 
 ## License
 

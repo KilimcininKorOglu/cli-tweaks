@@ -2,17 +2,9 @@
 
 [English](README.md)
 
-Claude Code için planlama, audit, akıllı commit ve daha fazlasını ekleyen hook ve skill koleksiyonu. Ana dizininize kopyalayın, hemen çalışmaya başlasın.
+Claude Code için planlama, audit, akıllı commit ve daha fazlasını ekleyen skill koleksiyonu. Skill dizininize kopyalayın, hemen çalışmaya başlasın.
 
-## İçerik
-
-### Hook'lar
-
-| Hook             | Olay                          | Açıklama                                                                                                                                                                                                                                                                                                                                                                       |
-|------------------|-------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `git-protect.py` | PreToolUse (Bash, Write/Edit) | Global gitignore'da yazan bir path'in git'e girmesini engeller: `--force` ile bile `git add`, içeriği ispatlanamayan operand (`.`, `-A`, glob, dizin, değişken), `git update-index --add`, `git -c core.excludesfile=`, korumalı path'te `git commit`/`git mv`, `~/.gitignore_global`'in Bash, Write veya Edit ile değişmesi ve `.gitignore`'a Bash ile `!` negation yazılması |
-
-### Skill'ler
+## Skill'ler
 
 | Skill                          | Komut                           | Açıklama                                                                                                                                                   |
 |--------------------------------|---------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -59,7 +51,7 @@ Claude Code için planlama, audit, akıllı commit ve daha fazlasını ekleyen h
 | `x-post-optimizer`             | `/x-post-optimizer`             | X gönderilerini erişim için yazar, inceler ve iyileştirir; paylaşım planı yapar ve bir X hesabının neden büyümediğini bulur                                |
 | `fxtwitter-reader`             | `/fxtwitter-reader`             | Herkese açık X gönderilerini, flood'ları, X Article'ları ve profilleri FxTwitter API ile giriş yapmadan ve API key olmadan okur                            |
 
-#### `bug-report` audit subcommand'leri
+### `bug-report` audit subcommand'leri
 
 **İş akışı**
 
@@ -130,12 +122,7 @@ Claude Code için planlama, audit, akıllı commit ve daha fazlasını ekleyen h
 
 ```
 cli-tweaks/
-  claude/            <-- Claude Code (~/.claude/ içine kopyalayın)
-    hooks/
-    skills/
-    settings.json.example
-  tests/git-protect/        <-- git-protect.py için davranış testleri
-  Makefile                  <-- make test, make lint
+  skills/            <-- Her skill için bir dizin (~/.claude/skills/ içine kopyalayın)
 ```
 
 ## Kurulum
@@ -144,20 +131,10 @@ cli-tweaks/
 
 Tüm repoyu klonlamaya gerek yok. [degit](https://github.com/Rich-Harris/degit) yalnızca ihtiyacınız olan dosyaları kopyalar.
 
-**Sıfırdan kurulum** (mevcut yapılandırma yok):
-
 ```bash
-npx degit KilimcininKorOglu/cli-tweaks/claude ~/.claude
-```
-
-**Mevcut kurulumla birleştirme**:
-
-```bash
-npx degit KilimcininKorOglu/cli-tweaks/claude/hooks /tmp/cli-tweaks-hooks
-npx degit KilimcininKorOglu/cli-tweaks/claude/skills /tmp/cli-tweaks-skills
-cp -r /tmp/cli-tweaks-hooks/* ~/.claude/hooks/
+npx degit KilimcininKorOglu/cli-tweaks/skills /tmp/cli-tweaks-skills
 cp -r /tmp/cli-tweaks-skills/* ~/.claude/skills/
-rm -rf /tmp/cli-tweaks-hooks /tmp/cli-tweaks-skills
+rm -rf /tmp/cli-tweaks-skills
 ```
 
 ### Alternatif: git clone
@@ -166,63 +143,22 @@ rm -rf /tmp/cli-tweaks-hooks /tmp/cli-tweaks-skills
 git clone https://github.com/KilimcininKorOglu/cli-tweaks.git
 cd cli-tweaks
 
-cp -r claude/hooks/* ~/.claude/hooks/
-cp -r claude/skills/* ~/.claude/skills/
+cp -r skills/* ~/.claude/skills/
 ```
-
-### Hook Kaydı
-
-Dosyaları kopyaladıktan sonra hook'ları kaydedin: `claude/settings.json.example` dosyasındaki `hooks` bölümünü `~/.claude/settings.json` dosyanıza ekleyin veya örneği başlangıç noktası olarak kullanın.
 
 ### Seçmeli Kurulum
 
-Yalnızca ihtiyacınız olanları seçin:
+Yalnızca ihtiyacınız olan skill dizinlerini kopyalayın, örneğin:
 
 ```bash
-# Yalnızca gitignore koruması
-cp claude/hooks/git-protect.py ~/.claude/hooks/
-
-# Yalnızca commit skill'i
-cp -r claude/skills/commit ~/.claude/skills/
+cp -r skills/commit ~/.claude/skills/
 ```
-
-Ardından ilgili hook kayıtlarını `settings.json` dosyanıza ekleyin.
 
 ## Nasıl Çalışır
 
 ### Commit Skill'i
 
 `/commit` skill'i, commit öncesi tam git context'ini toplar (status, diff, branch, son log), reponuzun mevcut commit stilini taklit eder, git güvenlik protokolünü uygular ve `--amend`, `--wip`, `--push`, `--all` gibi flag'leri destekler.
-
-### Gitignore Korumasını Kapatma
-
-`git-protect.py` varsayılan olarak açıktır. Kapatmak için `settings.json` dosyanızda `hookProtectGitignore` key'ini `false` yapın:
-
-```json
-{
-  "hookProtectGitignore": false
-}
-```
-
-Key yoksa hook açık kalır. JSON `true` veya `false` dışındaki her değer de hook'u açık bırakır ve stderr'e bildirilir.
-
-## Gereksinimler
-
-- Python 3.9+ (hook'lar)
-- [lizard](https://github.com/terryyin/lizard), yalnızca `make test` ve `make lint` için
-
-## Geliştirme
-
-`make test` complexity sınırını kontrol eder, her hook'u derler ve `git-protect.py` davranış testlerini çalıştırır. Her suite kendi global gitignore ve git config dosyası olan geçici bir ana dizinde çalışır. Bu yüzden kendi ayarlarınız sonucu etkilemez.
-
-| Komut                                                                       | Ne yapar                                                                      |
-|-----------------------------------------------------------------------------|-------------------------------------------------------------------------------|
-| `make test`                                                                 | `make lint` çalıştırır, sonra hook'ları derler ve bütün suite'leri çalıştırır |
-| `make lint`                                                                 | Cyclomatic complexity değeri 10'u aşan bir fonksiyon varsa hata verir         |
-| `python3 -I tests/git-protect/test_fix.py claude/hooks/git-protect.py`      | Tek bir suite'i tek bir hook kopyasına karşı çalıştırır                       |
-| `python3 -I tests/git-protect/test_fix.py claude/hooks/git-protect.py case` | `test_fix.py` içindeki tek bir grubu çalıştırır                               |
-
-Suite'ler `read_probe.py`, `test_fix.py` (`case`, `dironly`, `negation`, `symlink` ve `timeout` grupları) ve `test_anchor.py` dosyalarıdır.
 
 ## Lisans
 
