@@ -31,12 +31,12 @@ A `/goal` condition is judged after every turn by a small evaluator model (Haiku
 
 Read the user's text (the argument). Extract whatever is already present of the four components:
 
-| Component            | What it is                                                  | Example signal in user text                  |
-|----------------------|-------------------------------------------------------------|----------------------------------------------|
-| **End state**        | The one measurable thing that means "done"                   | "all tests pass", "queue empty", "≤ 300 LOC" |
-| **Stated check**     | The command/output that proves the end state, in transcript | "`npm test`", "`git status`", "`cargo build`" |
-| **Constraints**      | What must NOT change on the way there                   | "don't touch the API", "no new deps"         |
-| **Cap** (optional)   | Turn or time bound if the condition might not converge  | "stop after 20 turns", "within ~1 hour"      |
+| Component          | What it is                                                  | Example signal in user text                   |
+|--------------------|-------------------------------------------------------------|-----------------------------------------------|
+| **End state**      | The one measurable thing that means "done"                  | "all tests pass", "queue empty", "≤ 300 LOC"  |
+| **Stated check**   | The command/output that proves the end state, in transcript | "`npm test`", "`git status`", "`cargo build`" |
+| **Constraints**    | What must NOT change on the way there                       | "don't touch the API", "no new deps"          |
+| **Cap** (optional) | Turn or time bound if the condition might not converge      | "stop after 20 turns", "within ~1 hour"       |
 
 Also resolve **scope**: which files, directories, modules, or items are in play. Ambiguous scope is the most common cause of a meandering goal.
 
@@ -102,15 +102,15 @@ Do not run the goal yourself. End by telling the user to paste the command (runn
 
 ## Vague → verifiable (rewrite reference)
 
-| Raw intent (fails)                          | Rewritten end state + check (works)                                                                 |
-|---------------------------------------------|-----------------------------------------------------------------------------------------------------|
-| "make the app production-ready"             | name the actual gates: "`npm run build` exits 0, `npm test` reports 0 failures, `npm run lint` prints no errors" |
-| "fix the failing tests"                     | "every test in `tests/` reports pass when `pytest -q` is run, output shown in the conversation"      |
-| "clean up the code"                         | "`ruff check .` prints `All checks passed`; no behavior change, `pytest -q` still 0 failures"        |
-| "migrate to the v2 API"                     | "no references to `api/v1` remain (`grep -rn 'api/v1' src/` prints nothing) and `npm test` passes"   |
-| "split this big file"                       | "no file in `src/parser/` exceeds 300 lines (`wc -l` output shown) and the build still passes"       |
-| "clear the bug backlog"                     | "issues labeled `bug` in the local queue file reach 0; print the remaining count each turn"          |
-| "optimize the query"                        | "the benchmark script prints a p95 under 50ms; correctness check `<cmd>` still passes"               |
+| Raw intent (fails)              | Rewritten end state + check (works)                                                                              |
+|---------------------------------|------------------------------------------------------------------------------------------------------------------|
+| "make the app production-ready" | name the actual gates: "`npm run build` exits 0, `npm test` reports 0 failures, `npm run lint` prints no errors" |
+| "fix the failing tests"         | "every test in `tests/` reports pass when `pytest -q` is run, output shown in the conversation"                  |
+| "clean up the code"             | "`ruff check .` prints `All checks passed`; no behavior change, `pytest -q` still 0 failures"                    |
+| "migrate to the v2 API"         | "no references to `api/v1` remain (`grep -rn 'api/v1' src/` prints nothing) and `npm test` passes"               |
+| "split this big file"           | "no file in `src/parser/` exceeds 300 lines (`wc -l` output shown) and the build still passes"                   |
+| "clear the bug backlog"         | "issues labeled `bug` in the local queue file reach 0; print the remaining count each turn"                      |
+| "optimize the query"            | "the benchmark script prints a p95 under 50ms; correctness check `<cmd>` still passes"                           |
 
 ## Tasks without a finish line
 
