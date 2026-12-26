@@ -38,11 +38,11 @@ This skill records visitor behavior in `audit_events`. To record data changes (w
 
 This skill carries detailed references. **Consult the relevant file before implementing that part**; they hold the full per-stack detail kept out of the flow below, so the runtime only loads what the target project needs.
 
-| Reference | Consult for |
-|-----------|-------------|
+| Reference                 | Consult for                                                                                                         |
+|---------------------------|---------------------------------------------------------------------------------------------------------------------|
 | `references/databases.md` | Full schema + event-store queries for all 4 databases (PostgreSQL, MySQL, SQLite, MongoDB) and a per-DB delta table |
-| `references/languages.md` | Per-language building blocks for all 8 languages (id-gen, cookie, fire-and-forget, error hook, middleware) |
-| `references/admin-ui.md` | Complete admin-panel spec (filters, search, pagination, security) + end-user consent/opt-out UI |
+| `references/languages.md` | Per-language building blocks for all 8 languages (id-gen, cookie, fire-and-forget, error hook, middleware)          |
+| `references/admin-ui.md`  | Complete admin-panel spec (filters, search, pagination, security) + end-user consent/opt-out UI                     |
 
 ## How It Works
 
@@ -50,8 +50,8 @@ This skill carries detailed references. **Consult the relevant file before imple
 
 Detect the project's language, framework, database, and admin panel:
 
-| Language | Frameworks                      | Database (all 4 supported)      |
-|----------|---------------------------------|---------------------------------|
+| Language | Frameworks                      | Database (all 4 supported)         |
+|----------|---------------------------------|------------------------------------|
 | Go       | Echo, Gin, Chi, Fiber, net/http | PostgreSQL, MySQL, SQLite, MongoDB |
 | Node.js  | Express, Fastify, Koa, Next.js  | PostgreSQL, MySQL, SQLite, MongoDB |
 | Python   | Flask, Django, FastAPI          | PostgreSQL, MySQL, SQLite, MongoDB |
@@ -76,15 +76,15 @@ Every visitor gets a persistent anonymous ID via cookie. Implementation depends 
 
 **Cookie specification:**
 
-| Property   | Value                                 |
-|------------|---------------------------------------|
-| Name       | `visitor_id`                          |
-| Value      | 32-char hex string (crypto/rand)      |
-| Path       | `/`                                   |
-| Max-Age    | 1 year (365 * 24 * 3600)             |
-| HttpOnly   | true                                  |
-| SameSite   | Lax                                   |
-| Secure     | true (production) / false (localhost) |
+| Property | Value                                 |
+|----------|---------------------------------------|
+| Name     | `visitor_id`                          |
+| Value    | 32-char hex string (crypto/rand)      |
+| Path     | `/`                                   |
+| Max-Age  | 1 year (365 * 24 * 3600)              |
+| HttpOnly | true                                  |
+| SameSite | Lax                                   |
+| Secure   | true (production) / false (localhost) |
 
 **ID generation**: use the language's crypto-secure random, not UUIDs. Examples: Node.js `crypto.randomBytes(16).toString('hex')`, Python `secrets.token_hex(16)`, Go `hex.EncodeToString` of 16 `crypto/rand` bytes. The generator and cookie-set call for **all 8 languages** are in `references/languages.md`.
 
@@ -136,15 +136,15 @@ CREATE INDEX IF NOT EXISTS idx_replay_events_session ON replay_events(session_id
 
 Create a data access layer with these operations (SQL shown canonical PostgreSQL; per-database syntax in `references/databases.md`, per-language fire-and-forget in `references/languages.md`):
 
-| Operation | SQL | Description |
-|-----------|-----|-------------|
-| `LogEvent(visitorID, eventType, path, data)` | `INSERT INTO audit_events ...` | Fire-and-forget, errors logged, never returned to the request |
-| `GetRecentSessions(limit)` | `SELECT visitor_id, COUNT(*), MIN(created_at), MAX(created_at) FROM audit_events GROUP BY visitor_id ORDER BY MAX(created_at) DESC LIMIT $1` | Session list for admin |
-| `GetVisitorTimeline(visitorID)` | `SELECT * FROM audit_events WHERE visitor_id=$1 ORDER BY created_at ASC` | Full event timeline |
-| `SaveReplayEvents(visitorID, sessionID, seq, events, url)` | `INSERT INTO replay_events` (create the `replay_sessions` row on the first batch) | Append one batch; see note below |
-| `GetReplaySession(id)` | `SELECT batch FROM replay_events WHERE session_id=$1 ORDER BY seq` | Fetch and concatenate batches in order for playback |
-| `GetReplaySessions(visitorID)` | `SELECT id, page_url, started_at FROM replay_sessions WHERE visitor_id=$1` | List replays for a visitor |
-| `CleanupOldEvents(retentionDays)` | `DELETE FROM audit_events WHERE created_at < now() - interval ...` | Retention cleanup |
+| Operation                                                  | SQL                                                                                                                                          | Description                                                   |
+|------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------|
+| `LogEvent(visitorID, eventType, path, data)`               | `INSERT INTO audit_events ...`                                                                                                               | Fire-and-forget, errors logged, never returned to the request |
+| `GetRecentSessions(limit)`                                 | `SELECT visitor_id, COUNT(*), MIN(created_at), MAX(created_at) FROM audit_events GROUP BY visitor_id ORDER BY MAX(created_at) DESC LIMIT $1` | Session list for admin                                        |
+| `GetVisitorTimeline(visitorID)`                            | `SELECT * FROM audit_events WHERE visitor_id=$1 ORDER BY created_at ASC`                                                                     | Full event timeline                                           |
+| `SaveReplayEvents(visitorID, sessionID, seq, events, url)` | `INSERT INTO replay_events` (create the `replay_sessions` row on the first batch)                                                            | Append one batch; see note below                              |
+| `GetReplaySession(id)`                                     | `SELECT batch FROM replay_events WHERE session_id=$1 ORDER BY seq`                                                                           | Fetch and concatenate batches in order for playback           |
+| `GetReplaySessions(visitorID)`                             | `SELECT id, page_url, started_at FROM replay_sessions WHERE visitor_id=$1`                                                                   | List replays for a visitor                                    |
+| `CleanupOldEvents(retentionDays)`                          | `DELETE FROM audit_events WHERE created_at < now() - interval ...`                                                                           | Retention cleanup                                             |
 
 **SaveReplayEvents (append-only batches):**
 Each batch is a NEW row in `replay_events` (`INSERT (session_id, seq, batch)`), never an append into one growing array. A single appended JSONB array forces every write to rewrite the whole TOAST-ed value (≈O(n²) writes, rows ballooning to MBs); separate rows keep each write O(1) and behave identically on PostgreSQL, MySQL, and SQLite; no DB-specific JSON-merge operator required. For MongoDB, insert each batch as its own document. On playback, read batches ordered by `seq` and concatenate them.
@@ -177,28 +177,28 @@ The fire-and-forget pattern for **all 8 languages** (incl. Java `CompletableFutu
 
 Identify user-facing handlers and add `LogEvent` calls. Common event types:
 
-| Event Type      | When                          | Data to Record                         |
-|-----------------|-------------------------------|----------------------------------------|
-| `page_view`     | Any page render               | `{path, referrer}`                     |
-| `search`        | Search form submitted         | `{query, results_count}`               |
-| `view_item`     | Detail/product page opened    | `{item_id, item_name}`                 |
-| `change_prefs`  | User changes settings         | `{setting_name, old_value, new_value}` |
-| `form_submit`   | Any form submission           | `{form_name, success}`                 |
-| `error`         | Error page shown              | `{error_code, error_message}`          |
-| `login`         | User logs in                  | `{method}`                             |
-| `click_action`  | Significant button clicks     | `{action, target}`                     |
+| Event Type     | When                       | Data to Record                         |
+|----------------|----------------------------|----------------------------------------|
+| `page_view`    | Any page render            | `{path, referrer}`                     |
+| `search`       | Search form submitted      | `{query, results_count}`               |
+| `view_item`    | Detail/product page opened | `{item_id, item_name}`                 |
+| `change_prefs` | User changes settings      | `{setting_name, old_value, new_value}` |
+| `form_submit`  | Any form submission        | `{form_name, success}`                 |
+| `error`        | Error page shown           | `{error_code, error_message}`          |
+| `login`        | User logs in               | `{method}`                             |
+| `click_action` | Significant button clicks  | `{action, target}`                     |
 
 **SPA note:** In single-page apps, server-side handlers only see the initial document load; all in-app navigation happens client-side. Emit `page_view` from the client on each route change (reuse the History API hook from Phase 6) and POST it to a lightweight `/api/event` endpoint, or the audit log misses every in-app navigation.
 
 **Error event capture:** Hook into the framework's error handler to log `error` events automatically:
 
-| Framework | Hook |
-|-----------|------|
-| Go/Echo | `e.HTTPErrorHandler` custom wrapper |
-| Express | `app.use((err, req, res, next) => ...)` |
-| Django | Custom middleware `process_exception` |
-| FastAPI | `@app.exception_handler(Exception)` |
-| Laravel | `App\Exceptions\Handler::report()` |
+| Framework | Hook                                    |
+|-----------|-----------------------------------------|
+| Go/Echo   | `e.HTTPErrorHandler` custom wrapper     |
+| Express   | `app.use((err, req, res, next) => ...)` |
+| Django    | Custom middleware `process_exception`   |
+| FastAPI   | `@app.exception_handler(Exception)`     |
+| Laravel   | `App\Exceptions\Handler::report()`      |
 
 Error hooks and middleware injection points for **all 8 languages** (incl. Rails, Spring, ASP.NET Core, Axum) are in `references/languages.md`.
 
@@ -214,10 +214,10 @@ Download rrweb and create a recorder script:
 
 **Files to add:**
 
-| File | Source | Size |
-|------|--------|------|
+| File           | Source                                                                            | Size   |
+|----------------|-----------------------------------------------------------------------------------|--------|
 | `rrweb.min.js` | bundled UMD build of the current stable `rrweb` 2.0.x; exposes the global `rrweb` | ~170KB |
-| `recorder.js` | Custom (see below) | ~1KB |
+| `recorder.js`  | Custom (see below)                                                                | ~1KB   |
 
 **rrweb version note:** Pin the **current stable** `rrweb` 2.0.x; the main `rrweb` package still ships a bundled build that exposes the global `rrweb`. Do NOT use `@latest`, and do NOT switch to the scoped `@rrweb/all` / `@rrweb/record` packages here; those are still on `2.0.0-alpha` releases. Vendor the bundled/UMD file locally; the ES-module (`.js`) builds do not expose a global via a plain `<script>` tag.
 
@@ -311,22 +311,22 @@ Create admin pages for viewing audit data. The full spec (session-list filters/s
 
 **1. Session List** (`/admin/audit`):
 
-| Column | Content |
-|--------|---------|
-| Visitor ID | First 8 chars + `...` |
-| Events | Count of events |
-| First Seen | Timestamp |
-| Last Seen | Timestamp |
-| Action | `[view]` link → timeline |
+| Column     | Content                  |
+|------------|--------------------------|
+| Visitor ID | First 8 chars + `...`    |
+| Events     | Count of events          |
+| First Seen | Timestamp                |
+| Last Seen  | Timestamp                |
+| Action     | `[view]` link → timeline |
 
 **2. Visitor Timeline** (`/admin/audit/:visitorId`):
 
-| Column | Content |
-|--------|---------|
-| Time | `HH:MM:SS` |
-| Event | Badge with event_type |
-| Path | Request path |
-| Data | Key=value pairs from event_data |
+| Column | Content                         |
+|--------|---------------------------------|
+| Time   | `HH:MM:SS`                      |
+| Event  | Badge with event_type           |
+| Path   | Request path                    |
+| Data   | Key=value pairs from event_data |
 
 Plus a **Replay** section showing available replay sessions with `[play]` buttons.
 
@@ -336,10 +336,10 @@ Download rrweb-player and add playback UI. The player loading/empty/error states
 
 **Files to add:**
 
-| File | Source | Size |
-|------|--------|------|
-| `rrweb-player.min.js` | UMD build of `rrweb-player` (`umd/rrweb-player.min.js` or `dist/index.umd.cjs`); exposes the global `rrwebPlayer` | ~115KB |
-| `rrweb-player.min.css` | `rrweb-player`'s `dist/style.css` | ~5KB |
+| File                   | Source                                                                                                            | Size   |
+|------------------------|-------------------------------------------------------------------------------------------------------------------|--------|
+| `rrweb-player.min.js`  | UMD build of `rrweb-player` (`umd/rrweb-player.min.js` or `dist/index.umd.cjs`); exposes the global `rrwebPlayer` | ~115KB |
+| `rrweb-player.min.css` | `rrweb-player`'s `dist/style.css`                                                                                 | ~5KB   |
 
 **Critical: load the UMD build, not the ES module.** The player's `.js` build (`dist/index.js`) is an ES module and will NOT define the global `rrwebPlayer` when loaded via a plain `<script>` tag; `new rrwebPlayer(...)` below would throw `ReferenceError`. Use the UMD build (`umd/rrweb-player.min.js` or `dist/index.umd.cjs`).
 
@@ -394,16 +394,16 @@ Full spec + a framework-agnostic reference implementation (consent banner HTML/J
 
 When scanning the project, look for these patterns to determine the best integration approach:
 
-| Pattern | How to Detect | Integration Strategy |
-|---------|---------------|---------------------|
-| Existing middleware chain | Framework-specific middleware registration | Add visitor_id to existing chain |
-| Existing session system | Session cookie, session store | Add visitor_id to session data instead of separate cookie |
-| Existing admin panel | `/admin` routes, auth middleware | Add audit pages to existing admin |
-| No admin panel | No admin routes | Create minimal standalone admin with basic auth |
-| Existing migration system | Migration directory, migration tool config | Add migration file in existing format |
-| No migration system | Raw SQL, no migration tool | Create standalone SQL file + manual instructions |
-| Existing background job | Cron, scheduler, worker | Add cleanup to existing job |
-| No background job | No scheduler | Create simple goroutine/setInterval/cron entry |
+| Pattern                   | How to Detect                              | Integration Strategy                                      |
+|---------------------------|--------------------------------------------|-----------------------------------------------------------|
+| Existing middleware chain | Framework-specific middleware registration | Add visitor_id to existing chain                          |
+| Existing session system   | Session cookie, session store              | Add visitor_id to session data instead of separate cookie |
+| Existing admin panel      | `/admin` routes, auth middleware           | Add audit pages to existing admin                         |
+| No admin panel            | No admin routes                            | Create minimal standalone admin with basic auth           |
+| Existing migration system | Migration directory, migration tool config | Add migration file in existing format                     |
+| No migration system       | Raw SQL, no migration tool                 | Create standalone SQL file + manual instructions          |
+| Existing background job   | Cron, scheduler, worker                    | Add cleanup to existing job                               |
+| No background job         | No scheduler                               | Create simple goroutine/setInterval/cron entry            |
 
 ## Scan Output Format (`/audit-replay scan`)
 
@@ -412,16 +412,16 @@ When running in scan mode, report without making changes:
 ```markdown
 ## Audit Replay Scan: [Project Name]
 
-| Component          | Status   | Detail                                  |
-|--------------------|----------|-----------------------------------------|
-| Language/Framework | detected | Go / Echo v4                            |
-| Database           | detected | PostgreSQL (pgx)                        |
+| Component          | Status   | Detail                                      |
+|--------------------|----------|---------------------------------------------|
+| Language/Framework | detected | Go / Echo v4                                |
+| Database           | detected | PostgreSQL (pgx)                            |
 | Session/Cookie     | missing  | No visitor_id; will add to prefs middleware |
-| Migration System   | detected | internal/db/migrate.go (hardcoded list) |
-| Admin Panel        | detected | /admin/* with JWT auth                  |
-| Template Engine    | detected | Go html/template, layout.html           |
-| Static Files       | detected | /static/ served by Echo group           |
-| Background Job     | detected | internal/refresh/ (24h ticker)          |
+| Migration System   | detected | internal/db/migrate.go (hardcoded list)     |
+| Admin Panel        | detected | /admin/* with JWT auth                      |
+| Template Engine    | detected | Go html/template, layout.html               |
+| Static Files       | detected | /static/ served by Echo group               |
+| Background Job     | detected | internal/refresh/ (24h ticker)              |
 
 ### Files to Create
 - migrations/0XX_audit.sql
@@ -447,15 +447,15 @@ After implementation, provide:
 
 ## Rules
 
-- NEVER log sensitive data (passwords, tokens, credit cards, PII)
-- NEVER inject rrweb in admin/authenticated pages
-- ALWAYS use crypto-secure random for visitor_id generation
-- ALWAYS use fire-and-forget for event logging (never block requests)
-- ALWAYS mask inputs AND block/mask PII-bearing visible text in rrweb (`maskAllInputs: true` plus `.rr-block` / `maskTextSelector` on PII elements); inputs alone do not cover rendered personal data
-- ALWAYS add retention cleanup (default 30 days)
-- ALWAYS protect admin audit/replay endpoints with authentication
-- ALWAYS consent-gate the recorder where consent is legally required; recording captures visible PII text, so it is personal-data processing
-- ALWAYS use `no-store` cache control on replay data endpoints
+- Never log sensitive data (passwords, tokens, credit cards, PII)
+- Never inject rrweb in admin/authenticated pages
+- Always use crypto-secure random for visitor_id generation
+- Always use fire-and-forget for event logging (never block requests)
+- Always mask inputs AND block/mask PII-bearing visible text in rrweb (`maskAllInputs: true` plus `.rr-block` / `maskTextSelector` on PII elements); inputs alone do not cover rendered personal data
+- Always add retention cleanup (default 30 days)
+- Always protect admin audit/replay endpoints with authentication
+- Always consent-gate the recorder where consent is legally required; recording captures visible PII text, so it is personal-data processing
+- Always use `no-store` cache control on replay data endpoints
 - PREFER appending to existing middleware over creating new ones
 - PREFER the project's existing migration system over standalone SQL
 - PREFER the project's existing admin panel patterns over new UI
