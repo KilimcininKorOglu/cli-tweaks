@@ -46,6 +46,7 @@ The catalog directory is located at `catalog/` relative to this skill's director
 | `twitch`              | `catalog/twitch/DESIGN.md`      |
 | `supabase`            | `catalog/supabase/DESIGN.md`    |
 | `openai`              | `catalog/openai/DESIGN.md`      |
+| `hacker`              | `catalog/hacker/DESIGN.md`      |
 
 If the argument doesn't match any catalog name, treat it as a file path and read with the Read tool.
 
