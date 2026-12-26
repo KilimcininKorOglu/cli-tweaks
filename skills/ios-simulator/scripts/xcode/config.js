@@ -7,6 +7,9 @@
 const fs = require('fs');
 const path = require('path');
 
+// Host-neutral: no agent tool scans this directory for skills.
+const CONFIG_DIR = '.ios-simulator';
+
 const DEFAULT_CONFIG = {
   device: {
     preferred_simulator: null,
@@ -38,18 +41,13 @@ class Config {
       projectDir = process.cwd();
     }
 
-    // Auto-detect skill directory name from actual installation location
-    // This file is at: skill/scripts/xcode/config.js
-    // Navigate up to skill/ directory and use its name
-    const skillRoot = path.resolve(__dirname, '..', '..');
-    const skillName = path.basename(skillRoot);
-
-    const configPath = path.join(projectDir, '.claude', 'skills', skillName, 'config.json');
+    const configPath = path.join(projectDir, CONFIG_DIR, 'config.json');
+    const sourcePath = fs.existsSync(configPath) ? configPath : Config._legacyPath(projectDir);
 
     // Load existing config
-    if (fs.existsSync(configPath)) {
+    if (fs.existsSync(sourcePath)) {
       try {
-        const raw = fs.readFileSync(configPath, 'utf8');
+        const raw = fs.readFileSync(sourcePath, 'utf8');
         const data = JSON.parse(raw);
 
         // Merge with defaults (in case new fields added)
@@ -57,7 +55,7 @@ class Config {
         return new Config(merged, configPath);
       } catch (e) {
         if (e instanceof SyntaxError) {
-          process.stderr.write(`Warning: Invalid JSON in ${configPath}: ${e.message}\n`);
+          process.stderr.write(`Warning: Invalid JSON in ${sourcePath}: ${e.message}\n`);
           process.stderr.write('Using default config\n');
         } else {
           process.stderr.write(`Warning: Could not load config: ${e.message}\n`);
@@ -68,6 +66,19 @@ class Config {
 
     // Return default config (will be created on first save)
     return new Config(JSON.parse(JSON.stringify(DEFAULT_CONFIG)), configPath);
+  }
+
+  /**
+   * Path that earlier versions used. It is read until the first save writes
+   * the current path, so existing settings survive an update.
+   *
+   * @param {string} projectDir - Project root
+   * @returns {string}
+   */
+  static _legacyPath(projectDir) {
+    // This file is at: skill/scripts/xcode/config.js
+    const skillName = path.basename(path.resolve(__dirname, '..', '..'));
+    return path.join(projectDir, '.claude', 'skills', skillName, 'config.json');
   }
 
   /**
@@ -95,6 +106,12 @@ class Config {
       // Create parent directories
       const parentDir = path.dirname(this.configPath);
       fs.mkdirSync(parentDir, { recursive: true });
+
+      // Every build rewrites the config, so keep the directory out of git
+      const ignorePath = path.join(parentDir, '.gitignore');
+      if (!fs.existsSync(ignorePath)) {
+        fs.writeFileSync(ignorePath, '*\n', 'utf8');
+      }
 
       // Atomic write: temp file + rename
       const tempPath = this.configPath + '.tmp';
