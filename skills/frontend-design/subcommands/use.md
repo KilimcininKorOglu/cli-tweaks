@@ -5,8 +5,8 @@ Load a design system into context from the built-in catalog or a custom file pat
 ## Command
 
 ```bash
-/design-ref use <site>              # Load from catalog by name
-/design-ref use <path/to/DESIGN.md> # Load custom file
+/frontend-design use <site>              # Load from catalog by name
+/frontend-design use <path/to/DESIGN.md> # Load custom file
 ```
 
 ## Catalog Lookup
@@ -54,7 +54,7 @@ If the argument doesn't match any catalog name, treat it as a file path and read
 1. **Resolve path**: catalog name → file path, or use provided path directly.
 
 2. **Read the file** using the Read tool. If the file doesn't exist:
-   - For catalog names: "Design system '[name]' not found in catalog. Use `/design-ref list` to see available systems or `/design-ref generate <url>` to create one."
+   - For catalog names: "Design system '[name]' not found in catalog. Use `/frontend-design list` to see available systems or `/frontend-design generate <url>` to create one."
    - For paths: "File not found at [path]."
 
 3. **Present a summary** of the loaded design system:
