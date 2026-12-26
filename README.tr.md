@@ -49,6 +49,7 @@ Claude Code için planlama, audit, kod taraması ve daha fazlasını ekleyen ski
 | `project-architect`            | `/project-architect`            | Doküman öncelikli planlama: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING ve tek seferlik PROMPT                                                          |
 | `x-post-optimizer`             | `/x-post-optimizer`             | X gönderilerini erişim için yazar, inceler ve iyileştirir; paylaşım planı yapar ve bir X hesabının neden büyümediğini bulur                                |
 | `fxtwitter-reader`             | `/fxtwitter-reader`             | Herkese açık X gönderilerini, flood'ları, X Article'ları ve profilleri FxTwitter API ile giriş yapmadan ve API key olmadan okur                            |
+| `retro-web-2000`               | `/retro-web-2000`               | 1990'ların sonu ve 2000'lerin başındaki portal tarzında web arayüzü yapar veya inceler; erişilebilir ve mobil uyumlu bir temel kullanır                    |
 
 ### `bug-report` audit subcommand'leri
 

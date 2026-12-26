@@ -49,6 +49,7 @@ A collection of skills for Claude Code that add planning, audits, code scans, an
 | `project-architect`            | `/project-architect`            | Documentation-first planning: SPECIFICATION, IMPLEMENTATION, TASKS, BRANDING and a single-shot PROMPT                                                            |
 | `x-post-optimizer`             | `/x-post-optimizer`             | Writes, reviews and improves X posts for reach, plans posting and finds why an X account does not grow                                                           |
 | `fxtwitter-reader`             | `/fxtwitter-reader`             | Reads public X posts, threads, X Articles and profiles through the FxTwitter API, with no login or API key                                                       |
+| `retro-web-2000`               | `/retro-web-2000`               | Builds or reviews web UI in the style of late 1990s and early 2000s portals, on an accessible and responsive base                                                |
 
 ### `bug-report` audit subcommands
 
