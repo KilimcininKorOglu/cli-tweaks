@@ -1,11 +1,10 @@
 ---
 name: actions-workflow-writer
 description: >
-  Generates GitHub Actions workflows for CI, deployment, release, scheduled
-  jobs, Docker builds and security scanning. It reads the project stack, pins
-  every action to a commit SHA that it resolves at generation time, applies
-  least-privilege and script-injection rules, and validates each file with
-  actionlint.
+  Generates GitHub Actions workflows for CI, deployment, releases, scheduled
+  jobs, Docker builds and security scans. Pins every action to a current commit
+  SHA, applies least-privilege and script-injection rules, and validates each
+  file with actionlint.
 license: MIT
 metadata:
   author: KilimcininKorOglu
@@ -33,24 +32,24 @@ Creates a production-ready workflow file in `.github/workflows/`. The argument i
 
 Read the project before you write any YAML.
 
-| File | What it tells you |
-|------|-------------------|
-| `package.json`, `.nvmrc` | Node.js, and the framework in the dependencies |
-| `requirements.txt`, `pyproject.toml`, `.python-version` | Python |
-| `go.mod` | Go |
-| `Cargo.toml` | Rust |
-| `pom.xml`, `build.gradle` | Java or Kotlin |
-| `Gemfile` | Ruby |
-| `composer.json` | PHP |
-| `pubspec.yaml` | Dart or Flutter |
-| `Package.swift` | Swift |
-| `*.csproj`, `*.sln` | .NET |
-| `.github/workflows/` | Existing workflows. Avoid a second workflow that does the same job. |
-| `Dockerfile`, `docker-compose.yml` | Container builds |
-| `vercel.json`, `netlify.toml`, `wrangler.*` | Deployment target |
-| `terraform/`, `pulumi/` | Infrastructure as code |
-| `Makefile`, `jest.config*`, `vitest.config*`, `pytest.ini`, `eslint.config.*` | Existing commands. Call them from the workflow. |
-| `.env.example` | Environment variables that the workflow may need |
+| File                                                                          | What it tells you                                                   |
+|-------------------------------------------------------------------------------|---------------------------------------------------------------------|
+| `package.json`, `.nvmrc`                                                      | Node.js, and the framework in the dependencies                      |
+| `requirements.txt`, `pyproject.toml`, `.python-version`                       | Python                                                              |
+| `go.mod`                                                                      | Go                                                                  |
+| `Cargo.toml`                                                                  | Rust                                                                |
+| `pom.xml`, `build.gradle`                                                     | Java or Kotlin                                                      |
+| `Gemfile`                                                                     | Ruby                                                                |
+| `composer.json`                                                               | PHP                                                                 |
+| `pubspec.yaml`                                                                | Dart or Flutter                                                     |
+| `Package.swift`                                                               | Swift                                                               |
+| `*.csproj`, `*.sln`                                                           | .NET                                                                |
+| `.github/workflows/`                                                          | Existing workflows. Avoid a second workflow that does the same job. |
+| `Dockerfile`, `docker-compose.yml`                                            | Container builds                                                    |
+| `vercel.json`, `netlify.toml`, `wrangler.*`                                   | Deployment target                                                   |
+| `terraform/`, `pulumi/`                                                       | Infrastructure as code                                              |
+| `Makefile`, `jest.config*`, `vitest.config*`, `pytest.ini`, `eslint.config.*` | Existing commands. Call them from the workflow.                     |
+| `.env.example`                                                                | Environment variables that the workflow may need                    |
 
 ## 2. Ask one question when the request is ambiguous
 
@@ -89,22 +88,22 @@ Pins do not update themselves. Add `.github/dependabot.yml` with the `github-act
 
 Commonly used actions, by name only (resolve each one as above):
 
-| Action | Purpose |
-|--------|---------|
-| `actions/checkout` | Clone the repository |
-| `actions/setup-node`, `actions/setup-python`, `actions/setup-go`, `actions/setup-java`, `actions/setup-dotnet`, `ruby/setup-ruby` | Language runtimes with caching |
-| `dtolnay/rust-toolchain` | Rust toolchain |
-| `actions/cache` | Generic cache |
-| `actions/upload-artifact`, `actions/download-artifact` | Pass files between jobs |
-| `docker/setup-buildx-action`, `docker/setup-qemu-action`, `docker/login-action`, `docker/metadata-action`, `docker/build-push-action` | Docker builds |
-| `aws-actions/configure-aws-credentials`, `google-github-actions/auth`, `azure/login` | Cloud authentication |
-| `github/codeql-action/init`, `github/codeql-action/analyze`, `github/codeql-action/upload-sarif` | Code scanning |
-| `aquasecurity/trivy-action` | Vulnerability scan |
-| `actions/dependency-review-action` | Dependency check on pull requests |
-| `codecov/codecov-action` | Coverage upload |
-| `softprops/action-gh-release` | GitHub Releases |
-| `slackapi/slack-github-action` | Slack messages |
-| `peter-evans/create-pull-request` | Automated pull requests |
+| Action                                                                                                                                | Purpose                           |
+|---------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------|
+| `actions/checkout`                                                                                                                    | Clone the repository              |
+| `actions/setup-node`, `actions/setup-python`, `actions/setup-go`, `actions/setup-java`, `actions/setup-dotnet`, `ruby/setup-ruby`     | Language runtimes with caching    |
+| `dtolnay/rust-toolchain`                                                                                                              | Rust toolchain                    |
+| `actions/cache`                                                                                                                       | Generic cache                     |
+| `actions/upload-artifact`, `actions/download-artifact`                                                                                | Pass files between jobs           |
+| `docker/setup-buildx-action`, `docker/setup-qemu-action`, `docker/login-action`, `docker/metadata-action`, `docker/build-push-action` | Docker builds                     |
+| `aws-actions/configure-aws-credentials`, `google-github-actions/auth`, `azure/login`                                                  | Cloud authentication              |
+| `github/codeql-action/init`, `github/codeql-action/analyze`, `github/codeql-action/upload-sarif`                                      | Code scanning                     |
+| `aquasecurity/trivy-action`                                                                                                           | Vulnerability scan                |
+| `actions/dependency-review-action`                                                                                                    | Dependency check on pull requests |
+| `codecov/codecov-action`                                                                                                              | Coverage upload                   |
+| `softprops/action-gh-release`                                                                                                         | GitHub Releases                   |
+| `slackapi/slack-github-action`                                                                                                        | Slack messages                    |
+| `peter-evans/create-pull-request`                                                                                                     | Automated pull requests           |
 
 ## 4. Resolve the runtime versions
 
@@ -155,16 +154,16 @@ Create `.github/workflows/<name>.yml`.
 
 ## Patterns by use case
 
-| Use case | Trigger | Jobs | Template |
-|----------|---------|------|----------|
-| CI | `pull_request` and `push` to main | lint and test in parallel, matrix for versions | Node.js, Python, Go and Rust CI |
-| Deployment | `push` to main or a release tag | test, build, deploy with `needs` | Vercel, AWS ECS, Cloudflare Workers, Terraform |
-| Release and publish | `push` of a `v*` tag, or `workflow_dispatch` | test, build, publish, create the GitHub Release | npm, PyPI, Release Please |
-| Scheduled task | `schedule`, plus `workflow_dispatch` | one job | Dependency review and audit |
-| Security scanning | `pull_request` and a weekly `schedule` | dependency review, code scanning, image or file scan | Security scanning |
-| Docker | `push` to main and tags | build on pull requests, push on main and tags | Docker build and push |
-| End-to-end tests | `pull_request`, `push`, daily `schedule` | build, run, upload the report on failure | Playwright |
-| Monorepo | `pull_request` and `push` | a change-detection job, then one job per package | Monorepo CI with path filters |
+| Use case            | Trigger                                      | Jobs                                                 | Template                                       |
+|---------------------|----------------------------------------------|------------------------------------------------------|------------------------------------------------|
+| CI                  | `pull_request` and `push` to main            | lint and test in parallel, matrix for versions       | Node.js, Python, Go and Rust CI                |
+| Deployment          | `push` to main or a release tag              | test, build, deploy with `needs`                     | Vercel, AWS ECS, Cloudflare Workers, Terraform |
+| Release and publish | `push` of a `v*` tag, or `workflow_dispatch` | test, build, publish, create the GitHub Release      | npm, PyPI, Release Please                      |
+| Scheduled task      | `schedule`, plus `workflow_dispatch`         | one job                                              | Dependency review and audit                    |
+| Security scanning   | `pull_request` and a weekly `schedule`       | dependency review, code scanning, image or file scan | Security scanning                              |
+| Docker              | `push` to main and tags                      | build on pull requests, push on main and tags        | Docker build and push                          |
+| End-to-end tests    | `pull_request`, `push`, daily `schedule`     | build, run, upload the report on failure             | Playwright                                     |
+| Monorepo            | `pull_request` and `push`                    | a change-detection job, then one job per package     | Monorepo CI with path filters                  |
 
 ## Caching
 
@@ -194,13 +193,13 @@ strategy:
 
 The time zone is UTC.
 
-| Schedule | Cron |
-|----------|------|
-| Every hour | `0 * * * *` |
-| Every day at midnight | `0 0 * * *` |
-| Weekdays at 09:00 | `0 9 * * 1-5` |
-| Every Sunday | `0 0 * * 0` |
-| First day of the month | `0 0 1 * *` |
+| Schedule               | Cron          |
+|------------------------|---------------|
+| Every hour             | `0 * * * *`   |
+| Every day at midnight  | `0 0 * * *`   |
+| Weekdays at 09:00      | `0 9 * * 1-5` |
+| Every Sunday           | `0 0 * * 0`   |
+| First day of the month | `0 0 1 * *`   |
 
 A scheduled workflow also needs `workflow_dispatch`, so that someone can start it by hand.
 

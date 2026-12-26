@@ -1,11 +1,10 @@
 ---
 name: retro-web-2000
 description: >
-  Applies the look of late 1990s and early 2000s web portals to a page or
-  component: gray dotted desktop, beige side columns, blue links, beveled
-  buttons, system fonts and a playful voice, on a semantic, accessible and
-  responsive base. It ships the full token set, component specs, page patterns
-  and a final checklist.
+  Builds or reviews a page or component in the look of late 1990s and early
+  2000s web portals: gray dotted desktop, beige side columns, blue links,
+  beveled buttons and system fonts, on a semantic, accessible and responsive
+  base.
 license: MIT
 metadata:
   author: KilimcininKorOglu

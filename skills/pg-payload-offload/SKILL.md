@@ -1,10 +1,9 @@
 ---
 name: pg-payload-offload
 description: >
-  Audits Postgres TOAST usage and access patterns for large jsonb, bytea or text
-  payloads; on request implements a partitioned inline/external payload table
-  with a write-and-swap offload job and batched S3 objects with byte-range
-  keys.
+  Audits large jsonb, bytea or text payloads in Postgres (TOAST size, vacuum
+  pressure, access patterns), and on request moves cold payloads to S3 with a
+  partitioned table and a write-and-swap job.
 license: MIT
 metadata:
   author: KilimcininKorOglu

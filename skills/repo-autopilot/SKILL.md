@@ -3,9 +3,8 @@ name: repo-autopilot
 description: >
   Sets up repository automation on GitHub: AI pull request review, AI issue
   triage, stale cleanup, comment commands, a mention bot, a stale branch
-  report, CODEOWNERS and branch protection. It resolves every action pin at
-  generation time, keeps untrusted text away from shell and script code, and
-  validates each workflow with actionlint.
+  report, CODEOWNERS and branch protection. Pins every action to a commit SHA
+  and validates each workflow with actionlint.
 license: MIT
 metadata:
   author: KilimcininKorOglu
@@ -32,16 +31,16 @@ This skill does not cover build, test, deploy and release pipelines. Write those
 
 ## 1. Choose the automation
 
-| Need | Template |
-|------|----------|
-| Comment on pull requests with an AI review | AI pull request review |
-| Label new issues and ask for a reproduction | AI issue triage |
-| Close inactive issues and pull requests | Stale issues and pull requests |
+| Need                                                         | Template                                      |
+|--------------------------------------------------------------|-----------------------------------------------|
+| Comment on pull requests with an AI review                   | AI pull request review                        |
+| Label new issues and ask for a reproduction                  | AI issue triage                               |
+| Close inactive issues and pull requests                      | Stale issues and pull requests                |
 | Let a maintainer update a pull request branch from a comment | Comment command: update a pull request branch |
-| Answer questions in comments | Mention bot |
-| Find abandoned branches | Stale branch report |
-| Assign reviewers by path | CODEOWNERS |
-| Require reviews and checks before merge | Branch protection |
+| Answer questions in comments                                 | Mention bot                                   |
+| Find abandoned branches                                      | Stale branch report                           |
+| Assign reviewers by path                                     | CODEOWNERS                                    |
+| Require reviews and checks before merge                      | Branch protection                             |
 
 Check `.github/workflows/` first. Do not add a second workflow that does the same job.
 
@@ -79,12 +78,12 @@ If `gh` is not available or not signed in, tell the user that the pins could not
 
 ### Triggers
 
-| Trigger | Code that runs | Secrets and token | Use it for |
-|---------|----------------|-------------------|------------|
-| `pull_request` | The merge commit of the pull request | A pull request from a fork gets no secrets and a read-only token | Checks and reviews of same-repository branches |
-| `pull_request_target` | The default branch | Secrets and a write token, also for forks | Labels and comments only. Never check out or run pull request code here. |
-| `issue_comment` | The default branch | Secrets and the token of the workflow | Comment commands and bots. Gate it on `author_association`. |
-| `issues` | The default branch | Secrets and the token of the workflow | Triage |
+| Trigger               | Code that runs                       | Secrets and token                                                | Use it for                                                               |
+|-----------------------|--------------------------------------|------------------------------------------------------------------|--------------------------------------------------------------------------|
+| `pull_request`        | The merge commit of the pull request | A pull request from a fork gets no secrets and a read-only token | Checks and reviews of same-repository branches                           |
+| `pull_request_target` | The default branch                   | Secrets and a write token, also for forks                        | Labels and comments only. Never check out or run pull request code here. |
+| `issue_comment`       | The default branch                   | Secrets and the token of the workflow                            | Comment commands and bots. Gate it on `author_association`.              |
+| `issues`              | The default branch                   | Secrets and the token of the workflow                            | Triage                                                                   |
 
 A workflow that uses `GITHUB_TOKEN` does not start new workflow runs through its own events. A command that pushes or merges therefore does not re-run the required checks. When the repository needs that, use a GitHub App token and tell the user.
 

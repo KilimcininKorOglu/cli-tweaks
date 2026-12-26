@@ -1,8 +1,8 @@
 ---
 name: clickjacking
-description: "Audit clickjacking protection using a single-phase comprehensive approach:
-  check X-Frame-Options headers, CSP frame-ancestors directives, JavaScript
-  framebusting code, and whether sensitive operations lack frame protection."
+description: "Audit clickjacking protection: X-Frame-Options headers, CSP
+  frame-ancestors directives, JavaScript framebusting code and sensitive
+  operations without frame protection."
 ---
 
 # Clickjacking Protection Audit

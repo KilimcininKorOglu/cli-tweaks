@@ -1,9 +1,8 @@
 ---
 name: mass-assignment
-description: "Detect mass assignment vulnerabilities using a three-phase approach:
-  find request-to-model binding sites, verify unprotected fields
-  (role escalation, price manipulation, admin flag injection),
-  then merge confirmed findings."
+description: "Detect mass assignment: request-to-model bindings that leave sensitive
+  fields unprotected (role escalation, price manipulation, admin flag
+  injection)."
 ---
 
 # Mass Assignment Detection

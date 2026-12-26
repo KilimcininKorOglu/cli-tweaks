@@ -1,9 +1,7 @@
 ---
 name: websocket
-description: "Detect WebSocket security vulnerabilities using a three-phase approach:
-  find WebSocket handlers and connection setup, verify missing protections
-  (origin validation, authentication, message injection, unencrypted transport),
-  then merge confirmed findings."
+description: "Detect WebSocket vulnerabilities: missing origin validation, missing
+  authentication, message injection and unencrypted transport."
 ---
 
 # WebSocket Security Scan

@@ -1,9 +1,7 @@
 ---
 name: ssrf
-description: "Detect Server-Side Request Forgery (SSRF) vulnerabilities in a codebase using
-  a two-phase approach: first find all outbound network call sites (HTTP, TCP,
-  DNS requests to remote hosts), then trace whether user-supplied input reaches
-  those call sites."
+description: "Detect server-side request forgery (SSRF): user input that reaches
+  outbound HTTP, TCP or DNS requests."
 ---
 
 # Server-Side Request Forgery (SSRF) Detection

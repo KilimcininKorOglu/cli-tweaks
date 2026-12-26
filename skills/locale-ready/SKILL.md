@@ -1,11 +1,9 @@
 ---
 name: locale-ready
 description: >
-  Audits and fixes the internationalization of a web or Python project. A
-  bundled scanner compares locale files for missing keys, extra keys, missing
-  files, mismatched placeholders and empty values, and lists hardcoded UI text
-  with file and line. The skill then moves text into translation keys with the
-  library of the project and sets up plurals, locale-aware formatting and
+  Audits and fixes the internationalization (i18n) of a web or Python project.
+  Finds missing or mismatched translation keys and hardcoded UI text, moves
+  text into translation keys, and sets up plurals, locale-aware formatting and
   right-to-left layout.
 license: MIT
 metadata:

@@ -1,9 +1,9 @@
 ---
 name: http-cache
 description: >
-  Scans the project, detects the web framework, and implements content-hash
-  ETag caching with Cache-Control headers and 304 Not Modified support for
-  static or embedded files.
+  Audits the HTTP caching of a web project's static and dynamic endpoints, and
+  on request adds content-hash ETags, Cache-Control headers and 304 Not
+  Modified responses.
 license: MIT
 metadata:
   author: KilimcininKorOglu

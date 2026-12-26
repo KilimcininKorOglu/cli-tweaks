@@ -1,9 +1,7 @@
 ---
 name: xss
-description: "Detect Cross-Site Scripting (XSS) vulnerabilities in a codebase using a
-  two-phase approach: first find all HTML, JavaScript, and DOM output sinks
-  where data is rendered without escaping, then trace whether user-supplied
-  input reaches those sinks."
+description: "Detect cross-site scripting (XSS): user input that reaches HTML,
+  JavaScript or DOM output without escaping."
 ---
 
 # Cross-Site Scripting (XSS) Detection

@@ -1,12 +1,15 @@
 ---
 name: goal-prep
-description: Converts a free-form task description into a verifiable Claude Code /goal completion condition with one measurable end state, a stated check, constraints and an optional turn or time cap. It asks clarifying questions through AskUserQuestion only when a required component is missing.
+description: >
+  Turns a free-form task description into a verifiable Claude Code /goal
+  condition with one measurable end state, a stated check, constraints and an
+  optional turn or time cap. Asks only when a required part is missing.
 license: MIT
 metadata:
   author: KilimcininKorOglu
   version: "1.0.0"
   category: planning
-argument-hint: "[free-form description of the task]"
+argument-hint: "<task description>"
 disable-model-invocation: true
 ---
 

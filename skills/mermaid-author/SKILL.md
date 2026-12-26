@@ -1,12 +1,10 @@
 ---
 name: mermaid-author
 description: >
-  Writes Mermaid diagrams as text for markdown documentation: flowcharts,
-  sequence diagrams, entity-relationship diagrams, class diagrams, state
-  diagrams, C4 architecture diagrams, Gantt charts and user journeys. Picks the
-  diagram type from the question being answered, writes the source, styles it
-  through frontmatter config, and checks that every block parses before it
-  reports the result.
+  Writes Mermaid diagrams for markdown documentation: flowcharts, sequence,
+  entity-relationship, class, state and C4 architecture diagrams, Gantt charts
+  and user journeys. Picks the type that answers the question and checks that
+  every block parses.
 license: MIT
 metadata:
   author: KilimcininKorOglu
@@ -23,16 +21,16 @@ Turns a description of a process, a data model or an architecture into Mermaid s
 
 A diagram answers one question. Name the question first, then pick the type.
 
-| Question | Type | Starts with |
-|----------|------|-------------|
-| What happens, and which branch is taken? | flowchart | `flowchart TD` or `flowchart LR` |
-| Who calls whom, and in what order? | sequence | `sequenceDiagram` |
-| Which tables or entities exist and how do they relate? | er | `erDiagram` |
-| Which types exist and how do they depend on each other? | class | `classDiagram` |
-| Which states can this object be in, and what moves it? | state | `stateDiagram-v2` |
-| Which systems, containers and components make up the product? | c4 | `C4Context`, `C4Container`, `C4Component` |
-| Which tasks run when, and what blocks what? | gantt | `gantt` |
-| What does a person feel and do at each step? | journey | `journey` |
+| Question                                                      | Type      | Starts with                               |
+|---------------------------------------------------------------|-----------|-------------------------------------------|
+| What happens, and which branch is taken?                      | flowchart | `flowchart TD` or `flowchart LR`          |
+| Who calls whom, and in what order?                            | sequence  | `sequenceDiagram`                         |
+| Which tables or entities exist and how do they relate?        | er        | `erDiagram`                               |
+| Which types exist and how do they depend on each other?       | class     | `classDiagram`                            |
+| Which states can this object be in, and what moves it?        | state     | `stateDiagram-v2`                         |
+| Which systems, containers and components make up the product? | c4        | `C4Context`, `C4Container`, `C4Component` |
+| Which tasks run when, and what blocks what?                   | gantt     | `gantt`                                   |
+| What does a person feel and do at each step?                  | journey   | `journey`                                 |
 
 If one diagram needs two questions answered, draw two diagrams. A diagram with more than about twenty nodes answers neither question well. Split it by level (context, container, component) or by phase.
 

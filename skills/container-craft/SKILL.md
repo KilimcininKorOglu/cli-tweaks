@@ -2,9 +2,8 @@
 name: container-craft
 description: >
   Audits and fixes Dockerfiles, Compose files and .dockerignore files for
-  build correctness, image size, container security and Compose behavior. It
-  checks every change with a real build and, for Compose, a real start with
-  health checks.
+  build correctness, image size, security and Compose behavior. Proves each fix
+  with a real build and, for Compose, a start with health checks.
 license: MIT
 metadata:
   author: KilimcininKorOglu

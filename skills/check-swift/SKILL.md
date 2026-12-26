@@ -1,14 +1,10 @@
 ---
 name: check-swift
 description: >
-  Scans a Swift project for known vulnerabilities, security flaws and lint
-  problems with dependency-check (CVEs in dependencies), semgrep (security
-  static analysis), SwiftLint (lint) and swift-format lint (style and
-  modernization), installed through Homebrew. It installs missing tools, scans
-  every source path, classifies each finding and writes a ranked report with
-  fix guidance. It needs Swift sources, normally with a `Package.swift` file or
-  an Xcode project; check-golang, check-js, check-kotlin, check-php,
-  check-python and check-rust cover the other languages.
+  Scans a Swift project with dependency-check (CVEs), semgrep (security),
+  SwiftLint (lint and a complexity gate) and swift-format (style). Installs
+  missing tools through Homebrew and ranks every finding with fix guidance. The
+  `fix` mode applies fixes after confirmation.
 license: MIT
 metadata:
   author: KilimcininKorOglu

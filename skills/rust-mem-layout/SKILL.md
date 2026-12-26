@@ -1,11 +1,10 @@
 ---
 name: rust-mem-layout
 description: >
-  Reduces the memory footprint and allocation count of Rust data structures held
-  in bulk (caches, maps, record lists, arenas) or on memory-constrained targets.
-  Scans the crate for the five layout anti-patterns from Cloudflare's 1.1.1.1
-  DNS-cache optimization (growable containers on immutable data, parallel lists,
-  derivable fields, oversized enums, per-record heap boxes) and fixes them.
+  Finds wasted memory in Rust data structures held in bulk (caches, maps, record
+  lists, arenas) or on memory-constrained targets, and on request fixes it:
+  growable containers on immutable data, parallel lists, derivable fields,
+  oversized enums and per-record heap boxes.
 license: MIT
 metadata:
   author: KilimcininKorOglu

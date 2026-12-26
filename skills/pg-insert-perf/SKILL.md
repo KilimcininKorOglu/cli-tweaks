@@ -1,9 +1,9 @@
 ---
 name: pg-insert-perf
 description: >
-  Scans the project for single-row-in-a-loop Postgres inserts, oversized
-  connection pools, and missing batching or COPY; reports the expected gains;
-  on request implements buffered batch inserts or COPY with backpressure.
+  Finds slow Postgres write paths (row-by-row inserts, oversized connection
+  pools, missing batching), estimates the gains, and on request implements
+  buffered batch inserts or COPY.
 license: MIT
 metadata:
   author: KilimcininKorOglu

@@ -1,9 +1,9 @@
 ---
 name: pg-fair-queue
 description: >
-  Audits a Postgres-backed task queue (schema plus pop query) for fairness and
-  O(n) traps where one tenant's backlog starves others, and on request applies a
-  write-time block-ID round-robin design with per-group concurrency limits.
+  Audits a Postgres-backed task queue for slow pop queries and for one tenant's
+  backlog starving the others, and on request applies a round-robin design with
+  per-group concurrency limits.
 license: MIT
 metadata:
   author: KilimcininKorOglu

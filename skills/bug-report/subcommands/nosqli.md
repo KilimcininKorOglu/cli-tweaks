@@ -1,9 +1,7 @@
 ---
 name: nosqli
-description: "Detect NoSQL injection vulnerabilities using a two-phase approach:
-  first find NoSQL query sites (MongoDB operator injection, $where JavaScript
-  execution, Redis EVAL, Elasticsearch query_string), then trace whether
-  user-supplied input reaches those sites."
+description: "Detect NoSQL injection that user input reaches: MongoDB operators, $where
+  JavaScript execution, Redis EVAL and Elasticsearch query_string."
 ---
 
 # NoSQL Injection (NoSQLi) Detection

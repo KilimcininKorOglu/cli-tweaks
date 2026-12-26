@@ -1,19 +1,16 @@
 ---
 name: analytics-kit
 description: >
-  Works with Google Analytics 4 through its two APIs. The admin mode reads and
-  changes the configuration of accounts and properties with the Admin API. The
-  report mode builds reports with the Data API. Each mode enables only its own
-  API in the Cloud project, sets up Application Default Credentials with the
-  right scope, installs the client library for the project language and checks
-  the call: the admin mode against the API version, the report mode against
-  the compatibility of the metrics and dimensions.
+  Works with Google Analytics 4. The `admin` mode reads and changes account and
+  property configuration with the Admin API, and the `report` mode builds
+  reports with the Data API. Enables the API, sets up credentials and installs
+  the client library for the project language.
 license: MIT
 metadata:
   author: KilimcininKorOglu
   version: "1.0.0"
   category: analytics
-argument-hint: "[admin | report] <configuration task | report description>"
+argument-hint: "[admin <configuration task> | report <report description>]"
 disable-model-invocation: true
 ---
 
@@ -21,10 +18,10 @@ disable-model-invocation: true
 
 Two modes, one per API. The first word of the argument selects the mode, and the rest is a short description of the task or the report.
 
-| Mode | API | What it does |
-|------|-----|--------------|
-| `admin` | Admin API | Reads and changes the configuration of Google Analytics 4 accounts and properties: account summaries, properties, data streams, custom dimensions and metrics, key events, Measurement Protocol secrets, data retention and product links. It does not read report data. |
-| `report` | Data API | Reads report data from a property. It does not change the configuration, and it does not cover the tracking code of a site or an app. |
+| Mode     | API       | What it does                                                                                                                                                                                                                                                             |
+|----------|-----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `admin`  | Admin API | Reads and changes the configuration of Google Analytics 4 accounts and properties: account summaries, properties, data streams, custom dimensions and metrics, key events, Measurement Protocol secrets, data retention and product links. It does not read report data. |
+| `report` | Data API  | Reads report data from a property. It does not change the configuration, and it does not cover the tracking code of a site or an app.                                                                                                                                    |
 
 If the first word is neither `admin` nor `report`, ask which mode to run with `AskUserQuestion`. Do not infer it: the `admin` mode can change a live property.
 
@@ -53,15 +50,15 @@ Or, for `report`:
 
 ## 1. Find the project language
 
-| File | Language | Reference |
-|------|----------|-----------|
-| `requirements.txt`, `pyproject.toml` | Python | [references/python.md](references/python.md) |
-| `package.json` | Node.js | [references/nodejs.md](references/nodejs.md) |
-| `go.mod` | Go | [references/go.md](references/go.md) |
-| `pom.xml`, `build.gradle` | Java | [references/java.md](references/java.md) |
-| `composer.json` | PHP | [references/php.md](references/php.md) |
-| `*.csproj` | .NET | [references/dotnet.md](references/dotnet.md) |
-| `Gemfile` | Ruby | [references/ruby.md](references/ruby.md) |
+| File                                 | Language | Reference                                    |
+|--------------------------------------|----------|----------------------------------------------|
+| `requirements.txt`, `pyproject.toml` | Python   | [references/python.md](references/python.md) |
+| `package.json`                       | Node.js  | [references/nodejs.md](references/nodejs.md) |
+| `go.mod`                             | Go       | [references/go.md](references/go.md)         |
+| `pom.xml`, `build.gradle`            | Java     | [references/java.md](references/java.md)     |
+| `composer.json`                      | PHP      | [references/php.md](references/php.md)       |
+| `*.csproj`                           | .NET     | [references/dotnet.md](references/dotnet.md) |
+| `Gemfile`                            | Ruby     | [references/ruby.md](references/ruby.md)     |
 
 When no file decides it, ask the user with `AskUserQuestion`. Read the section of the chosen language file that has the name of the mode (`Admin API` or `Data API`) before you write any code. Do not read the other section.
 
@@ -97,10 +94,10 @@ Never write a key file or a token into the project. Sign in with Application Def
 
 A method accepts one of two OAuth scopes. Take the scope from the method, not from the kind of task:
 
-| Scope | Methods in the Admin API `v1beta` |
-|-------|-----------------------------------|
-| `analytics.readonly` or `analytics.edit` | `get` and `list` methods, `runAccessReport`, `accounts.getDataSharingSettings`, `properties.getDataRetentionSettings` |
-| `analytics.edit` only | Every `create`, `patch`, `delete` and `archive` method, `properties.updateDataRetentionSettings`, `properties.acknowledgeUserDataCollection`, `accounts.provisionAccountTicket` and `accounts.searchChangeHistoryEvents` |
+| Scope                                    | Methods in the Admin API `v1beta`                                                                                                                                                                                        |
+|------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `analytics.readonly` or `analytics.edit` | `get` and `list` methods, `runAccessReport`, `accounts.getDataSharingSettings`, `properties.getDataRetentionSettings`                                                                                                    |
+| `analytics.edit` only                    | Every `create`, `patch`, `delete` and `archive` method, `properties.updateDataRetentionSettings`, `properties.acknowledgeUserDataCollection`, `accounts.provisionAccountTicket` and `accounts.searchChangeHistoryEvents` |
 
 Two methods look like reads and still need `analytics.edit`: `accounts.searchChangeHistoryEvents` and `properties.acknowledgeUserDataCollection`. The access bindings of the Admin API `v1alpha` use the user management scopes `analytics.manage.users.readonly` and `analytics.manage.users`.
 
@@ -183,10 +180,10 @@ A request names a property, the metrics, the dimensions and the date ranges. Eve
 
 Common fields, as examples:
 
-| Kind | Names |
-|------|-------|
-| Dimensions | `city`, `country`, `date`, `deviceCategory`, `eventName`, `pageTitle` |
-| Metrics | `activeUsers`, `eventCount`, `sessions`, `screenPageViews`, `totalRevenue` |
+| Kind       | Names                                                                      |
+|------------|----------------------------------------------------------------------------|
+| Dimensions | `city`, `country`, `date`, `deviceCategory`, `eventName`, `pageTitle`      |
+| Metrics    | `activeUsers`, `eventCount`, `sessions`, `screenPageViews`, `totalRevenue` |
 
 ### 6. Check the fields
 

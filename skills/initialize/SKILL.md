@@ -1,9 +1,9 @@
 ---
 name: initialize
 description: >
-  Analyzes the codebase and creates or updates an AGENTS.md file for AI coding
-  agents. Scans project files, build configs, and existing AI rules to generate
-  comprehensive guidance for all AI agents (Cursor, Codex, Gemini CLI, Copilot).
+  Creates or updates AGENTS.md, the shared instruction file for AI coding
+  agents, from the project files, build configs and existing AI rules. Moves
+  the rules in CLAUDE.md into it and leaves CLAUDE.md as an import.
 license: MIT
 metadata:
   author: KilimcininKorOglu

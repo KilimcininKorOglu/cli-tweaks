@@ -1,17 +1,15 @@
 ---
 name: rust-port-kit
 description: >
-  Ports a legacy C, C++, Fortran, Java, Python or shell program to a safe Rust
-  crate: it captures a measured baseline, writes a blueprint, ports the code
-  behind `#![forbid(unsafe_code)]`, proves output parity against the legacy
-  binary over many seeds, tests optional profile-guided optimization and
-  reports measured results only.
+  Ports a legacy C, C++, Fortran, Java, Python or shell program to a Rust crate
+  without `unsafe` code, proves that its output matches the original over many
+  seeds, and reports measured benchmark results.
 license: MIT
 metadata:
   author: KilimcininKorOglu
   version: "1.0.0"
   category: performance
-argument-hint: "[GitHub URL or local path to port]"
+argument-hint: "<GitHub URL or local path>"
 disable-model-invocation: true
 ---
 

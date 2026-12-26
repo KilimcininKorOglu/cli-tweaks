@@ -1,11 +1,12 @@
 ---
 name: x-post-optimizer
-description: "Writes, reviews and improves X/Twitter posts for reach, plans X posting, and works out why an X account is not growing. Use it for every request that ends in text for X, before the first draft is written: a new tweet, a thread, a release or product announcement, a summary of finished work as a tweet, or a rewrite of a draft. Use it also when the user does not name the skill or the word reach. Triggers: 'tweet yaz', 'tweet metni', 'tweet olarak yaz', 'X için yaz', 'X postu', 'Twitter metni', 'flood yaz', 'duyuru tweeti', 'write a tweet', 'post this on X', 'announce this on Twitter'. Not for reading posts from X, and not for text meant for other places."
+description: "Writes, reviews and improves X/Twitter posts for reach, plans X posting, and works out why an X account is not growing. Use it for every request that ends in text for X, before the first draft is written: a tweet, a thread, an announcement, a summary of finished work, or a rewrite of a draft. Triggers: 'tweet yaz', 'tweet metni', 'X için yaz', 'X postu', 'flood yaz', 'duyuru tweeti', 'write a tweet', 'post this on X'. Not for reading posts from X or for text meant for other places."
 license: MIT
 metadata:
   author: KilimcininKorOglu
   version: "1.0.0"
   category: writing
+argument-hint: "[draft, topic or account question]"
 ---
 
 # X Post Optimizer

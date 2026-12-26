@@ -1,9 +1,8 @@
 ---
 name: crypto
-description: "Detect cryptography weakness vulnerabilities using a two-phase approach:
-  first find crypto usage sites (hashing, encryption, PRNG, TLS config), then
-  verify whether weak algorithms, insecure modes, or poor key management are
-  used."
+description: "Detect cryptography weaknesses in hashing, encryption, random number
+  generation and TLS configuration: weak algorithms, insecure modes and poor
+  key management."
 ---
 
 # Cryptography Weakness Detection
