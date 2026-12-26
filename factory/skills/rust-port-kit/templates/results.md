@@ -11,9 +11,9 @@ Every value below comes from a command that ran. Write "not measured" for anythi
 
 | Check                | Command                                                        | Result |
 |----------------------|----------------------------------------------------------------|--------|
-| Tests                | `cargo test --all-targets`                                     |        |
-| Doc tests            | `cargo test --doc`                                             |        |
-| Clippy               | `cargo clippy --all-targets -- -D warnings`                    |        |
+| Tests                | `cargo gc test --all-targets`                                  |        |
+| Doc tests            | `cargo gc test --doc`                                          |        |
+| Clippy               | `cargo gc clippy --all-targets -- -D warnings`                 |        |
 | `unsafe` in own code | `#![forbid(unsafe_code)]` at the crate roots                   |        |
 | Parity               | seeds tested, seeds identical, largest absolute error, epsilon |        |
 

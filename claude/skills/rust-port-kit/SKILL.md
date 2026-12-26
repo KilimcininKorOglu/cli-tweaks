@@ -44,9 +44,9 @@ Cloned code must not run before the user agrees. Ask with `AskUserQuestion` and 
 2. Choose a workload and a list of deterministic seeds or inputs. Store each reference output as a file in `baseline/golden/`.
 3. Measure wall-clock time and peak memory. Run each measurement five times and keep every result.
 
-| System | Command | Peak memory field |
-|--------|---------|-------------------|
-| macOS | `/usr/bin/time -l <command>` | `maximum resident set size`, in bytes |
+| System              | Command                      | Peak memory field                         |
+|---------------------|------------------------------|-------------------------------------------|
+| macOS               | `/usr/bin/time -l <command>` | `maximum resident set size`, in bytes     |
 | Linux with GNU time | `/usr/bin/time -v <command>` | `Maximum resident set size`, in kilobytes |
 
 `/usr/bin/time` on macOS prints hundredths of a second. Pick a workload that runs for at least one second, or the timer resolution hides the differences.
@@ -61,6 +61,15 @@ The mapping table in the blueprint names, for each legacy file and symbol, the R
 
 ## 4. Port the code
 
+Before the first Cargo command, check whether `cargo gc` and `mbx` are installed:
+
+```bash
+command -v cargo-gc || echo "NO cargo-gc"; command -v mbx || echo "NO mbx"; command -v cargo
+```
+
+- `cargo-gc` found: run the commands of this skill, its references and its templates as written. `NO cargo-gc`: leave out the word `gc` in every command (`cargo gc test` becomes `cargo test`), because `cargo gc` then fails with `no such command`. Write the commands in the results report as they ran.
+- `mbx` found: the last line must print the `mbx` shim (a path that ends in `mbx/bin/cargo`). If it prints another `cargo`, put the directory of the shim first on `PATH`, or the build goes past `mbx`. `NO mbx`: nothing to do.
+
 1. Create a library crate with a thin `main.rs`. Put `#![forbid(unsafe_code)]` at the top of `lib.rs` and `main.rs`. The attribute covers this crate only. A dependency can still contain `unsafe`.
 2. Port modules in dependency order. Replace raw pointers, manual allocation and mutable globals with owned types, slices and explicit state passed as arguments.
 3. Return errors as `Result` and propagate them with `?`. Use `unwrap` and `expect` only in tests. A failed argument parse exits with a clear message and a non-zero code.
@@ -70,9 +79,9 @@ The mapping table in the blueprint names, for each legacy file and symbol, the R
 ## 5. Verify with tests and clippy
 
 ```bash
-cargo test --all-targets
-cargo test --doc
-cargo clippy --all-targets -- -D warnings
+cargo gc test --all-targets
+cargo gc test --doc
+cargo gc clippy --all-targets -- -D warnings
 ```
 
 Take every expected value in a test from a named source. For a port, the source is the output of the legacy binary. Never copy an expected value from the Rust output.
@@ -91,11 +100,11 @@ Compare exact text first. When a seed differs, compute the absolute error. Accep
 
 Measure these stages on the same workload as the baseline:
 
-| Stage | Build |
-|-------|-------|
-| `legacy` | The legacy binary from step 2 |
-| `safe_rust` | `cargo build --release` of the port |
-| `pgo` | The profile-guided build from [references/pgo.md](references/pgo.md) |
+| Stage       | Build                                                                |
+|-------------|----------------------------------------------------------------------|
+| `legacy`    | The legacy binary from step 2                                        |
+| `safe_rust` | `cargo gc build --release` of the port                               |
+| `pgo`       | The profile-guided build from [references/pgo.md](references/pgo.md) |
 
 Run parity and the tests again on the final binary. Keep the profile-guided build only if it is faster than `safe_rust` in the same measurement. When it is not faster, record that result and ship `safe_rust`.
 
@@ -109,4 +118,4 @@ Fill in [templates/results.md](templates/results.md). Report:
 4. The latent bugs found in the legacy code.
 5. What was not measured, such as coverage, other platforms or other inputs.
 
-Delete the build outputs that the task produced, such as `target/` and the profile data, after the report is written.
+After the report is written, delete the profile data that the task produced. Keep `target/`: `cargo gc` already removes the artifacts that no recent build used.

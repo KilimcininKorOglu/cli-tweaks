@@ -33,11 +33,13 @@ codegen-units = 1
 
 ## Steps
 
+Use `cargo gc` only if the check in step 4 of the skill found `cargo-gc`. Otherwise leave out the word `gc`.
+
 1. Build the instrumented binary. Use an absolute path for the profile directory:
 
    ```bash
    rm -rf "$PWD/pgo-data"
-   RUSTFLAGS="-Cprofile-generate=$PWD/pgo-data" cargo build --release
+   RUSTFLAGS="-Cprofile-generate=$PWD/pgo-data" cargo gc build --release
    ```
 
 2. Run the instrumented binary on three to five representative inputs. Do not benchmark this binary. It is slower than a normal build.
@@ -55,14 +57,14 @@ codegen-units = 1
 4. Build with the merged profile:
 
    ```bash
-   RUSTFLAGS="-Cprofile-use=$PWD/pgo-data/merged.profdata" cargo build --release
+   RUSTFLAGS="-Cprofile-use=$PWD/pgo-data/merged.profdata" cargo gc build --release
    cp target/release/sim ../sim_pgo
    ```
 
 5. Build the plain release binary again and copy it next to the first one. A change of `RUSTFLAGS` rebuilds the crate, so copy each binary right after its build:
 
    ```bash
-   RUSTFLAGS="" cargo build --release
+   RUSTFLAGS="" cargo gc build --release
    cp target/release/sim ../sim_plain
    ```
 
