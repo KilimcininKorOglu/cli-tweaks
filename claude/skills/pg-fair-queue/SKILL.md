@@ -63,18 +63,18 @@ Constraints:
 
 Read the schema and the pop query. Check:
 
-| Check                                                        | Finding if present                                   |
-|--------------------------------------------------------------|------------------------------------------------------|
-| Single global `ORDER BY id/created_at` with no group notion  | No fairness; one tenant can starve all others        |
-| `row_number() OVER (PARTITION BY ...)` in pop path           | O(queued rows) per pop; worker stall above ~25k rows |
-| Window function + `FOR UPDATE` split across CTEs             | Concurrent workers pop 0 rows (locked rows pre-selected) |
-| `ORDER BY random()`                                          | Non-deterministic; no ordering guarantees            |
-| No `FOR UPDATE SKIP LOCKED`                                  | Duplicate dispatch under concurrent workers          |
-| Workers start simultaneously with fixed poll interval        | Thundering herd on the pop query                     |
-| No upper bound on QUEUED rows                                | Unrecoverable degradation under backlog              |
-| Per-group concurrency enforced in application memory         | Not consistent across workers; races                 |
+| Check                                                                                   | Finding if present                                           |
+|-----------------------------------------------------------------------------------------|--------------------------------------------------------------|
+| Single global `ORDER BY id/created_at` with no group notion                             | No fairness; one tenant can starve all others                |
+| `row_number() OVER (PARTITION BY ...)` in pop path                                      | O(queued rows) per pop; worker stall above ~25k rows         |
+| Window function + `FOR UPDATE` split across CTEs                                        | Concurrent workers pop 0 rows (locked rows pre-selected)     |
+| `ORDER BY random()`                                                                     | Non-deterministic; no ordering guarantees                    |
+| No `FOR UPDATE SKIP LOCKED`                                                             | Duplicate dispatch under concurrent workers                  |
+| Workers start simultaneously with fixed poll interval                                   | Thundering herd on the pop query                             |
+| No upper bound on QUEUED rows                                                           | Unrecoverable degradation under backlog                      |
+| Per-group concurrency enforced in application memory                                    | Not consistent across workers; races                         |
 | Watermark/pointer maintained by `... WHERE status <> 'QUEUED' ORDER BY id DESC LIMIT 1` | O(queued) per pop; scans every queued row above the frontier |
-| Pop query lacks index on `(status, id)` or partial index     | Seq scan under load                                  |
+| Pop query lacks index on `(status, id)` or partial index                                | Seq scan under load                                          |
 
 Report each finding with the `EXPLAIN ANALYZE` of the current pop query at a representative backlog (seed 25k and 1M rows if a test DB is available). Then recommend: block-ID design (strict fairness), or `OVERFLOW` gate + simpler queue (approximate fairness, higher write rate).
 
@@ -169,7 +169,7 @@ SET max_assigned_block = GREATEST(max_assigned_block, $1::bigint / 1048576);
 
 Pop takes the lowest `QUEUED` ids, so `max(id)` of the popped rows is the new frontier. This is O(popped) and keeps the pop transaction constant-time.
 
-NEVER advance the pointer with `SELECT ... WHERE status <> 'QUEUED' ORDER BY id DESC LIMIT 1`. Under a backlog the highest ids are all `QUEUED` future blocks, so that scan skips every queued row above the frontier: O(queued) per pop, the exact trap this design exists to avoid.
+Never advance the pointer with `SELECT ... WHERE status <> 'QUEUED' ORDER BY id DESC LIMIT 1`. Under a backlog the highest ids are all `QUEUED` future blocks, so that scan skips every queued row above the frontier: O(queued) per pop, the exact trap this design exists to avoid.
 
 Without this advance, idle groups keep landing in old blocks and fairness degrades.
 
@@ -194,13 +194,13 @@ Without this advance, idle groups keep landing in old blocks and fairness degrad
 ## Rules
 
 - **Default to `scan`.** Fix is a migration with an ID-scheme change; require explicit `fix`.
-- NEVER use window functions in the pop path. Rank at write time, not read time.
-- ALWAYS use `FOR UPDATE SKIP LOCKED` on the *same* SELECT that filters and orders. Never pre-select in a CTE then lock in a second one.
-- ALWAYS update `task_ptrs` in the pop transaction; it is what keeps the round-robin honest.
-- ALWAYS advance `max_assigned_block` from the `max(id)` of the popped rows, never by scanning `status <> 'QUEUED' ORDER BY id DESC`; the scan is O(queued) per pop.
-- ALWAYS define `BLOCK_LEN` once and assert `count(task_groups) < BLOCK_LEN` in a health check.
-- ALWAYS serialize new-group creation (advisory lock) to avoid `gid` collisions.
-- ALWAYS bound `QUEUED` with an overflow status. This is independent of the fairness design and prevents unrecoverable states.
+- Never use window functions in the pop path. Rank at write time, not read time.
+- Always use `FOR UPDATE SKIP LOCKED` on the *same* SELECT that filters and orders. Never pre-select in a CTE then lock in a second one.
+- Always update `task_ptrs` in the pop transaction; it is what keeps the round-robin honest.
+- Always advance `max_assigned_block` from the `max(id)` of the popped rows, never by scanning `status <> 'QUEUED' ORDER BY id DESC`; the scan is O(queued) per pop.
+- Always define `BLOCK_LEN` once and assert `count(task_groups) < BLOCK_LEN` in a health check.
+- Always serialize new-group creation (advisory lock) to avoid `gid` collisions.
+- Always bound `QUEUED` with an overflow status. This is independent of the fairness design and prevents unrecoverable states.
 - Use a partial index `(id) WHERE status='QUEUED'`; the pop query must be an index scan.
 - Do not add `created_at` to `ORDER BY`; the block-ID already encodes arrival order within a group.
 - If strict determinism is not required and write throughput is, prefer approximate fairness (overflow gate + shuffle sharding) over this design; note the tradeoff in the scan report.
