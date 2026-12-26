@@ -29,12 +29,12 @@ Keep hot payloads inline in Postgres, move cold ones to object storage, and do t
 
 ## Why This Exists
 
-| Symptom                                                 | Cause                                                            |
-|---------------------------------------------------------|------------------------------------------------------------------|
-| Payload columns are 50–90% of disk                      | `jsonb`/`bytea` > 2 KB goes to TOAST; TOAST rows never leave     |
+| Symptom                                                                              | Cause                                                                                        |
+|--------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
+| Payload columns are 50–90% of disk                                                   | `jsonb`/`bytea` > 2 KB goes to TOAST; TOAST rows never leave                                 |
 | `autovacuum: VACUUM pg_toast.pg_toast_NNN (to prevent wraparound)` running for hours | TOAST tables are expensive to traverse; high-churn workloads generate huge dead-tuple volume |
-| Disk fills; resizing local NVMe = provision a new DB     | No elastic disk; large WAL makes provisioning slow                |
-| Backups bloated with data nobody reads                   | Access follows a power law: > 1 day old ≈ never read             |
+| Disk fills; resizing local NVMe = provision a new DB                                 | No elastic disk; large WAL makes provisioning slow                                           |
+| Backups bloated with data nobody reads                                               | Access follows a power law: > 1 day old ≈ never read                                         |
 
 The naive fix (a job that `UPDATE`s each row to point at S3) is worse: every row becomes a dead tuple, autovacuum reclaims the whole partition, and one S3 PUT per row costs real money ($0.005 / 1000 PUTs; at 10^8 rows/day that is thousands of dollars per day).
 
@@ -268,15 +268,15 @@ psql -c "SELECT count(*), location FROM payloads_2026_03_04 GROUP BY 2"
 ## Rules
 
 - **Default to `scan`.** Fix is a storage-architecture change with an external dependency.
-- NEVER offload by `UPDATE`-ing rows in place. Rewrite into a copy and swap the partition; `DROP` is free, `UPDATE` is dead tuples.
-- NEVER upload one object per row. Pack, compress per payload, address by `key:offset:length`.
-- ALWAYS create the copy with a CHECK matching the partition bound so `ATTACH` skips validation and the swap is instant.
-- ALWAYS mirror live writes into the copy with a trigger for the duration of the job.
-- ALWAYS insert into the copy with `ON CONFLICT (id, inserted_at) DO NOTHING`; the trigger may have inserted a live row first, and a plain insert would fail on the primary key.
+- Never offload by `UPDATE`-ing rows in place. Rewrite into a copy and swap the partition; `DROP` is free, `UPDATE` is dead tuples.
+- Never upload one object per row. Pack, compress per payload, address by `key:offset:length`.
+- Always create the copy with a CHECK matching the partition bound so `ATTACH` skips validation and the swap is instant.
+- Always mirror live writes into the copy with a trigger for the duration of the job.
+- Always insert into the copy with `ON CONFLICT (id, inserted_at) DO NOTHING`; the trigger may have inserted a live row first, and a plain insert would fail on the primary key.
 - ONLY offload a partition that is immutable during the run (append-only). A concurrent `DELETE` of a not-yet-copied row survives the swap; do not run against a partition that still takes deletes.
-- ALWAYS enforce `INLINE`/`EXTERNAL` exclusivity with a CHECK so the read path never has to guess.
-- ALWAYS paginate by the full primary key (keyset), never `OFFSET`; persist progress so the job resumes.
-- ALWAYS take `ACCESS EXCLUSIVE` on the parent only for the swap transaction; keep it to DDL, no data movement inside the lock.
+- Always enforce `INLINE`/`EXTERNAL` exclusivity with a CHECK so the read path never has to guess.
+- Always paginate by the full primary key (keyset), never `OFFSET`; persist progress so the job resumes.
+- Always take `ACCESS EXCLUSIVE` on the parent only for the swap transaction; keep it to DDL, no data movement inside the lock.
 - Compress per payload, not per object; range reads must be independently decompressible.
 - Rewrite updates inline; do not try to patch bytes in S3. Let lifecycle policies handle deletes.
 - Pick the cutoff from measured access age (default 24 h), not by feel. If reads are not age-skewed, do not apply this; tune `toast.autovacuum_*` instead.
