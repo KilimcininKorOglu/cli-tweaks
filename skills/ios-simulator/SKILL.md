@@ -185,6 +185,6 @@ node scripts/simctlDelete.js --udid $DEVICE_ID --yes
 
 **Accessibility-first:** Built on iOS accessibility APIs. More reliable than pixel coordinates and better for all users.
 
-**Zero configuration:** Works immediately on any macOS with Xcode installed.
+**Zero configuration:** Works immediately on any macOS with Xcode installed. A build stores the last used simulator in `.ios-simulator/config.json` of the project, and git ignores that directory.
 
 **Structured output:** JSON and formatted text, not raw logs. Easy to parse in CI/CD.
