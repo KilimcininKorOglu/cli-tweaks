@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Claude Code için 42 skill: planlama, kod kontrolü, performans, web, mobil, CI ve daha fazlası.
+Claude Code için 41 skill: planlama, kod kontrolü, performans, web, mobil, CI ve daha fazlası.
 
 ## Kurulum
 
@@ -46,13 +46,12 @@ cp -r cli-tweaks/skills/bug-report ~/.claude/skills/
 
 ### Planlama
 
-| Skill               | Ne yapar                                                               |
-|---------------------|------------------------------------------------------------------------|
-| `task-plan`         | PRD'yi özelliklere ayırır ve adım adım uygular                         |
-| `project-architect` | Koddan önce şartname, plan, görev listesi ve marka dokümanlarını yazar |
-| `goal-prep`         | Serbest bir isteği doğrulanabilir bir `/goal` koşuluna çevirir         |
-| `handoff`           | Yeni bir oturumun işe devam edebilmesi için devir metni yazar          |
-| `initialize`        | Kod tabanını tarar ve `AGENTS.md` yazar                                |
+| Skill        | Ne yapar                                                       |
+|--------------|----------------------------------------------------------------|
+| `task-plan`  | PRD'yi özelliklere ayırır ve adım adım uygular                 |
+| `goal-prep`  | Serbest bir isteği doğrulanabilir bir `/goal` koşuluna çevirir |
+| `handoff`    | Yeni bir oturumun işe devam edebilmesi için devir metni yazar  |
+| `initialize` | Kod tabanını tarar ve `AGENTS.md` yazar                        |
 
 ### Kod kontrolü
 
@@ -140,4 +139,4 @@ Alt komut yazmazsanız `bug-report` genel hata analizi yapar. Belirli bir konuyu
 
 ## Lisans
 
-MIT. `project-architect` skill'i [ersinkoc/project-architect](https://github.com/ersinkoc/project-architect) projesinden gelir ve kendi MIT lisansını `skills/project-architect/LICENSE.txt` dosyasında taşır.
+MIT

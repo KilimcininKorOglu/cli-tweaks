@@ -2,7 +2,7 @@
 
 [Türkçe](README.tr.md)
 
-42 skills for Claude Code: planning, code checks, performance, web, mobile, CI and more.
+41 skills for Claude Code: planning, code checks, performance, web, mobile, CI and more.
 
 ## Installation
 
@@ -46,13 +46,12 @@ Do not combine both methods, because each copied skill then loads twice.
 
 ### Planning
 
-| Skill               | What it does                                                       |
-|---------------------|--------------------------------------------------------------------|
-| `task-plan`         | Splits a PRD into features and implements them step by step        |
-| `project-architect` | Writes the specification, plan, tasks and branding before any code |
-| `goal-prep`         | Turns a free-form request into a verifiable `/goal` condition      |
-| `handoff`           | Writes a handoff text so a new session can continue the work       |
-| `initialize`        | Scans the codebase and writes `AGENTS.md`                          |
+| Skill        | What it does                                                  |
+|--------------|---------------------------------------------------------------|
+| `task-plan`  | Splits a PRD into features and implements them step by step   |
+| `goal-prep`  | Turns a free-form request into a verifiable `/goal` condition |
+| `handoff`    | Writes a handoff text so a new session can continue the work  |
+| `initialize` | Scans the codebase and writes `AGENTS.md`                     |
 
 ### Code checks
 
@@ -140,4 +139,4 @@ Without a subcommand, `bug-report` runs a general bug analysis. Add a subcommand
 
 ## License
 
-MIT. The `project-architect` skill comes from [ersinkoc/project-architect](https://github.com/ersinkoc/project-architect) and keeps its own MIT license in `skills/project-architect/LICENSE.txt`.
+MIT
