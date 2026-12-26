@@ -283,13 +283,15 @@ rootProject {
 ```
 
 Then run it from the Gradle root, in the background, with its output in the run
-directory:
+directory. `references/classify_depcheck.py` is relative to the directory that
+holds this `SKILL.md`, not to the Gradle root, so write its absolute path in the
+command:
 
 ```bash
 export CHECK_KOTLIN_OUT="$RUNDIR/depcheck" CHECK_KOTLIN_DC_DATA="$(brew --prefix)/var/dependencycheck"
 ./gradlew --no-daemon -I "$RUNDIR/depcheck.init.gradle" dependencyCheckAggregate > "$RUNDIR/depcheck.log" 2>&1
 echo "depcheck exit: $?"
-python3 -I ${CLAUDE_SKILL_DIR}/references/classify_depcheck.py \
+python3 -I references/classify_depcheck.py \
   "$RUNDIR/depcheck/dependency-check-report.json" > "$RUNDIR/depcheck-grouped.txt"
 ```
 

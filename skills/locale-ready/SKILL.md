@@ -19,11 +19,11 @@ argument-hint: "[scan | fix] [path]"
 
 Makes a project ready for more than one language, and checks that the languages it already has stay in step. `scan` is the default mode and changes nothing. `fix` moves hardcoded text into translation keys and repairs locale files. The optional path defaults to the current directory.
 
-| Term | Meaning |
-|------|---------|
-| i18n | Preparing the code so text, dates, numbers and layout can change per language |
-| L10n | The translations and the regional data for one locale |
-| Locale | A BCP 47 tag: language, with an optional script and region (`en`, `tr-TR`, `zh-Hans-CN`) |
+| Term          | Meaning                                                                                                        |
+|---------------|----------------------------------------------------------------------------------------------------------------|
+| i18n          | Preparing the code so text, dates, numbers and layout can change per language                                  |
+| L10n          | The translations and the regional data for one locale                                                          |
+| Locale        | A BCP 47 tag: language, with an optional script and region (`en`, `tr-TR`, `zh-Hans-CN`)                       |
 | Base language | The language every other language is compared with. The scanner uses `en`, or the language named with `--base` |
 
 Rules for this skill:
@@ -41,18 +41,20 @@ Rules for this skill:
 
 ## Phase 2: Scan
 
+The script path is relative to the directory that holds this `SKILL.md`, not to the current directory. Run the script with its absolute path.
+
 ```bash
-python3 ${CLAUDE_SKILL_DIR}/scripts/locale-ready.scan.py <path> [--base <lang>] [--max-text <n>]
+python3 scripts/locale-ready.scan.py <path> [--base <lang>] [--max-text <n>]
 ```
 
 Exit code `0` means no findings, `1` means findings, `2` means a file could not be read or the path is wrong. The first output line states how many locale files and UI source files were checked. Copy that line into the report.
 
 The scanner reports three groups:
 
-| Group | What it holds |
-|-------|---------------|
-| READ ERRORS | A locale file that is not valid JSON or is not an object, or a source file that is not UTF-8. Fix these first, because the files are skipped |
-| LOCALE FILES | Per language and namespace: files missing, keys missing, keys not in the base, keys whose placeholders differ from the base, keys that are empty |
+| Group             | What it holds                                                                                                                                                       |
+|-------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| READ ERRORS       | A locale file that is not valid JSON or is not an object, or a source file that is not UTF-8. Fix these first, because the files are skipped                        |
+| LOCALE FILES      | Per language and namespace: files missing, keys missing, keys not in the base, keys whose placeholders differ from the base, keys that are empty                    |
 | HARDCODED UI TEXT | Candidates only: text between tags and in `title`, `placeholder`, `alt`, `aria-label` and `label` attributes of `.tsx`, `.jsx`, `.vue`, `.svelte` and `.html` files |
 
 Read the text candidates yourself and sort each one. Translate visible text. Leave out a brand name, a code sample, and text that is only a symbol. The scanner skips test and story files, and it skips `node_modules`, `dist`, `build` and similar directories.

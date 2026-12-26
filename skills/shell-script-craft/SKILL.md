@@ -39,36 +39,36 @@ These rules apply to templates and to scripts you write from scratch.
 
 ## Templates
 
-Each template is one self-contained file. Copy the file out and edit the copy. Templates never source another file. In this skill the directory is `${CLAUDE_SKILL_DIR}/templates/`.
+Each template is one self-contained file. Copy the file out and edit the copy. Templates never source another file. The files are in `templates/`, relative to the directory that holds this `SKILL.md`, not to the current directory. Use the absolute path when you copy one.
 
-| Template | What it does | Changes the system |
-|----------|--------------|--------------------|
-| `backup-dir.sh` | Timestamped tar.gz of a directory | writes one archive |
-| `backup-rsync.sh` | Copy a directory to a remote server over SSH | writes on the remote |
-| `backup-rotate.sh` | Keep the newest N files of a backup directory | deletes with `--apply` |
-| `backup-mysql.sh` | Gzip dump of one MySQL or MariaDB database, credentials from an option file | writes one file |
-| `monitor-cpu.sh` | CPU usage from `/proc/stat`, exit 1 above a threshold | no |
-| `monitor-disk.sh` | Disk usage of the file system that holds a path, exit 1 above a threshold | no |
-| `log-cpu.sh` | Append a timestamped CPU usage line to a log | appends to a log |
-| `health-check.sh` | Uptime, load, memory, disk and top processes in one report | writes one report |
-| `user-create.sh` | Create a local user | creates with `--apply` |
-| `password-expiry.sh` | Password expiry date of every login user | writes one report |
-| `password-gen.sh` | Random password from openssl | no |
-| `file-crypt.sh` | Encrypt or decrypt a file with AES-256-CBC | writes one file |
-| `log-errors.sh` | Copy error, fail and critical lines from a log | writes one report |
-| `log-web.sh` | Top clients, top paths and status codes of an access log | no |
-| `net-check.sh` | Ping hosts, exit 1 when one is down | no |
-| `uptime-check.sh` | Request URLs, exit 1 when one fails | optional log |
-| `net-iface.sh` | Addresses and routes of one interface | no |
-| `pkg-install.sh` | Install the missing packages on a Debian-based system | installs with `--apply` |
-| `cron-add.sh` | Add one crontab line, never twice | edits crontab with `--apply` |
-| `service-restart.sh` | Restart or start a systemd unit and check it is active | restarts with `--apply` |
-| `sync-dir.sh` | rsync one directory into another, `--delete` only on request | copies with `--apply` |
-| `cleanup-old.sh` | Delete files older than N days, system directories refused | deletes with `--apply` |
-| `dir-size.sh` | Largest entries under a directory, hidden ones included | no |
-| `sysinfo.sh` | Host, kernel, CPU, memory, disk, network and login report | writes one report |
-| `git-update.sh` | Fast-forward the current branch of several repositories | updates the work tree |
-| `remote-exec.sh` | Run a local script on a remote host over SSH | runs on the remote |
+| Template             | What it does                                                                | Changes the system           |
+|----------------------|-----------------------------------------------------------------------------|------------------------------|
+| `backup-dir.sh`      | Timestamped tar.gz of a directory                                           | writes one archive           |
+| `backup-rsync.sh`    | Copy a directory to a remote server over SSH                                | writes on the remote         |
+| `backup-rotate.sh`   | Keep the newest N files of a backup directory                               | deletes with `--apply`       |
+| `backup-mysql.sh`    | Gzip dump of one MySQL or MariaDB database, credentials from an option file | writes one file              |
+| `monitor-cpu.sh`     | CPU usage from `/proc/stat`, exit 1 above a threshold                       | no                           |
+| `monitor-disk.sh`    | Disk usage of the file system that holds a path, exit 1 above a threshold   | no                           |
+| `log-cpu.sh`         | Append a timestamped CPU usage line to a log                                | appends to a log             |
+| `health-check.sh`    | Uptime, load, memory, disk and top processes in one report                  | writes one report            |
+| `user-create.sh`     | Create a local user                                                         | creates with `--apply`       |
+| `password-expiry.sh` | Password expiry date of every login user                                    | writes one report            |
+| `password-gen.sh`    | Random password from openssl                                                | no                           |
+| `file-crypt.sh`      | Encrypt or decrypt a file with AES-256-CBC                                  | writes one file              |
+| `log-errors.sh`      | Copy error, fail and critical lines from a log                              | writes one report            |
+| `log-web.sh`         | Top clients, top paths and status codes of an access log                    | no                           |
+| `net-check.sh`       | Ping hosts, exit 1 when one is down                                         | no                           |
+| `uptime-check.sh`    | Request URLs, exit 1 when one fails                                         | optional log                 |
+| `net-iface.sh`       | Addresses and routes of one interface                                       | no                           |
+| `pkg-install.sh`     | Install the missing packages on a Debian-based system                       | installs with `--apply`      |
+| `cron-add.sh`        | Add one crontab line, never twice                                           | edits crontab with `--apply` |
+| `service-restart.sh` | Restart or start a systemd unit and check it is active                      | restarts with `--apply`      |
+| `sync-dir.sh`        | rsync one directory into another, `--delete` only on request                | copies with `--apply`        |
+| `cleanup-old.sh`     | Delete files older than N days, system directories refused                  | deletes with `--apply`       |
+| `dir-size.sh`        | Largest entries under a directory, hidden ones included                     | no                           |
+| `sysinfo.sh`         | Host, kernel, CPU, memory, disk, network and login report                   | writes one report            |
+| `git-update.sh`      | Fast-forward the current branch of several repositories                     | updates the work tree        |
+| `remote-exec.sh`     | Run a local script on a remote host over SSH                                | runs on the remote           |
 
 The templates use `grep`, `awk`, `find` and `sort` on purpose. Those tools exist on every Linux host, so do not replace them with tools that may be missing.
 
