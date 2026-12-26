@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Claude Code, OpenAI Codex ve Google Antigravity için 41 skill: planlama, kod kontrolü, performans, web, mobil, CI ve daha fazlası.
+Claude Code, OpenAI Codex, OpenCode ve Google Antigravity için 41 skill: planlama, kod kontrolü, performans, web, mobil, CI ve daha fazlası.
 
 ## Claude Code
 
@@ -54,6 +54,18 @@ codex plugin add cli-tweaks@cli-tweaks
 Yeni bir oturum başlatın ve skill'i `$` işareti ve plugin ön ekiyle çağırın, örneğin `$cli-tweaks:bug-report`.
 
 Güncellemek için `codex plugin marketplace upgrade cli-tweaks` komutunu çalıştırın. Plugin'i kaldırmak için `codex plugin remove cli-tweaks@cli-tweaks` komutunu çalıştırın.
+
+## OpenCode
+
+Terminalde şu komutu çalıştırın:
+
+```bash
+opencode plugin add 'github:KilimcininKorOglu/cli-tweaks#opencode'
+```
+
+Ardından skill'i `@` işareti ve plugin ön ekiyle çağırın, örneğin `@cli-tweaks:bug-report`.
+
+OpenCode plugin'i her açılışta ve 24 saatte bir kendisi günceller. Hemen güncellemek için `opencode plugin update` komutunu çalıştırın. Plugin'i kaldırmak için `opencode plugin remove 'github:KilimcininKorOglu/cli-tweaks#opencode'` komutunu çalıştırın.
 
 ## Antigravity
 
