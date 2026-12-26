@@ -198,6 +198,10 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+      # Covers a crash recovery that replays the WAL up to max_wal_size.
+      start_period: 300s
+    # The shutdown checkpoint needs longer than the 10 s default before SIGKILL.
+    stop_grace_period: 120s
 
 networks:
   frontend:
