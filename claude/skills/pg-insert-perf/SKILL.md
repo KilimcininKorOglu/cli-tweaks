@@ -186,10 +186,10 @@ for _, b := range buffers { // len(buffers) ≤ pool MaxConns
     g.Go(func() error { return b.Run(gctx) })
 }
 // Pass gctx to Add: a failed buffer cancels it, so no producer blocks on a dead buffer.
-err := g.Wait() // the first write error, with the number of rows that were not written
+err := g.Wait() // the first write error, with the row count of the batch that failed
 ```
 
-Route rows to buffers by hash or round-robin. Keep `numBuffers × 1 ≤ MaxConns` so flushes never wait on the pool.
+Route rows to buffers by hash or round-robin. Keep `len(buffers) ≤ MaxConns` so flushes never wait on the pool.
 
 #### 3.3 Pool sizing
 
