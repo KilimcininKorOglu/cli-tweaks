@@ -135,6 +135,18 @@ Verify this is a Rust project and the tools are available.
    cargo --version && rustc --version
    ```
 
+   Then check whether `cargo gc` and `mbx` are installed, before any command
+   that compiles:
+   ```bash
+   command -v cargo-gc || echo "NO cargo-gc"; command -v mbx || echo "NO mbx"; command -v cargo
+   ```
+   - `cargo-gc` found: run the commands of this skill as written. `NO cargo-gc`:
+     leave out the word `gc` in every command (`cargo gc clippy` becomes
+     `cargo clippy`), because `cargo gc` then fails with `no such command`.
+   - `mbx` found: the last line must print the `mbx` shim (a path that ends in
+     `mbx/bin/cargo`). If it prints another `cargo`, put the directory of the
+     shim first on `PATH`, or the build goes past `mbx`. `NO mbx`: nothing to do.
+
 4. Inventory EVERY declared Rust version and compare them. Drift between these is
    itself a finding. This scans whatever exists without depending on shell glob
    expansion (unmatched globs abort the command under zsh):
@@ -192,8 +204,8 @@ cargo deny check ; echo "cargo-deny exit: $?"          # advisories + bans + lic
 cargo deny --format json check > "$RUNDIR/cargo-deny.json" 2>&1
 
 # --- Code quality ---
-cargo clippy --workspace --all-targets --all-features -- -D warnings ; echo "clippy exit: $?"
-cargo clippy --workspace --all-targets --all-features --message-format=json \
+cargo gc clippy --workspace --all-targets --all-features -- -D warnings ; echo "clippy exit: $?"
+cargo gc clippy --workspace --all-targets --all-features --message-format=json \
   > "$RUNDIR/clippy.json" 2>/dev/null
 
 # Edition check without touching files: `cargo fix` has no --dry-run and always
@@ -201,7 +213,7 @@ cargo clippy --workspace --all-targets --all-features --message-format=json \
 # when it is older than the newest stable edition (2024), emit that edition's
 # migration lints as warnings. Each warning is one edition suggestion.
 rg -n '^edition' -g 'Cargo.toml' .
-RUSTFLAGS="-W rust-2024-compatibility" cargo check --workspace --all-targets \
+RUSTFLAGS="-W rust-2024-compatibility" cargo gc check --workspace --all-targets \
   --message-format=short 2>&1 | tee "$RUNDIR/edition.txt"
 echo "edition check exit: ${pipestatus[1]}"
 
@@ -231,7 +243,7 @@ and the authoritative result:
 FLOOR=$(rg -m1 '^channel' rust-toolchain.toml 2>/dev/null | cut -d'"' -f2)
 FLOOR=${FLOOR:-$(rg -m1 '^rust-version' Cargo.toml | cut -d'"' -f2)}
 rustup toolchain install "$FLOOR" --component clippy
-cargo "+$FLOOR" clippy --workspace --all-targets --all-features -- -D warnings
+cargo "+$FLOOR" gc clippy --workspace --all-targets --all-features -- -D warnings
 ```
 Report the floor-pinned result as the real one; a green scan on a newer local
 toolchain does NOT clear what CI builds.
@@ -399,8 +411,8 @@ reports nothing.
 ### Edition suggestions
 Apply ONLY when behavior-preserving and the user wants the migration:
 ```bash
-cargo fix --edition --workspace          # then bump edition in Cargo.toml
-cargo fix --edition-idioms --workspace   # optional idiom pass, review each hunk
+cargo gc fix --edition --workspace          # then bump edition in Cargo.toml
+cargo gc fix --edition-idioms --workspace   # optional idiom pass, review each hunk
 ```
 These are optional; skip if they conflict with the project's MSRV. An edition
 bump raises the minimum compiler, so confirm the MSRV can move first.
@@ -412,10 +424,10 @@ produces). Either way, prove the fix pinned to the **exact floor**, which is wha
 CI/release build:
 ```bash
 rustup toolchain install <X.Y.Z> --component clippy
-cargo "+<X.Y.Z>" build --workspace --all-targets --all-features
-cargo "+<X.Y.Z>" clippy --workspace --all-targets --all-features -- -D warnings
+cargo "+<X.Y.Z>" gc build --workspace --all-targets --all-features
+cargo "+<X.Y.Z>" gc clippy --workspace --all-targets --all-features -- -D warnings
 cargo audit && cargo deny check          # both must exit 0
-cargo test --workspace                    # a security bump must not break behavior
+cargo gc test --workspace                 # a security bump must not break behavior
 ```
 Expect `Success No vulnerable packages found`, cargo-deny exit 0, clippy exit 0,
 and no remaining edition suggestions you agreed to apply. Keep every helper
