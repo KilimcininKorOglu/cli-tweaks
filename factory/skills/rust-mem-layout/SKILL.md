@@ -48,13 +48,22 @@ On a normal-RAM target, report a near-free hit on a low-cardinality type as low 
 
 Never estimate when you can measure.
 
+Before the first Cargo command, check whether `cargo gc` and `mbx` are installed:
+
+```bash
+command -v cargo-gc || echo "NO cargo-gc"; command -v mbx || echo "NO mbx"; command -v cargo
+```
+
+- `cargo-gc` found: run the commands of this skill as written. `NO cargo-gc`: leave out the word `gc` in every command (`cargo gc test` becomes `cargo test`), because `cargo gc` then fails with `no such command`.
+- `mbx` found: the last line must print the `mbx` shim (a path that ends in `mbx/bin/cargo`). If it prints another `cargo`, put the directory of the shim first on `PATH`, or the build goes past `mbx`. `NO mbx`: nothing to do.
+
 ```bash
 # Exact size/alignment/padding per type (nightly only)
-RUSTFLAGS="-Zprint-type-sizes" cargo +nightly build --release 2>&1 \
+RUSTFLAGS="-Zprint-type-sizes" cargo +nightly gc build --release 2>&1 \
   | rg -F -A20 'type: `crate::path::TypeName`'
 
 # Clippy layout lints (stable)
-cargo clippy --all-targets -- -W clippy::large_enum_variant -W clippy::box_collection -W clippy::vec_box
+cargo gc clippy --all-targets -- -W clippy::large_enum_variant -W clippy::box_collection -W clippy::vec_box
 ```
 
 If nightly is unavailable, add a temporary test:
@@ -68,7 +77,7 @@ fn print_sizes() {
 }
 ```
 
-Run with `cargo test print_sizes -- --nocapture`. Record numbers in the scan report as **before**.
+Run with `cargo gc test print_sizes -- --nocapture`. Record numbers in the scan report as **before**.
 
 For allocation counts, wrap the global allocator in tests/benches:
 
@@ -269,7 +278,7 @@ Apply findings **in order P1 → P5, one pattern per commit**, re-measuring afte
    ```rust
    const _: () = assert!(std::mem::size_of::<CacheEntry>() <= 128);
    ```
-5. `cargo build --release && cargo test && cargo clippy --all-targets`
+5. `cargo gc build --release && cargo gc test && cargo gc clippy --all-targets`
 6. Re-run the Phase 1 measurement, append **after** numbers to the report.
 7. If a bench exists (criterion/divan), run it. A memory win that costs throughput needs an explicit decision from the user. Stop and ask.
 
@@ -283,19 +292,19 @@ Stop and report (do not fix) when:
 
 ```bash
 # Sizes before/after
-RUSTFLAGS="-Zprint-type-sizes" cargo +nightly build --release 2>&1 | rg -A3 'type: `.*(Entry|Record|Data)`'
+RUSTFLAGS="-Zprint-type-sizes" cargo +nightly gc build --release 2>&1 | rg -A3 'type: `.*(Entry|Record|Data)`'
 
 # No behavior change
-cargo test --all
+cargo gc test --all
 
 # Lints clean
-cargo clippy --all-targets -- -D warnings
+cargo gc clippy --all-targets -- -D warnings
 
 # Allocation count per instance (counting allocator test)
-cargo test --release alloc_per_entry -- --nocapture
+cargo gc test --release alloc_per_entry -- --nocapture
 
 # Throughput/latency unchanged or better
-cargo bench
+cargo gc bench
 ```
 
 ## Rules
