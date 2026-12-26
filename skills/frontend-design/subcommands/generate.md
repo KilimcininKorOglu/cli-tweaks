@@ -5,7 +5,7 @@ Analyze a live website and generate a DESIGN.md file following the 9-section sta
 ## Command
 
 ```bash
-/design-ref generate <url>
+/frontend-design generate <url>
 ```
 
 ## Procedure
