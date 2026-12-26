@@ -1,0 +1,14 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "cli-tweaks",
+  "displayName": "cli-tweaks",
+  "description": "Skills for planning, audits, security scans, language checks, database tuning and writing",
+  "author": {
+    "name": "KilimcininKorOglu",
+    "url": "https://github.com/KilimcininKorOglu"
+  },
+  "homepage": "https://github.com/KilimcininKorOglu/cli-tweaks",
+  "repository": "https://github.com/KilimcininKorOglu/cli-tweaks",
+  "license": "MIT",
+  "keywords": ["skills", "audit", "security", "planning"]
+}

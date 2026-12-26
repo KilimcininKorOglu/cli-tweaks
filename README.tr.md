@@ -2,9 +2,9 @@
 
 [English](README.md)
 
-Claude Code için 41 skill: planlama, kod kontrolü, performans, web, mobil, CI ve daha fazlası.
+Claude Code ve Google Antigravity için 41 skill: planlama, kod kontrolü, performans, web, mobil, CI ve daha fazlası.
 
-## Kurulum
+## Claude Code
 
 Claude Code içinde şu komutları çalıştırın:
 
@@ -41,6 +41,18 @@ cp -r cli-tweaks/skills/bug-report ~/.claude/skills/
 ```
 
 İki yöntemi birlikte kullanmayın, çünkü kopyalanan her skill iki kez yüklenir.
+
+## Antigravity
+
+Terminalde şu komutu çalıştırın:
+
+```bash
+agy plugin install https://github.com/KilimcininKorOglu/cli-tweaks
+```
+
+Antigravity CLI ve masaüstü uygulaması aynı plugin klasörünü kullanır, bu yüzden tek kurulum ikisi için de yeterlidir. Yeni bir konuşma başlatın ve skill'i plugin ön ekiyle çağırın, örneğin `/cli-tweaks:bug-report`.
+
+Güncellemek için aynı komutu yeniden çalıştırın. Komut, kurulu kopyayı yenisiyle değiştirir. Plugin'i kaldırmak için `agy plugin uninstall cli-tweaks` komutunu çalıştırın.
 
 ## Skill'ler
 
