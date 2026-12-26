@@ -152,6 +152,19 @@ Claude Code on your machine also downloads the plugins of your claude.ai account
 
 A plugin skill carries the plugin name as a prefix: `/bug-report` in the tables above becomes `/cli-tweaks:bug-report`.
 
+### Plugin updates
+
+Auto-update is off by default for a marketplace you add in Claude Code. To turn it on, run `/plugin`, open the **Marketplaces** tab, select `cli-tweaks` and turn on auto-update.
+
+To update by hand, run these commands in a terminal, then run `/reload-plugins` in an open session:
+
+```bash
+claude plugin marketplace update cli-tweaks
+claude plugin update cli-tweaks@cli-tweaks
+```
+
+Auto-update is on by default for a marketplace you add on claude.ai.
+
 ### Copy the skills (degit)
 
 No need to clone the entire repo. [degit](https://github.com/Rich-Harris/degit) copies only the files you need.

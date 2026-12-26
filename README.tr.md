@@ -152,6 +152,19 @@ Aynı hesapla giriş yaptığınızda bilgisayarınızdaki Claude Code da claude
 
 Plugin ile gelen skill'in adı plugin adıyla başlar: yukarıdaki tablolarda `/bug-report` olan komut `/cli-tweaks:bug-report` olur.
 
+### Plugin güncellemeleri
+
+Claude Code içinden eklediğiniz marketplace'te otomatik güncelleme varsayılan olarak kapalıdır. Açmak için `/plugin` komutunu çalıştırın, **Marketplaces** sekmesinde `cli-tweaks` marketplace'ini seçin ve auto-update seçeneğini açın.
+
+Elle güncellemek için terminalde şu komutları, ardından açık oturumda `/reload-plugins` komutunu çalıştırın:
+
+```bash
+claude plugin marketplace update cli-tweaks
+claude plugin update cli-tweaks@cli-tweaks
+```
+
+claude.ai üzerinden eklediğiniz marketplace'te otomatik güncelleme varsayılan olarak açıktır.
+
 ### Skill'leri kopyalama (degit)
 
 Tüm repoyu klonlamaya gerek yok. [degit](https://github.com/Rich-Harris/degit) yalnızca ihtiyacınız olan dosyaları kopyalar.
