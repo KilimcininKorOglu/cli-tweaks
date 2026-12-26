@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Claude Code ve Google Antigravity için 41 skill: planlama, kod kontrolü, performans, web, mobil, CI ve daha fazlası.
+Claude Code, OpenAI Codex ve Google Antigravity için 41 skill: planlama, kod kontrolü, performans, web, mobil, CI ve daha fazlası.
 
 ## Claude Code
 
@@ -41,6 +41,19 @@ cp -r cli-tweaks/skills/bug-report ~/.claude/skills/
 ```
 
 İki yöntemi birlikte kullanmayın, çünkü kopyalanan her skill iki kez yüklenir.
+
+## Codex
+
+Terminalde şu komutları çalıştırın:
+
+```bash
+codex plugin marketplace add KilimcininKorOglu/cli-tweaks
+codex plugin add cli-tweaks@cli-tweaks
+```
+
+Yeni bir oturum başlatın ve skill'i `$` işareti ve plugin ön ekiyle çağırın, örneğin `$cli-tweaks:bug-report`.
+
+Güncellemek için `codex plugin marketplace upgrade cli-tweaks` komutunu çalıştırın. Plugin'i kaldırmak için `codex plugin remove cli-tweaks@cli-tweaks` komutunu çalıştırın.
 
 ## Antigravity
 
