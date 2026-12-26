@@ -32,12 +32,12 @@ Move write paths from row-at-a-time INSERTs to batched INSERT / `COPY FROM` behi
 
 Run `scripts/pg-insert-perf.scan.sh` from the project root, then read the flagged locations. Detect the driver:
 
-| Language | Driver / pool                                   | Batch API                          | COPY API                         |
-|----------|-------------------------------------------------|------------------------------------|----------------------------------|
-| Go       | pgx/v5 + pgxpool, database/sql + lib/pq         | `conn.SendBatch(ctx, &pgx.Batch{})`| `conn.CopyFrom(ctx, table, cols, src)` |
-| Node.js  | pg, postgres.js, knex, prisma                   | multi-row VALUES / `sql\`...\``    | `pg-copy-streams`                |
-| Python   | psycopg3, asyncpg, SQLAlchemy                   | `executemany` / `execute_values`   | `cursor.copy()` / `copy_records_to_table` |
-| Rust     | tokio-postgres, sqlx                            | multi-row VALUES / `UNNEST`        | `copy_in`                        |
+| Language | Driver / pool                           | Batch API                           | COPY API                                  |
+|----------|-----------------------------------------|-------------------------------------|-------------------------------------------|
+| Go       | pgx/v5 + pgxpool, database/sql + lib/pq | `conn.SendBatch(ctx, &pgx.Batch{})` | `conn.CopyFrom(ctx, table, cols, src)`    |
+| Node.js  | pg, postgres.js, knex, prisma           | multi-row VALUES / `sql\`...\``     | `pg-copy-streams`                         |
+| Python   | psycopg3, asyncpg, SQLAlchemy           | `executemany` / `execute_values`    | `cursor.copy()` / `copy_records_to_table` |
+| Rust     | tokio-postgres, sqlx                    | multi-row VALUES / `UNNEST`         | `copy_in`                                 |
 
 Identify and classify every write path:
 
@@ -58,13 +58,13 @@ Report pool findings separately with the recommended size (start at `min(20, 2 �
 
 #### 3.1 Choose the mechanism
 
-| Situation                                                    | Use                          |
-|--------------------------------------------------------------|------------------------------|
-| Need `RETURNING` (ids, defaults)                             | batched INSERT (`SendBatch` or multi-row VALUES / `UNNEST`) |
-| Fire-and-forget rows, ids generated client-side or unused    | `COPY FROM`                  |
-| Rows arrive continuously (OLTP)                              | buffer → flush on interval OR size, whichever first |
-| One-off bulk load (migration, seed)                          | single `COPY` of everything  |
-| Upserts (`ON CONFLICT`)                                      | multi-row INSERT / `UNNEST`; COPY cannot upsert |
+| Situation                                                 | Use                                                         |
+|-----------------------------------------------------------|-------------------------------------------------------------|
+| Need `RETURNING` (ids, defaults)                          | batched INSERT (`SendBatch` or multi-row VALUES / `UNNEST`) |
+| Fire-and-forget rows, ids generated client-side or unused | `COPY FROM`                                                 |
+| Rows arrive continuously (OLTP)                           | buffer → flush on interval OR size, whichever first         |
+| One-off bulk load (migration, seed)                       | single `COPY` of everything                                 |
+| Upserts (`ON CONFLICT`)                                   | multi-row INSERT / `UNNEST`; COPY cannot upsert             |
 
 #### 3.2 Buffer with backpressure (Go, pgx)
 
@@ -94,35 +94,58 @@ func (b *Buffer) Add(ctx context.Context, r Row) error {
     }
 }
 
-func (b *Buffer) Run(ctx context.Context) {
+const writeTimeout = 10 * time.Second
+
+// Run writes batches until ctx ends, then drains the channel and writes the rest.
+// It returns the first write error. Stop the producers before you cancel ctx, because
+// a row that Add accepts after the drain is never written.
+func (b *Buffer) Run(ctx context.Context) error {
     t := time.NewTicker(b.interval)
     defer t.Stop()
     batch := make([]Row, 0, b.maxSize)
-    flush := func() {
+    flush := func() error {
         if len(batch) == 0 {
-            return
+            return nil
         }
-        if err := b.write(ctx, batch); err != nil {
-            log.Printf("flush failed (%d rows): %v", len(batch), err)
+        // A cancelled ctx must not abort a write, or the shutdown loses the batch.
+        wctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), writeTimeout)
+        defer cancel()
+        if err := b.write(wctx, batch); err != nil {
+            return fmt.Errorf("flush %d rows: %w", len(batch), err)
         }
         batch = batch[:0]
+        return nil
+    }
+    add := func(r Row) error {
+        batch = append(batch, r)
+        if len(batch) >= b.maxSize {
+            return flush()
+        }
+        return nil
     }
     for {
+        var err error
         select {
         case <-ctx.Done():
-            flush()
-            return
-        case r := <-b.ch:
-            batch = append(batch, r)
-            if len(batch) >= b.maxSize {
-                flush()
+            for len(b.ch) > 0 {
+                if err := add(<-b.ch); err != nil {
+                    return err
+                }
             }
+            return flush()
+        case r := <-b.ch:
+            err = add(r)
         case <-t.C:
-            flush()
+            err = flush()
+        }
+        if err != nil {
+            return err
         }
     }
 }
 ```
+
+`context.WithoutCancel` needs Go 1.21.
 
 **COPY writer** (fastest, no RETURNING):
 
@@ -157,9 +180,13 @@ func (b *Buffer) write(ctx context.Context, rows []Row) error {
 Start N buffers:
 
 ```go
-for i := 0; i < numBuffers; i++ { // numBuffers ≤ pool MaxConns
-    go buffers[i].Run(ctx)
+g, gctx := errgroup.WithContext(ctx)
+for _, b := range buffers { // len(buffers) ≤ pool MaxConns
+    b := b
+    g.Go(func() error { return b.Run(gctx) })
 }
+// Pass gctx to Add: a failed buffer cancels it, so no producer blocks on a dead buffer.
+err := g.Wait() // the first write error, with the number of rows that were not written
 ```
 
 Route rows to buffers by hash or round-robin. Keep `numBuffers × 1 ≤ MaxConns` so flushes never wait on the pool.
@@ -204,10 +231,10 @@ Report before/after rows/s and latency in the same format for both.
 ## Rules
 
 - **Default to `scan` mode.** Never modify code without explicit `fix`.
-- NEVER raise the pool above ~20 per instance as an "optimization". More connections past the knee lowers throughput and raises latency.
-- ALWAYS bound the buffer and block on full. An unbounded buffer turns a DB slowdown into an OOM.
-- ALWAYS flush on shutdown (`ctx.Done()`); otherwise buffered rows are lost.
-- ALWAYS flush on interval even when nearly empty: a 3-row batch after 10 ms is correct; waiting for 100 rows at low traffic is a latency bug.
+- Never raise the pool above ~20 per instance as an "optimization". More connections past the knee lowers throughput and raises latency.
+- Always bound the buffer and block on full. An unbounded buffer turns a DB slowdown into an OOM.
+- Always flush on shutdown (`ctx.Done()`); otherwise buffered rows are lost.
+- Always flush on interval even when nearly empty: a 3-row batch after 10 ms is correct; waiting for 100 rows at low traffic is a latency bug.
 - Use `COPY` only when `RETURNING` and `ON CONFLICT` are not needed. Otherwise `UNNEST`/multi-row INSERT.
 - Prefer `UNNEST` over generated `VALUES ($1),($2),...`: fixed statement text, no parameter-count limit issues (Postgres caps a single statement at 65535 bind parameters; `UNNEST` passes one array parameter and sidesteps it), plan cache friendly.
 - Batch size: aim for the smallest size that saturates throughput (usually 25–100). Larger batches add latency without throughput.
