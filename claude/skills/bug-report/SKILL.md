@@ -63,70 +63,63 @@ that worker if the marker exists.
 
 2. Launch ALL remaining subcommands through a rolling worker pool with at most 2 concurrent workers. Start up to 2 workers initially, preserve the original worker order, and launch the next pending worker immediately whenever one finishes. Skip any worker whose completion marker already exists in `BUG-REPORT.md`:
 
-   **BACKFILL-FIRST RULE (mandatory ordering).** The moment a worker-completion
-   notification arrives, your VERY FIRST action in that turn must be to launch
-   the next pending worker, before you verify findings, before you write to
-   `BUG-REPORT.md`, before any other tool call. Verification and report-writing
-   happen only AFTER the replacement worker is in flight, so the pool never
-   drops below 2 while you do bookkeeping. Concretely, in the same response:
-   (a) launch the next pending worker; (b) then verify + write the just-finished
-   worker's findings. Never treat a worker whose result you already hold as
-   "still running": a held result means that slot is FREE and must be
-   backfilled at once. If two workers finish together, backfill BOTH free slots
-   before writing anything. Do not end a turn with an idle slot while pending
-   workers remain.
+   **Backfill first.** When a worker finishes, launch the next pending worker
+   before you verify the finished worker's findings or write to `BUG-REPORT.md`,
+   so the pool stays at 2 while you do that work. A worker whose result you hold
+   has freed its slot. If two workers finish together, fill both slots first. Do
+   not end a turn with a free slot while pending workers remain.
 
    **General audit workers:**
 
-   | Worker    | Subcommand file                         | Completion marker                            |
-   |-----------|-----------------------------------------|----------------------------------------------|
-   | Worker 1  | `subcommands/api-audit.md`              | `<!-- scan:api-audit completed -->`          |
-   | Worker 2  | `subcommands/cache-audit.md`            | `<!-- scan:cache-audit completed -->`        |
-   | Worker 3  | `subcommands/disaster-recovery.md`      | `<!-- scan:disaster-recovery completed -->`  |
-   | Worker 4  | `subcommands/error-review.md`           | `<!-- scan:error-review completed -->`       |
-   | Worker 5  | `subcommands/feature-flags-audit.md`    | `<!-- scan:feature-flags-audit completed -->` |
-   | Worker 6  | `subcommands/integration-security.md`   | `<!-- scan:integration-security completed -->` |
-   | Worker 7  | `subcommands/observability-audit.md`    | `<!-- scan:observability-audit completed -->` |
-   | Worker 8  | `subcommands/queue-audit.md`            | `<!-- scan:queue-audit completed -->`        |
-   | Worker 9  | `subcommands/serialization-audit.md`    | `<!-- scan:serialization-audit completed -->` |
-   | Worker 10 | `subcommands/session-audit.md`          | `<!-- scan:session-audit completed -->`      |
-   | Worker 11 | `subcommands/tech-debt.md`              | `<!-- scan:tech-debt completed -->`          |
-   | Worker 12 | `subcommands/tenant-isolation.md`       | `<!-- scan:tenant-isolation completed -->`   |
-   | Worker 13 | `subcommands/upload-security.md`        | `<!-- scan:upload-security completed -->`    |
-   | Worker 14 | `subcommands/ai-code-audit.md`          | `<!-- scan:ai-code-audit completed -->`      |
+   | Worker    | Subcommand file                       | Completion marker                              |
+   |-----------|---------------------------------------|------------------------------------------------|
+   | Worker 1  | `subcommands/api-audit.md`            | `<!-- scan:api-audit completed -->`            |
+   | Worker 2  | `subcommands/cache-audit.md`          | `<!-- scan:cache-audit completed -->`          |
+   | Worker 3  | `subcommands/disaster-recovery.md`    | `<!-- scan:disaster-recovery completed -->`    |
+   | Worker 4  | `subcommands/error-review.md`         | `<!-- scan:error-review completed -->`         |
+   | Worker 5  | `subcommands/feature-flags-audit.md`  | `<!-- scan:feature-flags-audit completed -->`  |
+   | Worker 6  | `subcommands/integration-security.md` | `<!-- scan:integration-security completed -->` |
+   | Worker 7  | `subcommands/observability-audit.md`  | `<!-- scan:observability-audit completed -->`  |
+   | Worker 8  | `subcommands/queue-audit.md`          | `<!-- scan:queue-audit completed -->`          |
+   | Worker 9  | `subcommands/serialization-audit.md`  | `<!-- scan:serialization-audit completed -->`  |
+   | Worker 10 | `subcommands/session-audit.md`        | `<!-- scan:session-audit completed -->`        |
+   | Worker 11 | `subcommands/tech-debt.md`            | `<!-- scan:tech-debt completed -->`            |
+   | Worker 12 | `subcommands/tenant-isolation.md`     | `<!-- scan:tenant-isolation completed -->`     |
+   | Worker 13 | `subcommands/upload-security.md`      | `<!-- scan:upload-security completed -->`      |
+   | Worker 14 | `subcommands/ai-code-audit.md`        | `<!-- scan:ai-code-audit completed -->`        |
 
    **Security scan workers:**
 
-   | Worker    | Subcommand file                         | Completion marker                            |
-   |-----------|-----------------------------------------|----------------------------------------------|
-   | Worker 16 | `subcommands/access-control.md`         | `<!-- scan:access-control completed -->`     |
-   | Worker 17 | `subcommands/sqli.md`                   | `<!-- scan:sqli completed -->`               |
-   | Worker 18 | `subcommands/xss.md`                    | `<!-- scan:xss completed -->`                |
-   | Worker 19 | `subcommands/rce.md`                    | `<!-- scan:rce completed -->`                |
-   | Worker 20 | `subcommands/ssrf.md`                   | `<!-- scan:ssrf completed -->`               |
-   | Worker 21 | `subcommands/path-traversal.md`         | `<!-- scan:path-traversal completed -->`     |
-   | Worker 22 | `subcommands/ssti.md`                   | `<!-- scan:ssti completed -->`               |
-   | Worker 23 | `subcommands/graphql.md`                | `<!-- scan:graphql completed -->`            |
-   | Worker 24 | `subcommands/business-logic.md`         | `<!-- scan:business-logic completed -->`     |
-   | Worker 25 | `subcommands/hardcoded-secrets.md`      | `<!-- scan:hardcoded-secrets completed -->`  |
-   | Worker 26 | `subcommands/cors.md`                   | `<!-- scan:cors completed -->`               |
-   | Worker 27 | `subcommands/open-redirect.md`          | `<!-- scan:open-redirect completed -->`      |
-   | Worker 28 | `subcommands/nosqli.md`                 | `<!-- scan:nosqli completed -->`             |
-   | Worker 29 | `subcommands/data-exposure.md`          | `<!-- scan:data-exposure completed -->`      |
-   | Worker 30 | `subcommands/crypto.md`                 | `<!-- scan:crypto completed -->`             |
-   | Worker 31 | `subcommands/header-injection.md`       | `<!-- scan:header-injection completed -->`   |
-   | Worker 32 | `subcommands/websocket.md`              | `<!-- scan:websocket completed -->`          |
-   | Worker 33 | `subcommands/mass-assignment.md`        | `<!-- scan:mass-assignment completed -->`    |
-   | Worker 34 | `subcommands/rate-limiting.md`          | `<!-- scan:rate-limiting completed -->`      |
-   | Worker 35 | `subcommands/ci-cd.md`                  | `<!-- scan:ci-cd completed -->`              |
-   | Worker 36 | `subcommands/docker.md`                 | `<!-- scan:docker completed -->`             |
-   | Worker 37 | `subcommands/clickjacking.md`           | `<!-- scan:clickjacking completed -->`       |
-   | Worker 38 | `subcommands/dependency-audit.md`       | `<!-- scan:dependency-audit completed -->`   |
-   | Worker 39 | `subcommands/ldap.md`                   | `<!-- scan:ldap completed -->`               |
-   | Worker 40 | `subcommands/privilege-escalation.md`   | `<!-- scan:privilege-escalation completed -->` |
-   | Worker 41 | `subcommands/race-condition.md`         | `<!-- scan:race-condition completed -->`     |
-   | Worker 42 | `subcommands/iac.md`                    | `<!-- scan:iac completed -->`                |
-   | Worker 43 | `subcommands/local-ipc.md`              | `<!-- scan:local-ipc completed -->`          |
+   | Worker    | Subcommand file                       | Completion marker                              |
+   |-----------|---------------------------------------|------------------------------------------------|
+   | Worker 16 | `subcommands/access-control.md`       | `<!-- scan:access-control completed -->`       |
+   | Worker 17 | `subcommands/sqli.md`                 | `<!-- scan:sqli completed -->`                 |
+   | Worker 18 | `subcommands/xss.md`                  | `<!-- scan:xss completed -->`                  |
+   | Worker 19 | `subcommands/rce.md`                  | `<!-- scan:rce completed -->`                  |
+   | Worker 20 | `subcommands/ssrf.md`                 | `<!-- scan:ssrf completed -->`                 |
+   | Worker 21 | `subcommands/path-traversal.md`       | `<!-- scan:path-traversal completed -->`       |
+   | Worker 22 | `subcommands/ssti.md`                 | `<!-- scan:ssti completed -->`                 |
+   | Worker 23 | `subcommands/graphql.md`              | `<!-- scan:graphql completed -->`              |
+   | Worker 24 | `subcommands/business-logic.md`       | `<!-- scan:business-logic completed -->`       |
+   | Worker 25 | `subcommands/hardcoded-secrets.md`    | `<!-- scan:hardcoded-secrets completed -->`    |
+   | Worker 26 | `subcommands/cors.md`                 | `<!-- scan:cors completed -->`                 |
+   | Worker 27 | `subcommands/open-redirect.md`        | `<!-- scan:open-redirect completed -->`        |
+   | Worker 28 | `subcommands/nosqli.md`               | `<!-- scan:nosqli completed -->`               |
+   | Worker 29 | `subcommands/data-exposure.md`        | `<!-- scan:data-exposure completed -->`        |
+   | Worker 30 | `subcommands/crypto.md`               | `<!-- scan:crypto completed -->`               |
+   | Worker 31 | `subcommands/header-injection.md`     | `<!-- scan:header-injection completed -->`     |
+   | Worker 32 | `subcommands/websocket.md`            | `<!-- scan:websocket completed -->`            |
+   | Worker 33 | `subcommands/mass-assignment.md`      | `<!-- scan:mass-assignment completed -->`      |
+   | Worker 34 | `subcommands/rate-limiting.md`        | `<!-- scan:rate-limiting completed -->`        |
+   | Worker 35 | `subcommands/ci-cd.md`                | `<!-- scan:ci-cd completed -->`                |
+   | Worker 36 | `subcommands/docker.md`               | `<!-- scan:docker completed -->`               |
+   | Worker 37 | `subcommands/clickjacking.md`         | `<!-- scan:clickjacking completed -->`         |
+   | Worker 38 | `subcommands/dependency-audit.md`     | `<!-- scan:dependency-audit completed -->`     |
+   | Worker 39 | `subcommands/ldap.md`                 | `<!-- scan:ldap completed -->`                 |
+   | Worker 40 | `subcommands/privilege-escalation.md` | `<!-- scan:privilege-escalation completed -->` |
+   | Worker 41 | `subcommands/race-condition.md`       | `<!-- scan:race-condition completed -->`       |
+   | Worker 42 | `subcommands/iac.md`                  | `<!-- scan:iac completed -->`                  |
+   | Worker 43 | `subcommands/local-ipc.md`            | `<!-- scan:local-ipc completed -->`            |
 
 3. Each worker prompt must include:
    - The full content of its subcommand file as instructions
@@ -200,44 +193,38 @@ This section runs for `/bug-report security-sweep`. It runs ONLY the security sc
 
 2. Launch security scan workers through a rolling worker pool with at most 2 concurrent workers. Start up to 2 workers initially, preserve the original worker order, and launch the next pending worker immediately whenever one finishes:
 
-   **BACKFILL-FIRST RULE (mandatory ordering).** On every worker-completion
-   notification, your VERY FIRST action that turn is to launch the next pending
-   worker, before verifying findings or writing to `BUG-REPORT.md`. Only after
-   the replacement is in flight do you verify + write the finished worker's
-   results. A result you already hold means that slot is FREE; never treat it as
-   "still running". If two finish together, backfill both before writing. Do not
-   end a turn with an idle slot while pending workers remain.
+   Apply the "Backfill first" rule of the Full Audit Orchestration section.
 
-   | Worker    | Subcommand file                     | Completion marker                          |
-   |-----------|--------------------------------------|--------------------------------------------|
-   | Worker 1  | `subcommands/sqli.md`               | `<!-- scan:sqli completed -->`             |
-   | Worker 2  | `subcommands/xss.md`                | `<!-- scan:xss completed -->`              |
-   | Worker 3  | `subcommands/rce.md`                | `<!-- scan:rce completed -->`              |
-   | Worker 4  | `subcommands/ssrf.md`               | `<!-- scan:ssrf completed -->`             |
-   | Worker 5  | `subcommands/access-control.md`     | `<!-- scan:access-control completed -->`   |
-   | Worker 6  | `subcommands/path-traversal.md`     | `<!-- scan:path-traversal completed -->`   |
-   | Worker 7  | `subcommands/ssti.md`               | `<!-- scan:ssti completed -->`             |
-   | Worker 8  | `subcommands/graphql.md`            | `<!-- scan:graphql completed -->`          |
-   | Worker 9  | `subcommands/business-logic.md`     | `<!-- scan:business-logic completed -->`   |
-   | Worker 10 | `subcommands/hardcoded-secrets.md`  | `<!-- scan:hardcoded-secrets completed -->` |
-   | Worker 11 | `subcommands/cors.md`               | `<!-- scan:cors completed -->`             |
-   | Worker 12 | `subcommands/open-redirect.md`      | `<!-- scan:open-redirect completed -->`    |
-   | Worker 13 | `subcommands/nosqli.md`             | `<!-- scan:nosqli completed -->`           |
-   | Worker 14 | `subcommands/data-exposure.md`      | `<!-- scan:data-exposure completed -->`    |
-   | Worker 15 | `subcommands/crypto.md`             | `<!-- scan:crypto completed -->`           |
-   | Worker 16 | `subcommands/header-injection.md`   | `<!-- scan:header-injection completed -->`  |
-   | Worker 17 | `subcommands/websocket.md`          | `<!-- scan:websocket completed -->`        |
-   | Worker 18 | `subcommands/mass-assignment.md`    | `<!-- scan:mass-assignment completed -->`  |
-   | Worker 19 | `subcommands/rate-limiting.md`      | `<!-- scan:rate-limiting completed -->`    |
-   | Worker 20 | `subcommands/ci-cd.md`              | `<!-- scan:ci-cd completed -->`            |
-   | Worker 21 | `subcommands/docker.md`             | `<!-- scan:docker completed -->`           |
-   | Worker 22 | `subcommands/clickjacking.md`       | `<!-- scan:clickjacking completed -->`     |
-   | Worker 23 | `subcommands/dependency-audit.md`   | `<!-- scan:dependency-audit completed -->`  |
-   | Worker 24 | `subcommands/ldap.md`               | `<!-- scan:ldap completed -->`              |
+   | Worker    | Subcommand file                       | Completion marker                              |
+   |-----------|---------------------------------------|------------------------------------------------|
+   | Worker 1  | `subcommands/sqli.md`                 | `<!-- scan:sqli completed -->`                 |
+   | Worker 2  | `subcommands/xss.md`                  | `<!-- scan:xss completed -->`                  |
+   | Worker 3  | `subcommands/rce.md`                  | `<!-- scan:rce completed -->`                  |
+   | Worker 4  | `subcommands/ssrf.md`                 | `<!-- scan:ssrf completed -->`                 |
+   | Worker 5  | `subcommands/access-control.md`       | `<!-- scan:access-control completed -->`       |
+   | Worker 6  | `subcommands/path-traversal.md`       | `<!-- scan:path-traversal completed -->`       |
+   | Worker 7  | `subcommands/ssti.md`                 | `<!-- scan:ssti completed -->`                 |
+   | Worker 8  | `subcommands/graphql.md`              | `<!-- scan:graphql completed -->`              |
+   | Worker 9  | `subcommands/business-logic.md`       | `<!-- scan:business-logic completed -->`       |
+   | Worker 10 | `subcommands/hardcoded-secrets.md`    | `<!-- scan:hardcoded-secrets completed -->`    |
+   | Worker 11 | `subcommands/cors.md`                 | `<!-- scan:cors completed -->`                 |
+   | Worker 12 | `subcommands/open-redirect.md`        | `<!-- scan:open-redirect completed -->`        |
+   | Worker 13 | `subcommands/nosqli.md`               | `<!-- scan:nosqli completed -->`               |
+   | Worker 14 | `subcommands/data-exposure.md`        | `<!-- scan:data-exposure completed -->`        |
+   | Worker 15 | `subcommands/crypto.md`               | `<!-- scan:crypto completed -->`               |
+   | Worker 16 | `subcommands/header-injection.md`     | `<!-- scan:header-injection completed -->`     |
+   | Worker 17 | `subcommands/websocket.md`            | `<!-- scan:websocket completed -->`            |
+   | Worker 18 | `subcommands/mass-assignment.md`      | `<!-- scan:mass-assignment completed -->`      |
+   | Worker 19 | `subcommands/rate-limiting.md`        | `<!-- scan:rate-limiting completed -->`        |
+   | Worker 20 | `subcommands/ci-cd.md`                | `<!-- scan:ci-cd completed -->`                |
+   | Worker 21 | `subcommands/docker.md`               | `<!-- scan:docker completed -->`               |
+   | Worker 22 | `subcommands/clickjacking.md`         | `<!-- scan:clickjacking completed -->`         |
+   | Worker 23 | `subcommands/dependency-audit.md`     | `<!-- scan:dependency-audit completed -->`     |
+   | Worker 24 | `subcommands/ldap.md`                 | `<!-- scan:ldap completed -->`                 |
    | Worker 25 | `subcommands/privilege-escalation.md` | `<!-- scan:privilege-escalation completed -->` |
-   | Worker 26 | `subcommands/race-condition.md`     | `<!-- scan:race-condition completed -->`   |
-   | Worker 27 | `subcommands/iac.md`                | `<!-- scan:iac completed -->`              |
-   | Worker 28 | `subcommands/local-ipc.md`          | `<!-- scan:local-ipc completed -->`        |
+   | Worker 26 | `subcommands/race-condition.md`       | `<!-- scan:race-condition completed -->`       |
+   | Worker 27 | `subcommands/iac.md`                  | `<!-- scan:iac completed -->`                  |
+   | Worker 28 | `subcommands/local-ipc.md`            | `<!-- scan:local-ipc completed -->`            |
 
 3. Use the same worker prompt template from Full Audit above.
 
@@ -261,13 +248,13 @@ Last Bug ID: BUG-[XXX]
 
 ## Summary
 
-| Severity  | Count  |
-|-----------|--------|
-| Critical  | X      |
-| High      | X      |
-| Medium    | X      |
-| Low       | X      |
-| **Total** | **X**  |
+| Severity  | Count |
+|-----------|-------|
+| Critical  | X     |
+| High      | X     |
+| Medium    | X     |
+| Low       | X     |
+| **Total** | **X** |
 
 ## System Architecture
 
@@ -297,49 +284,49 @@ Last Bug ID: BUG-[XXX]
 
 ## Subcommand Reference
 
-| Subcommand             | Description                                                              |
-|------------------------|--------------------------------------------------------------------------|
-| `api-audit`            | API performance, resilience, contract, and lifecycle audit               |
-| `cache-audit`          | Caching strategy, consistency, and Redis/security audit                  |
-| `disaster-recovery`    | Disaster recovery and business continuity readiness audit                |
-| `error-review`         | Error message quality, disclosure, and fallback-state audit              |
-| `feature-flags-audit`  | Feature flag hygiene, rollout safety, and experimentation audit          |
-| `integration-security` | Third-party integration, webhook, and OAuth security audit               |
-| `observability-audit`  | Logging, metrics, tracing, and debugging-readiness audit                 |
-| `queue-audit`          | Queue, worker, retry, and DLQ resilience audit                           |
-| `serialization-audit`  | Serialization, parsing, XXE, and data transformation security audit      |
-| `session-audit`        | Session lifecycle, JWT vulnerability, cookies, CSRF audit                |
-| `tech-debt`            | Technical debt, dead code, and test quality audit                        |
-| `tenant-isolation`     | Multi-tenant isolation and cross-tenant leakage audit                    |
-| `access-control`       | IDOR and missing authentication/authorization detection                  |
-| `upload-security`      | File upload and media processing security audit                          |
-| `ai-code-audit`        | AI-generated code detection, security, and quality audit                 |
-| `sec-recon`            | Codebase architecture and security posture reconnaissance                |
-| `sqli`                 | SQL injection three-phase detection                                      |
-| `xss`                  | Cross-site scripting three-phase detection                               |
-| `rce`                  | Remote code execution and command injection detection                    |
-| `ssrf`                 | Server-side request forgery detection                                    |
-| `path-traversal`       | Path traversal and directory traversal detection                         |
-| `ssti`                 | Server-side template injection detection                                 |
-| `graphql`              | GraphQL injection and abuse detection                                    |
-| `business-logic`       | Business logic flaw and workflow bypass detection                        |
-| `hardcoded-secrets`    | Hardcoded API key, token, and password detection                         |
-| `cors`                 | CORS misconfiguration and cross-origin attack detection                  |
-| `open-redirect`        | Open redirect and URL manipulation detection                             |
-| `nosqli`               | NoSQL injection (MongoDB, Redis, Elasticsearch) detection                |
-| `dependency-audit`     | Supply chain security, CVE detection, typosquatting audit                |
-| `data-exposure`        | Sensitive data exposure in logs, errors, and API responses               |
-| `crypto`               | Cryptography weakness detection (weak algorithms, hardcoded keys)        |
-| `ci-cd`                | CI/CD pipeline security (GitHub Actions, GitLab CI)                      |
-| `docker`               | Container security (Dockerfile, docker-compose)                          |
-| `rate-limiting`        | Rate limiting and brute force protection audit                           |
-| `websocket`            | WebSocket security (origin validation, auth, message injection)          |
-| `header-injection`     | HTTP header injection and CRLF detection                                 |
-| `clickjacking`         | Clickjacking protection (X-Frame-Options, CSP frame-ancestors)           |
-| `mass-assignment`      | Mass assignment and parameter pollution detection                        |
-| `fix`                  | Iterative fix across all open bugs: verify, commit each                  |
-| `ldap`                 | LDAP injection in search filters and DN construction                     |
-| `privilege-escalation` | Role elevation, forged role claims, and unguarded admin routes           |
-| `race-condition`       | Race condition and TOCTOU detection on shared state                      |
-| `iac`                  | Terraform, Kubernetes, Helm, and cloud template misconfiguration         |
-| `local-ipc`            | Desktop and mobile local IPC, webview bridge, and deep link security     |
+| Subcommand             | Description                                                          |
+|------------------------|----------------------------------------------------------------------|
+| `api-audit`            | API performance, resilience, contract, and lifecycle audit           |
+| `cache-audit`          | Caching strategy, consistency, and Redis/security audit              |
+| `disaster-recovery`    | Disaster recovery and business continuity readiness audit            |
+| `error-review`         | Error message quality, disclosure, and fallback-state audit          |
+| `feature-flags-audit`  | Feature flag hygiene, rollout safety, and experimentation audit      |
+| `integration-security` | Third-party integration, webhook, and OAuth security audit           |
+| `observability-audit`  | Logging, metrics, tracing, and debugging-readiness audit             |
+| `queue-audit`          | Queue, worker, retry, and DLQ resilience audit                       |
+| `serialization-audit`  | Serialization, parsing, XXE, and data transformation security audit  |
+| `session-audit`        | Session lifecycle, JWT vulnerability, cookies, CSRF audit            |
+| `tech-debt`            | Technical debt, dead code, and test quality audit                    |
+| `tenant-isolation`     | Multi-tenant isolation and cross-tenant leakage audit                |
+| `access-control`       | IDOR and missing authentication/authorization detection              |
+| `upload-security`      | File upload and media processing security audit                      |
+| `ai-code-audit`        | AI-generated code detection, security, and quality audit             |
+| `sec-recon`            | Codebase architecture and security posture reconnaissance            |
+| `sqli`                 | SQL injection three-phase detection                                  |
+| `xss`                  | Cross-site scripting three-phase detection                           |
+| `rce`                  | Remote code execution and command injection detection                |
+| `ssrf`                 | Server-side request forgery detection                                |
+| `path-traversal`       | Path traversal and directory traversal detection                     |
+| `ssti`                 | Server-side template injection detection                             |
+| `graphql`              | GraphQL injection and abuse detection                                |
+| `business-logic`       | Business logic flaw and workflow bypass detection                    |
+| `hardcoded-secrets`    | Hardcoded API key, token, and password detection                     |
+| `cors`                 | CORS misconfiguration and cross-origin attack detection              |
+| `open-redirect`        | Open redirect and URL manipulation detection                         |
+| `nosqli`               | NoSQL injection (MongoDB, Redis, Elasticsearch) detection            |
+| `dependency-audit`     | Supply chain security, CVE detection, typosquatting audit            |
+| `data-exposure`        | Sensitive data exposure in logs, errors, and API responses           |
+| `crypto`               | Cryptography weakness detection (weak algorithms, hardcoded keys)    |
+| `ci-cd`                | CI/CD pipeline security (GitHub Actions, GitLab CI)                  |
+| `docker`               | Container security (Dockerfile, docker-compose)                      |
+| `rate-limiting`        | Rate limiting and brute force protection audit                       |
+| `websocket`            | WebSocket security (origin validation, auth, message injection)      |
+| `header-injection`     | HTTP header injection and CRLF detection                             |
+| `clickjacking`         | Clickjacking protection (X-Frame-Options, CSP frame-ancestors)       |
+| `mass-assignment`      | Mass assignment and parameter pollution detection                    |
+| `fix`                  | Iterative fix across all open bugs: verify, commit each              |
+| `ldap`                 | LDAP injection in search filters and DN construction                 |
+| `privilege-escalation` | Role elevation, forged role claims, and unguarded admin routes       |
+| `race-condition`       | Race condition and TOCTOU detection on shared state                  |
+| `iac`                  | Terraform, Kubernetes, Helm, and cloud template misconfiguration     |
+| `local-ipc`            | Desktop and mobile local IPC, webview bridge, and deep link security |
