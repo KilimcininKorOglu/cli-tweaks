@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "reports": {
+      "type": "http",
+      "url": "https://mcp.example.com/mcp",
+      "oauth": {
+        "scopes": "reports.read reports.write",
+        "callbackPort": 8765
+      }
+    }
+  }
+}

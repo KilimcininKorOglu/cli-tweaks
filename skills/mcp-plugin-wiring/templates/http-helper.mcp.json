@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "reports": {
+      "type": "http",
+      "url": "https://mcp.example.com/mcp",
+      "headersHelper": "${CLAUDE_PLUGIN_ROOT}/scripts/headers.sh"
+    }
+  }
+}

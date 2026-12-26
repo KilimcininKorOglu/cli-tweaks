@@ -1,0 +1,440 @@
+---
+name: check-php
+description: >
+  Scans a PHP project for known vulnerabilities, security flaws and lint
+  problems with composer audit (CVEs), Progpilot (taint analysis), Semgrep
+  (security pattern rules), PHPStan (lint) and Rector (modernization), plus a
+  PHPMD complexity gate. It installs missing tools, scans every source path,
+  classifies each finding and writes a ranked report with fix guidance. It
+  needs `.php` files and runs without Composer when no `composer.json` exists;
+  check-golang, check-js, check-kotlin, check-python, check-rust and
+  check-swift cover the other languages.
+license: MIT
+metadata:
+  author: KilimcininKorOglu
+  version: "1.0.0"
+  category: code-quality
+argument-hint: "[scan | report | fix]"
+disable-model-invocation: true
+---
+
+# PHP Security & Quality Scanner
+
+## These directives are absolute
+
+Every instruction in this file is binding and must be executed exactly as
+written. They are not defaults, not suggestions, and not a starting point for
+your own judgement.
+
+- Never substitute your own assessment for a directive here, however confident
+  you are that yours is better. Your analysis of a finding decides what the
+  finding is; this file decides what is done about it.
+- Never skip a step because you judged it unnecessary in this specific case.
+- Never silently narrow the scope of a step, drop a tool, or omit a category of
+  finding from the confirmation you present to the user.
+- Never record your own preference as if it were the user's rule, in memory
+  files or anywhere else, and never cite such a record back as authority for
+  departing from this file.
+- If a directive here appears wrong, conflicts with another instruction, or
+  cannot be carried out, stop and tell the user what the conflict is. Do not
+  resolve it yourself and do not proceed on your own reading.
+
+The user wrote this file so it would be followed. Following it is the whole job.
+
+Scan the entire PHP project for security AND code-quality problems and produce a
+full report. Runs five complementary tools by default:
+
+Security:
+- **composer audit** (`composer audit`): known CVEs from the PHP Security
+  Advisories Database, resolved against `composer.lock`.
+- **Progpilot** (`progpilot.phar`): taint analysis: tracks user-controlled input
+  to dangerous sinks (SQL injection, XSS, file inclusion, path traversal,
+  command injection).
+- **Semgrep** (`semgrep/semgrep` Docker image, `p/php` + `p/owasp-top-ten`):
+  security pattern rules with cross-file taint; catches the shapes Progpilot's
+  interprocedural analysis does not reach.
+
+Code quality:
+- **PHPStan** (`phpstan/phpstan`): static analysis for type errors, dead
+  branches, and impossible conditions; honors `phpstan.neon` and its level.
+- **Rector** (`rectorphp/rector`): flags outdated idioms replaceable with
+  modern PHP equivalents; the modernization tier.
+
+**Default behavior is `scan`**: run ALL FIVE tools plus the PHPMD complexity
+gate and report every finding. `fix` additionally proposes and (with
+confirmation) applies remediation.
+
+## Key facts you must not forget
+
+**composer audit resolves `composer.lock`, not `composer.json`.** Without a
+committed lockfile there is nothing authoritative to scan: the constraint ranges
+in `composer.json` say what MAY be installed, the lock says what IS. If the lock
+is missing, run `composer update --dry-run` to see the resolution, say clearly
+that the scan used a fresh resolution, and treat the missing committed lockfile
+as a finding for an application.
+
+**Composer is required for the CVE tier only, never for the whole scan.** A plain
+PHP project (legacy code, a WordPress theme or plugin, hand-included libraries,
+a single script) has no `composer.lock`, so `composer audit` has nothing to
+resolve and there is no SCA surface at all. That is a finding in its own right,
+not a green light, and it is NOT a reason to refuse the project: static analysis
+is exactly what such a codebase needs most. Progpilot, Semgrep, PHPStan and PHPMD
+all run without Composer. State that the dependency tier did not run, and never
+report "0 advisories" without saying that nothing was scanned for them.
+
+**Do NOT use Psalm `--taint-analysis` as the taint tier.** It was the tool this
+skill named before and it does not finish on a legacy PHP codebase. Measured on a
+354-file, 94k-line plain-PHP project: Psalm re-analyses the file-scope
+`include_once` chain in every call context, so one bootstrap file was analysed
+1356 times in two minutes and two of 366 files completed in 35 minutes. Eight
+threads were killed by the OOM killer because Psalm forks per thread and each
+fork holds its own taint graph. Progpilot scanned the same tree in 90 seconds and
+Semgrep in about 3 minutes. Psalm remains usable for TYPE analysis; it is not the
+taint tier.
+
+**Progpilot does not model control flow that ends the request.** It reports a
+page that validates its input and then calls `exit()`, and it does not follow an
+`in_array()` whitelist or a `preg_replace()` strip. Read the guard above every
+reported line before you accept the finding. A finding whose guard refuses the
+input is a false positive, and you must say which guard closed it.
+
+**Semgrep withholds the code snippet.** `extra.lines` in the JSON reads
+`requires login`, so the finding carries a rule id, a path and a line but no
+evidence. Read that line from the file yourself before classifying it. Its
+`echoed-request` and `tainted-sql-string` rules also ignore `(int)` casts,
+`intval()`, `json_encode()` output and `htmlspecialchars()`, so the raw count is
+dominated by already-guarded lines.
+
+**Filter Semgrep before you triage it.** Keep the findings whose reported line
+holds a superglobal (`$_GET`, `$_POST`, `$_REQUEST`, `$_COOKIE`) with no cast and
+no escaping function on the same line. On the measured project that filter cut
+272 findings to 12 candidates, of which 2 were live reflected XSS. Report the
+full count AND the filtered count; never present the filtered set as the total.
+
+**The declared PHP version can lie about the runtime.** `require.php` in
+`composer.json` is the floor, but `config.platform.php` overrides what Composer
+*pretends* the runtime is when resolving. A project can therefore resolve
+packages for PHP 8.1 while production actually runs 8.3, or the reverse. Compare
+`php -v`, `require.php`, `config.platform.php`, the `Dockerfile` base image, and
+every CI workflow, and flag any drift. An end-of-life PHP branch is itself a
+security finding: it stops receiving patches even when every package is current.
+
+**Baselines hide real findings.** `phpstan-baseline.neon` suppresses pre-existing
+errors so a legacy codebase can adopt the tool. A green run with a baseline is
+NOT a clean codebase. Always report whether a baseline is in effect and how many
+findings it is suppressing; never present a baselined green as a genuine zero,
+and NEVER regenerate a baseline to make new findings disappear.
+
+**PHPStan's level decides what it even looks for.** Levels run 0 (loosest) to 10
+(strictest, formerly `max`). A green run at level 0 says almost nothing. Always
+report the level that actually applied, and when it is below 5 say plainly that
+the analysis is shallow.
+
+**Rector rewrites code, and its dry run is the only safe default.** `rector
+process` edits files in place. In `scan`/`report` mode ALWAYS pass `--dry-run`.
+Rector's suggestions depend entirely on the rule sets configured in `rector.php`
+and the target PHP version declared there; a suggestion list is meaningless
+without naming which sets ran.
+
+**Security vs quality are separate tiers.** Security findings (composer audit,
+Progpilot, Semgrep) always rank above code-quality findings (PHPStan, PHPMD,
+Rector). A PHPStan type nit never blocks the way a CVE does. Report both, but
+never let quality noise bury a real vulnerability. Rector suggestions are
+optional idiom upgrades; apply them only in `fix` mode and only when they do not
+change behavior.
+
+## Usage
+
+```
+/check-php          # scan whole project with all five tools, report all (default)
+/check-php scan     # same as default
+/check-php report   # scan + write a markdown report file
+/check-php fix      # scan, then propose/apply fixes after confirmation
+```
+
+## Step 1: Preconditions
+
+Verify this is a PHP project and the tools are available.
+
+1. Confirm this is a PHP project and determine its shape. Composer is NOT
+   required; a plain PHP project still gets the four static-analysis tools:
+   ```bash
+   test -f composer.json && head -30 composer.json || echo "NO composer.json: plain PHP mode"
+   # head exits 0 on empty input, so test the output itself, not the pipeline status
+   [ -n "$(find . -name '*.php' -not -path './vendor/*' -not -path './.git/*' -print -quit)" ] \
+     || echo "NO .php files: not a PHP project"
+   ```
+   STOP only when there are no `.php` files at all. Record the mode:
+   - **Composer mode** (`composer.json` present): all five tools run. Note the
+     `autoload.psr-4` source paths; they decide scan scope.
+   - **Plain PHP mode** (no `composer.json`): `composer audit` cannot run, the
+     others still do from their PHARs (see item 5). Derive the scan scope from
+     the real source directories instead:
+     ```bash
+     ls -d src app lib includes classes inc wp-content 2>/dev/null || echo "scope: repo root"
+     ```
+
+2. Confirm a lockfile exists; findings hinge on it. **Composer mode only:**
+   ```bash
+   test -f composer.lock && echo "composer.lock present" || echo "NO composer.lock"
+   ```
+   If missing, record in the report that the scan used a fresh resolution, and
+   for an application treat the missing committed lockfile as a finding.
+   In plain PHP mode there is no lockfile by definition; record the absent SCA
+   surface as a finding of its own (see Key facts) rather than a clean result.
+
+3. Record the runtime version; findings hinge on it:
+   ```bash
+   php -v && composer --version
+   ```
+   Progpilot v1.3.0 requires PHP 8.3 or newer. When the host PHP is older, or
+   when the project runs in a container, run it inside the container that has a
+   matching PHP and say in the report where it ran.
+
+4. Inventory EVERY declared PHP version and compare them. Drift between these is
+   itself a finding. This scans whatever exists without depending on shell glob
+   expansion (unmatched globs abort the command under zsh):
+   ```bash
+   rg '"php"' composer.json                                        # the floor
+   rg -A3 '"platform"' composer.json                               # what Composer pretends
+   # every other declaration, across whatever config files the repo actually has:
+   rg -n -i --hidden 'php-version"?:|php:[0-9]|PHP_VERSION' \
+     -g '*.yml' -g '*.yaml' -g 'Dockerfile*' -g '*.Dockerfile' .
+   ```
+   Flag any source whose PHP version differs from the `require.php` floor:
+   `config.platform.php`, `Dockerfile` base images, `php-version` in EVERY
+   workflow (`ci`, `release`, etc., not just one), and container/CI configs.
+   Check the floor against https://www.php.net/supported-versions.php; an
+   end-of-life branch is a security finding on its own.
+
+   A red CI job is not always visible in the run you are looking at. When the
+   inventory finds drift, check the last few runs of the affected workflow
+   (`gh run list --workflow=<name>.yml --limit 6 --json headSha,conclusion`),
+   because a job broken by an earlier bump keeps failing on every commit after
+   it and is easy to read as a new failure or to miss entirely.
+
+5. Ensure the tools are available. **Composer mode:**
+   ```bash
+   test -f vendor/bin/phpstan || composer require --dev phpstan/phpstan --no-interaction
+   test -f vendor/bin/rector  || composer require --dev rector/rector --no-interaction
+   test -f vendor/bin/phpmd   || composer require --dev phpmd/phpmd --no-interaction
+   # composer audit ships with Composer 2.4+; upgrade Composer if it is older
+   ```
+   Progpilot and Semgrep are NOT installed as dev dependencies: Progpilot runs
+   from its PHAR and Semgrep from its Docker image, so neither touches
+   `composer.json`. Download the Progpilot PHAR and pull the Semgrep image with
+   the Tool install commands in
+   [references/plain-php.md](references/plain-php.md). Prefer the project's own `vendor/bin` binaries over globally
+   installed ones so the configured rule sets and extensions resolve. If
+   installing a dev dependency would modify `composer.json`, ask the user first;
+   in `scan` mode you may run the tools via `composer exec` or a throwaway
+   install instead. If the project's CI pins specific tool versions (check
+   `.github/workflows/*.y*ml`), install those exact versions instead so local
+   results match CI.
+
+   **Plain PHP mode**: read [references/plain-php.md](references/plain-php.md)
+   in full and install the tools as its Tool install section says.
+
+## Step 2: Scan the whole project (all five tools)
+
+Run every tool against every source path. Capture human output plus
+machine-readable streams (authoritative for classification).
+
+Write every machine-readable stream into a fresh per-run directory, NEVER a
+fixed `/tmp/phpstan.json` / `/tmp/progpilot.json`. A shared path is the classic
+cross-project trap: if a tool errors and does not overwrite, you silently parse
+another repo's stale JSON as this project's findings. A unique dir per run makes
+a write failure show up as a missing file instead of stale data.
+
+```bash
+RUNDIR="$(mktemp -d /tmp/check-php.XXXXXXXX)"; echo "run dir: $RUNDIR"
+
+# --- Security ---
+composer audit ; echo "composer audit exit: $?"
+composer audit --format=json > "$RUNDIR/composer-audit.json" 2>/dev/null
+
+# Progpilot takes the files as ARGUMENTS, not a directory. Exit 1 means findings.
+find . -name '*.php' -not -path './vendor/*' -not -path './.git/*' > "$RUNDIR/phpfiles.txt"
+# zsh does not word-split an unquoted $(...), so load the list into an array (one element per line)
+phpfiles=("${(@f)$(<"$RUNDIR/phpfiles.txt")}")
+php -d memory_limit=6G "$PHARDIR/progpilot.phar" "${phpfiles[@]}" \
+  > "$RUNDIR/progpilot.json" 2>"$RUNDIR/progpilot.err" ; echo "progpilot exit: $?"
+
+# Semgrep: mount the repo READ-ONLY and write the JSON outside it, so the scan
+# cannot dirty the working tree.
+mkdir -p "$RUNDIR/semgrep"
+docker run --rm -v "$PWD":/src:ro -v "$RUNDIR/semgrep":/out semgrep/semgrep \
+  semgrep scan --config=p/php --config=p/owasp-top-ten --metrics=off \
+  --json -o /out/semgrep.json /src ; echo "semgrep exit: $?"
+
+# --- Code quality ---
+vendor/bin/phpstan analyse --no-progress ; echo "phpstan exit: $?"
+vendor/bin/phpstan analyse --no-progress --error-format=json > "$RUNDIR/phpstan.json" 2>/dev/null
+
+vendor/bin/rector process --dry-run ; echo "rector exit: $?"    # NEVER without --dry-run in scan mode
+
+# Cyclomatic complexity gate: every method must stay at or below 10.
+# PHPMD's codesize ruleset reports CyclomaticComplexity at a threshold of 10.
+vendor/bin/phpmd <src paths> text codesize ; echo "phpmd exit: $?"
+vendor/bin/phpmd <src paths> json codesize > "$RUNDIR/phpmd.json" 2>/dev/null
+```
+
+Also audit what actually ships, not just the whole tree:
+```bash
+composer audit --no-dev          # production-only advisories; label these separately
+```
+
+**Plain PHP mode** runs the scan without Composer, as the Scan section of
+[references/plain-php.md](references/plain-php.md) says.
+
+If step 4 showed the runtime differs from the declared floor, ALSO run the
+analysis pinned to the floor; that is what CI/production actually execute:
+```bash
+FLOOR=$(rg -m1 '"php"' composer.json | rg -o -m1 '[0-9]+\.[0-9]+' | head -1)
+vendor/bin/phpstan analyse --no-progress --php-version "${FLOOR/./0}"   # e.g. 8.1 -> 801
+```
+Report the floor-pinned result as the real one; a green scan on a newer local
+runtime does NOT clear what production runs.
+
+Before classifying, confirm the report belongs to THIS project. The scan scope is
+the `autoload.psr-4` source paths; every finding's file path MUST fall under the
+current repo root, and none may sit inside `vendor/`. If a path points outside it
+(a sibling project, a stale file), discard that finding and re-run the tool into
+a fresh `$RUNDIR`. Never report another project's issues as this one's.
+
+Notes:
+- Scan the real source paths from `autoload.psr-4` (commonly `src/`, `app/`),
+  not just the repo root, and never scan `vendor/`.
+- Exit codes: `composer audit` `1` = advisories found; Progpilot `1` = findings;
+  Semgrep `1` = findings; PHPStan `1` = errors; Rector `2` = changes proposed
+  (with `--dry-run`). `0` = clean for all. None of these are tool errors; parse
+  the findings.
+- Semgrep's `--config=p/...` rule packs are fetched from the registry, so that
+  tier needs network access. If the fetch fails, say the pattern tier did not run
+  rather than reporting Progpilot's count as the whole security result.
+- PHPStan honors `phpstan.neon`/`phpstan.dist.neon` including its `level` and any
+  baseline; Rector honors `rector.php`. Note which config and which level applied
+  in the report, and whether a baseline is suppressing findings:
+  ```bash
+  ls -1 phpstan-baseline.neon 2>/dev/null
+  wc -l < phpstan-baseline.neon                      # rough size of what is hidden
+  ```
+
+## Step 3: Classify every finding
+
+Read [references/classify.md](references/classify.md) in full before you classify
+the first finding. It lists, per tool, the fields to extract and the checks that
+separate a real finding from a false positive. Then rank all findings in the
+order of its "Ranking" section. The security tier always comes first.
+
+## Step 4: Produce the report
+
+Always print a ranked summary to the user, most severe first. Read
+[references/report-template.md](references/report-template.md) and use its
+shape exactly.
+
+**Verdict rule:** Quality is 🟢 green ONLY when PHPStan, PHPMD AND Rector all report
+zero AND no baseline is suppressing findings. Any Rector suggestion (or any PHPStan
+error, or an active baseline) means quality is NOT clean; mark it 🟡 yellow and
+list the outstanding items. Never call a tier green while it still has open
+findings, however minor.
+
+**Coverage rule:** A green security verdict MUST name what was not scanned. In
+plain PHP mode that is the whole dependency tier: `composer audit` did not run,
+so "0 advisories" means "nothing was scanned for advisories", and reporting it as
+safety is a lie. Name the skipped tools (Rector too, when no PHAR exists; Semgrep
+when the registry fetch failed) rather than letting the report imply all five ran.
+
+Security follows the same bar. Judging a taint finding a false positive does not
+close it until you have named the guard that refuses the input. Count open
+findings, never "real" ones. Semgrep findings you filtered out are not closed
+either: say how many were filtered and on what rule.
+
+For `report` mode, also write this to `VULN-REPORT.md` (or append to an
+existing `BUG-REPORT.md` if the project uses one) in English.
+
+## Step 5: Fix (only in `fix` mode, after confirmation)
+
+Never edit files in `scan`/`report` mode. In `fix` mode, read
+[references/fix.md](references/fix.md) in full before you change any file, and
+follow every step in it.
+
+## Rules
+
+- Default to `scan`; run ALL FIVE tools (composer audit, Progpilot, Semgrep,
+  PHPStan, Rector) plus the PHPMD complexity gate every time; never modify files
+  unless invoked as `fix`.
+- NEVER use Psalm `--taint-analysis` as the taint tier. It does not finish on a
+  legacy PHP codebase; Progpilot and Semgrep are the taint tier.
+- Read the reported line, and the guard above it, from the FILE before you
+  classify any Progpilot or Semgrep finding. Progpilot does not model `exit()` or
+  an `in_array()` whitelist, and Semgrep reports `extra.lines` as
+  `requires login`, so neither tool's output is evidence on its own.
+- Report the raw Semgrep count AND the filtered count, and name the filter. Never
+  present the filtered set as the total.
+- Reproduce every taint finding against the running application before you fix
+  it, and put the proving response in the commit message. Report a finding you
+  cannot reproduce as unproven.
+- Enforce a cyclomatic complexity limit of 10 per method with
+  `phpmd <src paths> text codesize`. Any violation is a finding. NEVER raise the
+  threshold, add a `@SuppressWarnings` annotation, or drop the gate to make the
+  report green; refactor into smaller single-responsibility methods instead.
+- NEVER refuse a PHP project because it has no `composer.json`. STOP only when
+  there are no `.php` files. Without Composer, run Progpilot, Semgrep, PHPStan
+  and PHPMD from their PHARs and the Docker image, skip `composer audit` and
+  Rector, and name every tool that did not run.
+- State the coverage gap in every security verdict: in plain PHP mode nothing was
+  scanned for advisories, so "0 advisories" must never be presented as safety.
+- ALWAYS pass `--dry-run` to Rector outside `fix` mode; it rewrites files in
+  place.
+- Mount the repository READ-ONLY for Semgrep and write its JSON outside the
+  repository, so a scan cannot dirty the working tree.
+- NEVER truncate a scan command's output with `head`, `tail`, or a count flag.
+  A capped run reports the first few findings and hides the rest, so the next
+  run finds work you already called done. Read the whole output; use the
+  machine-readable stream in `$RUNDIR` when the human output is long. A
+  config-header display, an existence probe and a single-value extraction may
+  still use them, because they read one known field, not a finding list.
+- Keep security and code-quality findings in SEPARATE tiers in the report;
+  security always ranks first. Never let PHPStan/Rector noise bury a real CVE.
+- Report EVERY finding from all five tools, including dev-dependency CVEs,
+  lower-severity advisories, PHPStan errors, and Rector suggestions; do not
+  silently drop anything.
+- Run `composer audit` both with and without `--no-dev`, and label production
+  and development advisories separately; a dev CVE is a build/CI supply-chain
+  risk, not a production one, and must not be dropped.
+- ALWAYS report whether a PHPStan baseline is active and how much it suppresses;
+  a baselined green is NOT a clean codebase. NEVER regenerate a baseline to hide
+  new findings.
+- ALWAYS report the PHPStan level that applied; a green run below level 5 is a
+  shallow result and must be labelled as such.
+- Run PHPStan over the WHOLE tree, never one file, when the file uses a class
+  defined elsewhere; a single-file run reports `class.notFound` for every such
+  class and hides the findings that depend on those types.
+- Report the runtime version, the `require.php` floor, and any
+  `config.platform.php` override in every report; flag drift between them and
+  treat an end-of-life PHP branch as a security finding.
+- Never "fix" an end-of-life runtime by editing project code; it is a version
+  bump; raise the PHP version in EVERY source that declares it, not just
+  `composer.json`, then re-run the inventory and confirm none still names a
+  version below the floor.
+- Write every machine-readable stream into a fresh `mktemp -d` run directory,
+  never a fixed `/tmp` path, so a failed write shows up as a missing file instead
+  of another project's stale JSON.
+- Confirm every finding's file path falls under the current repo root and outside
+  `vendor/` before classifying it; discard and re-scan anything that points
+  elsewhere.
+- Clean up any throwaway tool install this run made, and restore `composer.json`
+  and `composer.lock` to their committed state.
+- Scan against a lockfile; if none exists, say the scan used a fresh resolution,
+  and treat an application's missing committed lockfile as a finding.
+- Rector suggestions are optional and behavior-preserving; apply only in `fix`
+  mode with user agreement, review every hunk, and never treat them as blocking
+  defects.
+- If the project's CI pins scanner versions, scan with those exact versions so
+  local results match CI.
+- Reports are written in English; explanations to the user follow the user's
+  language.
+- Confirm with the user before applying any dependency upgrade, runtime bump, or
+  code change in `fix` mode.
+- Always re-run the project's test suite after a dependency fix.

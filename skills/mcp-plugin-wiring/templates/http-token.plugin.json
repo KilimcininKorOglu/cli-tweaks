@@ -1,0 +1,15 @@
+{
+  "name": "acme-tools",
+  "version": "1.0.0",
+  "description": "Connects the example reports service",
+  "license": "MIT",
+  "author": { "name": "Example Team" },
+  "userConfig": {
+    "api_token": {
+      "type": "string",
+      "title": "API token",
+      "description": "Token for the example reports API",
+      "sensitive": true
+    }
+  }
+}
