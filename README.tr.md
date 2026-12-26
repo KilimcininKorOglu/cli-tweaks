@@ -8,26 +8,9 @@ Factory Droid ve Claude Code için planlama otomasyonu, kalıcı bellek, akıll�
 
 ### Hook'lar
 
-| Hook                   | Olay                          | Açıklama                                                                                                                                                                                                                                                                                                                                                                       |
-|------------------------|-------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `session-start.py`     | SessionStart/compact          | Oturumun proje adını kilitler, global kullanıcı dosyalarını context'e enjekte eder                                                                                                                                                                                                                                                                                             |
-| `save-plan.py`         | PreToolUse                    | Plan onay beklerken bildirim gönderir; Factory'de ayrıca planı diske kaydeder                                                                                                                                                                                                                                                                                                  |
-| `notify-ask.py`        | PreToolUse                    | Soru cevap beklerken proje adıyla bildirim gönderir                                                                                                                                                                                                                                                                                                                            |
-| `notify-stop.py`       | Stop/StopFailure              | Turn bittiğinde son mesajdan veya hatadan tek satırlık alıntıyla bildirim gönderir                                                                                                                                                                                                                                                                                             |
-| `memory-reinject.py`   | UserPromptSubmit              | Her 15. prompt'ta global talimat dosyalarını tekrar enjekte ederek context kaybını önler                                                                                                                                                                                                                                                                                       |
-| `compact-reinject.py`  | SessionStart:compact          | Context sıkıştırmasından sonra talimat dosyalarını (argv ile) tekrar enjekte eder                                                                                                                                                                                                                                                                                              |
-| `git-protect.py`       | PreToolUse (Bash, Write/Edit) | Global gitignore'da yazan bir path'in git'e girmesini engeller: `--force` ile bile `git add`, içeriği ispatlanamayan operand (`.`, `-A`, glob, dizin, değişken), `git update-index --add`, `git -c core.excludesfile=`, korumalı path'te `git commit`/`git mv`, `~/.gitignore_global`'in Bash, Write veya Edit ile değişmesi ve `.gitignore`'a Bash ile `!` negation yazılması |
-| `bash-search-guard.py` | PreToolUse (Bash)             | Dosya okuyan shell aramasını (`grep`, `sed`, `rg`, `ack`, `ag`, `git grep`) ve shell ile dosya dökümünü (`cat`, `head`, `tail`, `nl`, `more`, `less`, `bat`) engeller, ripwire MCP'ye ve Read tool'una yönlendirir; pipe ile filtreleme, redirect ve `tail -f` serbest kalır                                                                                                   |
-| `notify.py`            | (yardımcı modül)              | Platformlar arası masaüstü bildirimleri (macOS, Linux, Windows)                                                                                                                                                                                                                                                                                                                |
-| `instructions.py`      | (yardımcı modül)              | `settings.json` içindeki `globalInjectFiles` listesini okur ve bu talimat dosyalarını yükler                                                                                                                                                                                                                                                                                   |
-| `project.py`           | (yardımcı modül)              | Oturumun proje adını, session lock'unu ve yeniden enjeksiyon sayacını çözer                                                                                                                                                                                                                                                                                                    |
-
-`memory-save.py` artık bu repoda değil. Bellek sistemi
-[claude-code-mods](https://github.com/KilimcininKorOglu/claude-code-mods)
-reposundaki `memory-save` plugin'ine taşındı: MEMORY.md'yi oturum başında,
-resume'da, `/clear` ve compaction sonrasında yükler; turn'ün öğrendiklerini
-`Stop` olayını bloklamadan arka planda kaydeder. Buradaki hook'lar bu nedenle
-proje belleğini artık enjekte etmez ve kaydetmez.
+| Hook             | Olay                          | Açıklama                                                                                                                                                                                                                                                                                                                                                                       |
+|------------------|-------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `git-protect.py` | PreToolUse (Bash, Write/Edit) | Global gitignore'da yazan bir path'in git'e girmesini engeller: `--force` ile bile `git add`, içeriği ispatlanamayan operand (`.`, `-A`, glob, dizin, değişken), `git update-index --add`, `git -c core.excludesfile=`, korumalı path'te `git commit`/`git mv`, `~/.gitignore_global`'in Bash, Write veya Edit ile değişmesi ve `.gitignore`'a Bash ile `!` negation yazılması |
 
 ### Skill'ler
 
@@ -157,7 +140,6 @@ cli-tweaks/
     settings.json.example
   tests/git-protect/        <-- git-protect.py için davranış testleri
   Makefile                  <-- make test, make lint
-  SOUL.md.template          <-- Özel persona şablonu
 ```
 
 ## Kurulum
@@ -225,101 +207,30 @@ Dosyaları kopyaladıktan sonra, hook tanımlarını `settings.json` dosyanıza 
 Yalnızca ihtiyacınız olanları seçin. Aşağıdaki örnekler `factory/` kullanır; Claude Code için `claude/` ile değiştirin.
 
 ```bash
-# Yalnızca bildirim hook'ları (notify.py, ikisi için de gereklidir)
-cp factory/hooks/save-plan.py ~/.factory/hooks/
-cp factory/hooks/notify-ask.py ~/.factory/hooks/
-cp factory/hooks/notify-stop.py ~/.factory/hooks/
-cp factory/hooks/notify.py ~/.factory/hooks/
-
-# Yalnızca talimat enjeksiyonu (belleğin kendisi memory-save mod'unda)
-cp factory/hooks/session-start.py ~/.factory/hooks/
-cp factory/hooks/memory-reinject.py ~/.factory/hooks/
-cp factory/hooks/instructions.py ~/.factory/hooks/
-cp factory/hooks/project.py ~/.factory/hooks/
+# Yalnızca gitignore koruması
+cp factory/hooks/git-protect.py ~/.factory/hooks/
 
 # Yalnızca commit skill'i
 cp -r factory/skills/commit ~/.factory/skills/
 ```
 
-> **Not:** `save-plan.py`, `notify-ask.py` ve `notify-stop.py`, çalışma zamanında `notify.py`'yi import eder. Hangisini kopyalarsanız kopyalayın, `notify.py`'yi de birlikte alın.
-
 Ardından ilgili hook kayıtlarını `settings.json` dosyanıza ekleyin.
 
 ## Nasıl Çalışır
-
-### Plan Kaydetme
-
-Ajanın yerleşik plan modunu kullanıp çıktığınızda (`ExitPlanMode` Claude Code'da, `ExitSpecMode` Factory Droid'de), `save-plan.py` hook'u bu olayı yakalar.
-
-Her iki platform da hook'u `PreToolUse` olayına kaydeder. Bu olay, onay istemi sizi beklemeye başlamadan **önce** çalışır. Bildirimin işe yaradığı an tam olarak budur: plan ekrandadır ve cevabınızı bekler. `PostToolUse` ise ancak siz cevap verdikten sonra çalışırdı, yani bildirim için çok geç olurdu. Bildirim proje adını gösterir, böylece birden fazla oturum açıkken hangisinin sizi beklediğini ayırt edebilirsiniz.
-
-Hook aracı asla bloke etmez: çıkış kodu 0 verir ve stdout'a hiçbir şey yazmaz, onay istemi etkilenmez.
-
-Factory Droid'de hook ayrıca plan içeriğini `~/.factory/plans/<proje>/` dizinine yazar. Artık onaydan önce çalıştığı için, planı onaylasanız da onaylamasanız da arşivlenir. Claude Code'da tool hook'a plan içeriği vermez, bu yüzden yalnızca bildirim gönderilir.
-
-### Otomatik Bellek
-
-Bellek sistemi, ajana oturumlar arası kalıcı ve projeye özel bir bellek sağlar. Bellek, ortak bir konumda (`~/.cli-tweaks/memory/`) saklanır, böylece Factory Droid ve Claude Code aynı bilgi tabanına erişebilir:
-
-- MEMORY.md'yi okumak ve yazmak [claude-code-mods](https://github.com/KilimcininKorOglu/claude-code-mods) reposundaki `memory-save` plugin'inin işidir. Dosyayı oturum başında, resume'da, `/clear` ve compaction sonrasında yükler; turn'ün öğrendiklerini `Stop` olayını bloklamadan turn sonrasında kaydeder
-- `session-start.py`, buradaki her projeye özel hook'un okuduğu session project-name lock'unu yazar, böylece cwd değişse de proje aynı kalır
-- Her 15. prompt'ta `memory-reinject.py`, global talimat dosyalarınızı (`~/.claude/CLAUDE.md` veya `~/.factory/AGENTS.md`) yeniden enjekte ederek uzun oturumlarda context kaybını önler
-- Bellek dosyaları proje bazında ana indeks ve konu dosyalarıyla düzenlenir
-
-### Sıkıştırma Sonrası Yeniden Enjeksiyon
-
-Context window sıkıştırıldığında AGENTS.md veya CLAUDE.md talimatları kaybolur. Sıkıştırmadan sonra `compact-reinject.py` proje talimat dosyasını, `session-start.py` ise global talimat dosyalarını yeniden enjekte eder. Proje belleğini bu hook'lar değil, `memory-save` plugin'i yeniden yükler.
 
 ### Commit Skill'i
 
 `/commit` skill'i, commit öncesi tam git context'ini toplar (status, diff, branch, son log), reponuzun mevcut commit stilini taklit eder, git güvenlik protokolünü uygular ve `--amend`, `--wip`, `--push`, `--all` gibi flag'leri destekler.
 
-### Özel Persona (SOUL.md)
+### Gitignore Korumasını Kapatma
 
-Ajanın sizinle nasıl iletişim kurduğunu şekillendiren özel bir persona tanımlayabilirsiniz. Yapılandırma dizininizde bir `SOUL.md` dosyası oluşturun ve `settings.json`'daki `globalInjectFiles` listesine ekleyin:
-
-```json
-{
-  "globalInjectFiles": [
-    "~/.factory/AGENTS.md",
-    "~/.factory/SOUL.md"
-  ]
-}
-```
-
-`session-start.py` hook'u listelenen tüm dosyaları oturum başında ve context sıkıştırmasından sonra enjekte eder. `SOUL.md.template` dosyasında örnek bir "sert sevgi" personası bulunur -- kopyalayıp kendi tercihinize göre özelleştirin.
-
-### Masaüstü Bildirimleri
-
-Masaüstü bildirimleri `settings.json` dosyanızda özellik bazında yapılandırılır:
+`git-protect.py` varsayılan olarak açıktır. Kapatmak için `settings.json` dosyanızda `hookProtectGitignore` key'ini `false` yapın:
 
 ```json
 {
-  "hookNotifyPlanSave": true,
-  "hookNotifyAskUser": true,
-  "hookNotifyStop": true
+  "hookProtectGitignore": false
 }
 ```
-
-- `hookNotifyPlanSave`: Plan onay beklerken bildirim (varsayılan: `false`)
-- `hookNotifyAskUser`: Soru cevap beklerken bildirim (varsayılan: `false`)
-- `hookNotifyStop`: Turn bittiğinde veya hatayla sonlandığında bildirim (varsayılan: `false`)
-
-Her key JSON `true` olmalıdır. `"false"` metni dahil başka her değer özelliği kapalı bırakır ve stderr'e bildirilir.
-
-### Güvenlik Hook'larını Kapatma
-
-`git-protect.py` ve `bash-search-guard.py` varsayılan olarak açıktır. Birini kapatmak için `settings.json` dosyanızda ilgili key'i `false` yapın:
-
-```json
-{
-  "hookProtectGitignore": false,
-  "hookBlockBashSearch": false
-}
-```
-
-- `hookProtectGitignore`: `git-protect.py` hook'unu açar veya kapatır (varsayılan: `true`)
-- `hookBlockBashSearch`: `bash-search-guard.py` hook'unu açar veya kapatır (varsayılan: `true`)
 
 Key yoksa hook açık kalır. JSON `true` veya `false` dışındaki her değer de hook'u açık bırakır ve stderr'e bildirilir.
 
@@ -339,7 +250,7 @@ Key yoksa hook açık kalır. JSON `true` veya `false` dışındaki her değer d
 | `python3 -I tests/git-protect/test_fix.py claude/hooks/git-protect.py`      | Tek bir suite'i tek bir hook kopyasına karşı çalıştırır                       |
 | `python3 -I tests/git-protect/test_fix.py claude/hooks/git-protect.py case` | `test_fix.py` içindeki tek bir grubu çalıştırır                               |
 
-Suite'ler `read_probe.py`, `test_fix.py` (`case`, `dironly`, `negation`, `symlink` ve `timeout` grupları) ve `test_anchor.py` dosyalarıdır. Diğer hook'ların suite'i yoktur.
+Suite'ler `read_probe.py`, `test_fix.py` (`case`, `dironly`, `negation`, `symlink` ve `timeout` grupları) ve `test_anchor.py` dosyalarıdır.
 
 ## Platform Farklılıkları
 

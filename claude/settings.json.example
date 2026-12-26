@@ -1,22 +1,5 @@
 {
-  "globalInjectFiles": [
-    "~/.claude/CLAUDE.md"
-  ],
-  "hookNotifyPlanSave": false,
-  "hookNotifyAskUser": false,
-  "hookNotifyStop": false,
-  "hookBlockBashSearch": true,
   "hooks": {
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/memory-reinject.py"
-          }
-        ]
-      }
-    ],
     "PreToolUse": [
       {
         "matcher": "Bash",
@@ -25,31 +8,6 @@
             "type": "command",
             "command": "python3 ~/.claude/hooks/git-protect.py",
             "timeout": 5
-          },
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/bash-search-guard.py",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "ExitPlanMode",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/save-plan.py",
-            "timeout": 15
-          }
-        ]
-      },
-      {
-        "matcher": "AskUserQuestion",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/notify-ask.py",
-            "timeout": 15
           }
         ]
       },
@@ -60,49 +18,6 @@
             "type": "command",
             "command": "python3 ~/.claude/hooks/git-protect.py",
             "timeout": 5
-          }
-        ]
-      }
-    ],
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/session-start.py",
-            "timeout": 10
-          }
-        ]
-      },
-      {
-        "matcher": "compact",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/compact-reinject.py CLAUDE.md",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/notify-stop.py",
-            "timeout": 15
-          }
-        ]
-      }
-    ],
-    "StopFailure": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/notify-stop.py",
-            "timeout": 15
           }
         ]
       }

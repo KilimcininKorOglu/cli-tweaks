@@ -8,25 +8,9 @@ A collection of hooks and skills for Factory Droid and Claude Code that add plan
 
 ### Hooks
 
-| Hook                   | Event                         | Description                                                                                                                                                                                                                                                                                                                                                                          |
-|------------------------|-------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `session-start.py`     | SessionStart/compact          | Locks the session project name and injects the global user files into context                                                                                                                                                                                                                                                                                                        |
-| `save-plan.py`         | PreToolUse                    | Notifies while a plan waits for approval; also saves the plan to disk on Factory                                                                                                                                                                                                                                                                                                     |
-| `notify-ask.py`        | PreToolUse                    | Notifies while a question waits for an answer, with the project name                                                                                                                                                                                                                                                                                                                 |
-| `notify-stop.py`       | Stop/StopFailure              | Notifies when the turn ends, with a one-line excerpt of the final message or the error                                                                                                                                                                                                                                                                                               |
-| `memory-reinject.py`   | UserPromptSubmit              | Re-injects the global instruction files every 15th prompt to counter recency drift                                                                                                                                                                                                                                                                                                   |
-| `compact-reinject.py`  | SessionStart:compact          | Re-injects instruction files (via argv) after context compaction                                                                                                                                                                                                                                                                                                                     |
-| `git-protect.py`       | PreToolUse (Bash, Write/Edit) | Keeps a path listed in the global gitignore out of git: `git add` even with `--force`, an operand it cannot prove safe (`.`, `-A`, a glob, a directory, a variable), `git update-index --add`, `git -c core.excludesfile=`, `git commit`/`git mv` on a protected path, a Bash, Write or Edit change to `~/.gitignore_global`, and a Bash write of a `!` negation into a `.gitignore` |
-| `bash-search-guard.py` | PreToolUse (Bash)             | Blocks a shell search that reads files (`grep`, `sed`, `rg`, `ack`, `ag`, `git grep`) and a shell file dump (`cat`, `head`, `tail`, `nl`, `more`, `less`, `bat`), pointing at the ripwire MCP and the Read tool; piped filtering, redirects and `tail -f` stay allowed                                                                                                               |
-| `notify.py`            | (helper module)               | Cross-platform desktop notifications (macOS, Linux, Windows)                                                                                                                                                                                                                                                                                                                         |
-| `instructions.py`      | (helper module)               | Reads `globalInjectFiles` from `settings.json` and loads those instruction files                                                                                                                                                                                                                                                                                                     |
-| `project.py`           | (helper module)               | Resolves the session project name, the session lock and the re-injection counter                                                                                                                                                                                                                                                                                                     |
-
-`memory-save.py` is no longer part of this repository. The memory system moved to
-the `memory-save` plugin in [claude-code-mods](https://github.com/KilimcininKorOglu/claude-code-mods):
-it loads MEMORY.md at startup, resume, `/clear` and compaction, and saves what a
-turn learned in the background instead of blocking the `Stop` event. The hooks
-here therefore no longer inject or save project memory.
+| Hook             | Event                         | Description                                                                                                                                                                                                                                                                                                                                                                          |
+|------------------|-------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `git-protect.py` | PreToolUse (Bash, Write/Edit) | Keeps a path listed in the global gitignore out of git: `git add` even with `--force`, an operand it cannot prove safe (`.`, `-A`, a glob, a directory, a variable), `git update-index --add`, `git -c core.excludesfile=`, `git commit`/`git mv` on a protected path, a Bash, Write or Edit change to `~/.gitignore_global`, and a Bash write of a `!` negation into a `.gitignore` |
 
 ### Skills
 
@@ -156,7 +140,6 @@ cli-tweaks/
     settings.json.example
   tests/git-protect/        <-- Behavior suites for git-protect.py
   Makefile                  <-- make test, make lint
-  SOUL.md.template          <-- Custom persona template
 ```
 
 ## Installation
@@ -224,101 +207,30 @@ Copy the `hooks` section from the example file into your existing settings, or u
 Pick only what you need. Examples below use `factory/`; replace with `claude/` for Claude Code.
 
 ```bash
-# Just the notification hooks (notify.py is required by both)
-cp factory/hooks/save-plan.py ~/.factory/hooks/
-cp factory/hooks/notify-ask.py ~/.factory/hooks/
-cp factory/hooks/notify-stop.py ~/.factory/hooks/
-cp factory/hooks/notify.py ~/.factory/hooks/
-
-# Just the instruction injection (memory itself lives in the memory-save mod)
-cp factory/hooks/session-start.py ~/.factory/hooks/
-cp factory/hooks/memory-reinject.py ~/.factory/hooks/
-cp factory/hooks/instructions.py ~/.factory/hooks/
-cp factory/hooks/project.py ~/.factory/hooks/
+# Just the gitignore guard
+cp factory/hooks/git-protect.py ~/.factory/hooks/
 
 # Just the commit skill
 cp -r factory/skills/commit ~/.factory/skills/
 ```
 
-> **Note:** `save-plan.py`, `notify-ask.py`, and `notify-stop.py` import `notify.py` at runtime. Always copy `notify.py` alongside any of them.
-
 Then add the corresponding hook entries to your `settings.json`.
 
 ## How It Works
-
-### Plan Saving
-
-When you use the agent's built-in plan mode and exit it (`ExitPlanMode` on Claude Code, `ExitSpecMode` on Factory Droid), the `save-plan.py` hook captures the event.
-
-Both platforms register it on `PreToolUse`, which fires *before* the approval prompt blocks on you. That is the moment a notification is useful: the plan is on screen and waiting for your answer. `PostToolUse` would only fire after you already answered, which is too late to be worth a notification. The notification names the project, so you can tell which session wants you when several are open.
-
-The hook never blocks the tool: it exits 0 and writes nothing to stdout, so the approval prompt proceeds untouched.
-
-On Factory Droid the hook also writes the plan content to `~/.factory/plans/<project>/`. Because it now runs before approval, a plan is archived whether or not you approve it. On Claude Code the tool provides no plan content to the hook, so it only notifies.
-
-### Auto Memory
-
-The memory system gives your agent persistent, project-scoped memory across sessions. Memory is stored in a shared location (`~/.cli-tweaks/memory/`) so Factory Droid and Claude Code can both access the same knowledge base:
-
-- Reading and writing MEMORY.md is the job of the `memory-save` plugin in [claude-code-mods](https://github.com/KilimcininKorOglu/claude-code-mods). It loads the file at startup, resume, `/clear` and compaction, and saves what a turn learned after the turn, without blocking the `Stop` event
-- `session-start.py` writes the session project-name lock that every project-scoped hook here reads, so the memory of a moved cwd still resolves to the same project
-- Every 15th prompt, `memory-reinject.py` re-injects your global instruction files (`~/.claude/CLAUDE.md` or `~/.factory/AGENTS.md`) to counter recency drift in long sessions
-- Memory files are organized per project with a main index and topic files
-
-### Compaction Re-injection
-
-When the context window gets compacted, your AGENTS.md or CLAUDE.md instructions are lost. After compaction, `compact-reinject.py` re-injects the project instruction file and `session-start.py` re-injects the global instruction files. Project memory is reloaded by the `memory-save` plugin, not by these hooks.
 
 ### Commit Skill
 
 The `/commit` skill gathers full git context before committing (status, diff, branch, recent log), matches your repository's existing commit style, enforces a git safety protocol, and supports flags like `--amend`, `--wip`, `--push`, and `--all`.
 
-### Custom Persona (SOUL.md)
+### Turning Off the Gitignore Guard
 
-You can define a custom persona that shapes how the agent communicates with you. Create a `SOUL.md` file in your config directory and add it to `globalInjectFiles` in your `settings.json`:
-
-```json
-{
-  "globalInjectFiles": [
-    "~/.factory/AGENTS.md",
-    "~/.factory/SOUL.md"
-  ]
-}
-```
-
-The `session-start.py` hook injects all listed files at session start and after context compaction. A template is provided in `SOUL.md.template` with an example "tough love" persona -- copy and customize it to your preference.
-
-### Desktop Notifications
-
-Desktop notifications are configured per-feature in your `settings.json`:
+`git-protect.py` is on by default. Set `hookProtectGitignore` to `false` in your `settings.json` to turn it off:
 
 ```json
 {
-  "hookNotifyPlanSave": true,
-  "hookNotifyAskUser": true,
-  "hookNotifyStop": true
+  "hookProtectGitignore": false
 }
 ```
-
-- `hookNotifyPlanSave`: Notifications when a plan waits for approval (default: `false`)
-- `hookNotifyAskUser`: Notifications when a question waits for an answer (default: `false`)
-- `hookNotifyStop`: Notifications when the turn ends or fails (default: `false`)
-
-Each key must be JSON `true`. Any other value, including the string `"false"`, leaves the feature off and is reported on stderr.
-
-### Turning Off the Safety Hooks
-
-`git-protect.py` and `bash-search-guard.py` are on by default. Set a key to `false` in your `settings.json` to turn one off:
-
-```json
-{
-  "hookProtectGitignore": false,
-  "hookBlockBashSearch": false
-}
-```
-
-- `hookProtectGitignore`: Turns `git-protect.py` on or off (default: `true`)
-- `hookBlockBashSearch`: Turns `bash-search-guard.py` on or off (default: `true`)
 
 A missing key leaves the hook on. Any value other than JSON `true` or `false` also leaves it on and is reported on stderr.
 
@@ -338,7 +250,7 @@ A missing key leaves the hook on. Any value other than JSON `true` or `false` al
 | `python3 -I tests/git-protect/test_fix.py claude/hooks/git-protect.py`      | Runs one suite against one hook copy                          |
 | `python3 -I tests/git-protect/test_fix.py claude/hooks/git-protect.py case` | Runs one group of `test_fix.py`                               |
 
-The suites are `read_probe.py`, `test_fix.py` (groups `case`, `dironly`, `negation`, `symlink` and `timeout`) and `test_anchor.py`. The other hooks have no suite.
+The suites are `read_probe.py`, `test_fix.py` (groups `case`, `dironly`, `negation`, `symlink` and `timeout`) and `test_anchor.py`.
 
 ## Platform Differences
 
