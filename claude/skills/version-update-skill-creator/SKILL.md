@@ -25,26 +25,29 @@ Scan the project and create the skill.
 
 Scan the project for every place the version is written. The table below lists common starting points, but it is NOT exhaustive -- always finish with the content sweep in the next section. For each file found, note the exact version field location:
 
-| File                    | Version Field                                           | Example                        |
-|-------------------------|---------------------------------------------------------|--------------------------------|
-| `package.json`          | `"version": "X.Y.Z"`                                   | `"version": "1.2.0"`          |
-| `pyproject.toml`        | `[project].version` or `[tool.poetry].version`          | `version = "1.2.0"`           |
-| `Cargo.toml`            | `[package].version`                                     | `version = "1.2.0"`           |
-| `pubspec.yaml`          | `version:`                                              | `version: 1.2.0`              |
-| `build.gradle`          | `version =` or `version '...'`                          | `version = '1.2.0'`           |
-| `build.gradle.kts`      | `version =`                                             | `version = "1.2.0"`           |
-| `pom.xml`               | Top-level `<version>`                                   | `<version>1.2.0</version>`    |
-| `setup.py`              | `version=` in setup() call                              | `version="1.2.0"`             |
-| `setup.cfg`             | `[metadata].version`                                    | `version = 1.2.0`             |
-| `VERSION` / `VERSION.txt` | Entire file content                                   | `1.2.0`                       |
-| `*.gemspec`             | `.version =`                                            | `spec.version = "1.2.0"`      |
-| `mix.exs`               | `version:`                                              | `version: "1.2.0"`            |
-| `Chart.yaml`            | `version:` and `appVersion:`                            | `version: 1.2.0`              |
-| `*.csproj`              | `<Version>` (or `<VersionPrefix>`)                      | `<Version>1.2.0</Version>`    |
-| `__init__.py` / `_version.py` | `__version__`                                     | `__version__ = "1.2.0"`       |
+| File                          | Version Field                                        | Example                    |
+|-------------------------------|------------------------------------------------------|----------------------------|
+| `package.json`                | `"version": "X.Y.Z"`                                 | `"version": "1.2.0"`       |
+| `pyproject.toml`              | `[project].version` or `[tool.poetry].version`       | `version = "1.2.0"`        |
+| `Cargo.toml`                  | `[package].version` or `[workspace.package].version` | `version = "1.2.0"`        |
+| `pubspec.yaml`                | `version:`                                           | `version: 1.2.0`           |
+| `build.gradle`                | `version =` or `version '...'`                       | `version = '1.2.0'`        |
+| `build.gradle.kts`            | `version =`                                          | `version = "1.2.0"`        |
+| `pom.xml`                     | Top-level `<version>`                                | `<version>1.2.0</version>` |
+| `setup.py`                    | `version=` in setup() call                           | `version="1.2.0"`          |
+| `setup.cfg`                   | `[metadata].version`                                 | `version = 1.2.0`          |
+| `VERSION` / `VERSION.txt`     | Entire file content                                  | `1.2.0`                    |
+| `*.gemspec`                   | `.version =`                                         | `spec.version = "1.2.0"`   |
+| `mix.exs`                     | `version:`                                           | `version: "1.2.0"`         |
+| `Chart.yaml`                  | `version:` and `appVersion:`                         | `version: 1.2.0`           |
+| `*.csproj`                    | `<Version>` (or `<VersionPrefix>`)                   | `<Version>1.2.0</Version>` |
+| `__init__.py` / `_version.py` | `__version__`                                        | `__version__ = "1.2.0"`    |
 
 Also detect:
 - **Build command**: Check `package.json` scripts (build), `Makefile` (build target), `Cargo.toml` (cargo build), `pyproject.toml` (build system), `go.mod` (go build)
+- **Rust build tools** (only with a `Cargo.toml`): run `command -v cargo-gc || echo "NO cargo-gc"; command -v mbx || echo "NO mbx"; command -v cargo`. If `cargo-gc` exists, every Cargo command that compiles gets the `gc` prefix in the generated skill (`cargo gc build`, `cargo gc test`). If it does not exist, use plain `cargo`, because `cargo gc` then fails with `no such command`. If `mbx` exists, `command -v cargo` must print its shim (a path that ends in `mbx/bin/cargo`), and the generated skill compiles in the normal environment only: when the tests need a clean environment, it compiles with `--no-run` first and runs only the test binary under `env -i`
+- **Cargo workspace version** (only when the root `Cargo.toml` has a `[workspace]` table): when `[workspace.package].version` exists, it is the primary version field. A crate with `version.workspace = true` inherits it and is not edited. A crate with its own `version = "..."` line is bumped only when that line holds the release version and the crate ships with the release; else list it in the generated skill as an independent version that a release does not change. `cargo metadata --no-deps --format-version 1` prints the version of every member. `Cargo.lock` is regenerated by the build and never edited by hand; the generated Step 5 stages it when git tracks it
+- **Cargo behind a wrapper** (only when `cargo-gc` exists): a `make`, `just`, `task` or script command can hide a plain `cargo`. Read what the detected build command runs (for `make`, `make -n <target>` prints it without a build) and every script the release steps call. If a wrapper compiles with plain `cargo`, do not add `gc` to the wrapper command and do not edit the wrapper: use the direct `cargo gc` command with the same flags in the generated skill when the target runs only that one command, else keep the wrapper. In both cases name the wrapper's `file:line` in the Phase 3 summary. If the wrapper already runs `cargo gc`, use it unchanged
 - **Existing CHANGELOG.md**: Note if it exists and its current format
 - **GitHub Actions**: List `.github/workflows/*.yml` and note which trigger on `push`/tags (e.g. `ci`, `release`). Check `gh` is installed and authenticated (`gh auth status`). If workflows exist AND `gh` works, the generated skill gets a post-push Step 8 that tracks them; otherwise it omits that step.
 - **Release mechanism** (language-agnostic, applies to every ecosystem, not just Go): determine whether pushing a tag produces a GitHub Release, and who writes its body. Classify into one of three cases:
@@ -116,7 +119,7 @@ Every place the version is hardcoded. ALL must be bumped together and hold ident
 
 | File | Field | Current Version |
 |------|-------|-----------------|
-| ... | ... | ... |
+| ...  | ...   | ...             |
 
 ### Dynamic (DO NOT edit -- they read the version at runtime)
 
@@ -249,6 +252,7 @@ Detected:
 - Dynamic readers (not edited): [list or "none"]
 - Current version: X.Y.Z
 - Build command: [command or "none"]
+- Wrappers that compile with plain cargo: [file:line list, or "none"; omit this line when the project has no Cargo.toml or cargo-gc is missing]
 - Latest tag: [tag or "none"]
 - Changelog: [exists / will be created]
 - GitHub Actions tracking: [enabled (workflows: ci, release) / disabled (no workflows or no gh)]
