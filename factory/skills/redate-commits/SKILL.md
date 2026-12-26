@@ -37,12 +37,12 @@ git log --reverse --format="%H %s" | tail -5          # Newest commits
 
 ## Parameters
 
-| Parameter | Description | Default |
-|-----------|-------------|---------|
-| `start-date` | First date (YYYY-MM-DD) | Required |
-| `end-date` | Last date (YYYY-MM-DD) | Required |
-| `--weekdays-only` | Mon-Fri only | No |
-| `--include-weekends` | All 7 days equally | No |
+| Parameter             | Description                    | Default       |
+|-----------------------|--------------------------------|---------------|
+| `start-date`          | First date (YYYY-MM-DD)        | Required      |
+| `end-date`            | Last date (YYYY-MM-DD)         | Required      |
+| `--weekdays-only`     | Mon-Fri only                   | No            |
+| `--include-weekends`  | All 7 days equally             | No            |
 | `--weighted-weekdays` | Heavy weekdays, light weekends | Yes (default) |
 
 ## Distribution Strategy
@@ -102,6 +102,8 @@ git reflog expire --expire=now --all
 git gc --prune=now --aggressive
 ```
 
+Run this step only after the checks under "Verify Results" pass, because it removes the reflog entries. The old commits stay in the repository as long as `refs/original/` points at them.
+
 ### Step 5: Force Push (only if user confirms)
 ```bash
 git push --force
@@ -114,7 +116,7 @@ git push --force
 - **ALWAYS** warn that force push will be needed
 - **NEVER** automatically force push. Ask the user first
 - **NEVER** run on a shared branch without explicit user confirmation
-- If `filter-branch` fails, the original refs are preserved in `refs/original/`
+- `filter-branch` stores the original refs in `refs/original/`. To undo the rewrite, point the branch back at its original: `git update-ref refs/heads/<branch> refs/original/refs/heads/<branch>`. A second run with `-f` overwrites this backup
 
 ## Troubleshooting
 
