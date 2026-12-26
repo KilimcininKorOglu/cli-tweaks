@@ -162,18 +162,41 @@ func (b *Buffer) write(ctx context.Context, rows []Row) error {
 }
 ```
 
-**Batched INSERT writer** (when you need ids back):
+**Batched INSERT writer** (when you need ids back). Add an id channel to `Row`:
 
 ```go
+type Row struct {
+    Args []byte
+    ID   chan int64 // make(chan int64, 1): the writer must never block on a caller
+}
+
 func (b *Buffer) write(ctx context.Context, rows []Row) error {
     args := make([][]byte, len(rows))
     for i, r := range rows { args[i] = r.Args }
     // UNNEST: one statement, one round-trip, RETURNING works, arbitrary batch size.
-    _, err := b.pool.Exec(ctx,
-        `INSERT INTO tasks (args) SELECT * FROM UNNEST($1::jsonb[])`, args)
-    return err
+    // ORDER BY ord makes the sequence hand out ids in input order.
+    res, err := b.pool.Query(ctx,
+        `INSERT INTO tasks (args)
+         SELECT a FROM UNNEST($1::jsonb[]) WITH ORDINALITY AS u(a, ord) ORDER BY ord
+         RETURNING id`, args)
+    if err != nil {
+        return err
+    }
+    ids, err := pgx.CollectRows(res, pgx.RowTo[int64])
+    if err != nil {
+        return err
+    }
+    if len(ids) != len(rows) {
+        return fmt.Errorf("inserted %d rows, got %d ids", len(rows), len(ids))
+    }
+    // RETURNING promises no row order, so sort before matching ids to rows.
+    slices.Sort(ids)
+    for i, r := range rows { r.ID <- ids[i] }
+    return nil
 }
 ```
+
+The match holds for an ascending `bigserial` or `bigint` identity column. For ids that do not ascend, such as random UUIDs, generate the id in the client and insert it with the row. After `Add`, the caller waits on `r.ID` and on `gctx.Done()`, because a failed batch sends no id.
 
 `SendBatch` is the alternative when rows go to different tables or statements differ; it pipelines N statements in one round-trip inside an implicit transaction.
 
