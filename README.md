@@ -2,7 +2,7 @@
 
 [Türkçe](README.tr.md)
 
-A collection of hooks and skills for Factory Droid and Claude Code that add planning automation, persistent memory, smart commits, and more. Drop them into your home directory and they work out of the box. The two platforms share the same behavior, mirrored under `factory/` and `claude/`, diverging only where a platform contract requires it.
+A collection of hooks and skills for Claude Code that add planning, audits, smart commits, and more. Drop them into your home directory and they work out of the box.
 
 ## What's Included
 
@@ -19,7 +19,7 @@ A collection of hooks and skills for Factory Droid and Claude Code that add plan
 | `commit`                       | `/commit`                       | Conventional commits with repo style mimicry, smart staging, git safety protocol                                                                                 |
 | `task-plan`                    | `/task-plan`                    | PRD breakdown into features with autonomous execution and checkpointing                                                                                          |
 | `bug-report`                   | `/bug-report`                   | General bug analysis plus focused audit subcommands writing to BUG-REPORT.md                                                                                     |
-| `initialize` / `init-claude`   | `/initialize`, `/init-claude`   | Scans the codebase and writes AGENTS.md (Claude Code, `initialize`) or CLAUDE.md (Factory, `init-claude`)                                                        |
+| `initialize`                   | `/initialize`                   | Scans the codebase and writes AGENTS.md                                                                                                                          |
 | `redate-commits`               | `/redate-commits`               | Rewrites commit dates across a selected range with safe workflow warnings                                                                                        |
 | `frontend-design`              | `/frontend-design`              | Frontend code generation with 28-site design system catalog                                                                                                      |
 | `version-update-skill-creator` | `/version-update-skill-creator` | Scans project and creates a tailored version-update skill                                                                                                        |
@@ -130,10 +130,6 @@ A collection of hooks and skills for Factory Droid and Claude Code that add plan
 
 ```
 cli-tweaks/
-  factory/           <-- Factory Droid (copy to ~/.factory/)
-    hooks/
-    skills/
-    settings.json.example
   claude/            <-- Claude Code (copy to ~/.claude/)
     hooks/
     skills/
@@ -151,24 +147,12 @@ No need to clone the entire repo. [degit](https://github.com/Rich-Harris/degit) 
 **Fresh install** (no existing config):
 
 ```bash
-# Factory Droid
-npx degit KilimcininKorOglu/cli-tweaks/factory ~/.factory
-
-# Claude Code
 npx degit KilimcininKorOglu/cli-tweaks/claude ~/.claude
 ```
 
 **Merge with existing setup**:
 
 ```bash
-# Factory Droid
-npx degit KilimcininKorOglu/cli-tweaks/factory/hooks /tmp/cli-tweaks-hooks
-npx degit KilimcininKorOglu/cli-tweaks/factory/skills /tmp/cli-tweaks-skills
-cp -r /tmp/cli-tweaks-hooks/* ~/.factory/hooks/
-cp -r /tmp/cli-tweaks-skills/* ~/.factory/skills/
-rm -rf /tmp/cli-tweaks-hooks /tmp/cli-tweaks-skills
-
-# Claude Code
 npx degit KilimcininKorOglu/cli-tweaks/claude/hooks /tmp/cli-tweaks-hooks
 npx degit KilimcininKorOglu/cli-tweaks/claude/skills /tmp/cli-tweaks-skills
 cp -r /tmp/cli-tweaks-hooks/* ~/.claude/hooks/
@@ -182,36 +166,24 @@ rm -rf /tmp/cli-tweaks-hooks /tmp/cli-tweaks-skills
 git clone https://github.com/KilimcininKorOglu/cli-tweaks.git
 cd cli-tweaks
 
-# Factory Droid
-cp -r factory/hooks/* ~/.factory/hooks/
-cp -r factory/skills/* ~/.factory/skills/
-
-# Claude Code
 cp -r claude/hooks/* ~/.claude/hooks/
 cp -r claude/skills/* ~/.claude/skills/
 ```
 
 ### Hook Registration
 
-After copying the files, register hooks by merging the hook definitions into your `settings.json`:
-
-| Platform      | Source                          | Target                     |
-|---------------|---------------------------------|----------------------------|
-| Factory Droid | `factory/settings.json.example` | `~/.factory/settings.json` |
-| Claude Code   | `claude/settings.json.example`  | `~/.claude/settings.json`  |
-
-Copy the `hooks` section from the example file into your existing settings, or use the example as a starting point.
+After copying the files, register the hooks: merge the `hooks` section of `claude/settings.json.example` into your `~/.claude/settings.json`, or use the example as a starting point.
 
 ### Selective Install
 
-Pick only what you need. Examples below use `factory/`; replace with `claude/` for Claude Code.
+Pick only what you need:
 
 ```bash
 # Just the gitignore guard
-cp factory/hooks/git-protect.py ~/.factory/hooks/
+cp claude/hooks/git-protect.py ~/.claude/hooks/
 
 # Just the commit skill
-cp -r factory/skills/commit ~/.factory/skills/
+cp -r claude/skills/commit ~/.claude/skills/
 ```
 
 Then add the corresponding hook entries to your `settings.json`.
@@ -236,12 +208,12 @@ A missing key leaves the hook on. Any value other than JSON `true` or `false` al
 
 ## Requirements
 
-- Python 3.9+ (Factory Droid and Claude Code hooks)
+- Python 3.9+ (hooks)
 - [lizard](https://github.com/terryyin/lizard), only for `make test` and `make lint`
 
 ## Development
 
-`make test` checks the complexity limit, compiles every hook and runs the `git-protect.py` behavior suites against both the Claude and the Factory copy. Each suite runs in a throwaway home directory with its own global gitignore and git config, so your own settings never affect the result.
+`make test` checks the complexity limit, compiles every hook and runs the `git-protect.py` behavior suites. Each suite runs in a throwaway home directory with its own global gitignore and git config, so your own settings never affect the result.
 
 | Command                                                                     | What it does                                                  |
 |-----------------------------------------------------------------------------|---------------------------------------------------------------|
@@ -251,19 +223,6 @@ A missing key leaves the hook on. Any value other than JSON `true` or `false` al
 | `python3 -I tests/git-protect/test_fix.py claude/hooks/git-protect.py case` | Runs one group of `test_fix.py`                               |
 
 The suites are `read_probe.py`, `test_fix.py` (groups `case`, `dironly`, `negation`, `symlink` and `timeout`) and `test_anchor.py`.
-
-## Platform Differences
-
-| Feature                 | Factory Droid    | Claude Code       |
-|-------------------------|------------------|-------------------|
-| Global config dir       | `~/.factory/`    | `~/.claude/`      |
-| Shared data dir         | `~/.cli-tweaks/` | `~/.cli-tweaks/`  |
-| Hook config file        | `settings.json`  | `settings.json`   |
-| Hook runtime            | Python shell     | Python shell      |
-| Plan mode exit event    | `ExitSpecMode`   | `ExitPlanMode`    |
-| User question tool      | `AskUser`        | `AskUserQuestion` |
-| Re-injection target     | `AGENTS.md`      | `CLAUDE.md`       |
-| Skill invocation prefix | `/`              | `/`               |
 
 ## License
 

@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Factory Droid ve Claude Code için planlama otomasyonu, kalıcı bellek, akıllı commit ve daha fazlasını ekleyen hook ve skill koleksiyonu. Ana dizininize kopyalayın, hemen çalışmaya başlasın.
+Claude Code için planlama, audit, akıllı commit ve daha fazlasını ekleyen hook ve skill koleksiyonu. Ana dizininize kopyalayın, hemen çalışmaya başlasın.
 
 ## İçerik
 
@@ -19,7 +19,7 @@ Factory Droid ve Claude Code için planlama otomasyonu, kalıcı bellek, akıll�
 | `commit`                       | `/commit`                       | Repo stilini taklit eden conventional commit'ler                                                                                                           |
 | `task-plan`                    | `/task-plan`                    | PRD'yi özelliklere ayırma ve otonom yürütme                                                                                                                |
 | `bug-report`                   | `/bug-report`                   | Genel hata analizi ve `BUG-REPORT.md` yazan odaklı audit subcommand'leri                                                                                   |
-| `initialize` / `init-claude`   | `/initialize`, `/init-claude`   | Kod tabanını tarayarak AGENTS.md (Claude) veya CLAUDE.md (Factory) oluşturur                                                                               |
+| `initialize`                   | `/initialize`                   | Kod tabanını tarayarak AGENTS.md oluşturur                                                                                                                 |
 | `redate-commits`               | `/redate-commits`               | Commit tarihlerini seçilen aralığa yayar, güvenli iş akışı uyarıları verir                                                                                 |
 | `frontend-design`              | `/frontend-design`              | 28 siteli tasarım kataloğu ile frontend kod üretimi                                                                                                        |
 | `version-update-skill-creator` | `/version-update-skill-creator` | Projeyi tarayarak versiyon güncelleme skill'i oluşturur                                                                                                    |
@@ -130,10 +130,6 @@ Factory Droid ve Claude Code için planlama otomasyonu, kalıcı bellek, akıll�
 
 ```
 cli-tweaks/
-  factory/           <-- Factory Droid (~/.factory/ içine kopyalayın)
-    hooks/
-    skills/
-    settings.json.example
   claude/            <-- Claude Code (~/.claude/ içine kopyalayın)
     hooks/
     skills/
@@ -151,24 +147,12 @@ Tüm repoyu klonlamaya gerek yok. [degit](https://github.com/Rich-Harris/degit) 
 **Sıfırdan kurulum** (mevcut yapılandırma yok):
 
 ```bash
-# Factory Droid
-npx degit KilimcininKorOglu/cli-tweaks/factory ~/.factory
-
-# Claude Code
 npx degit KilimcininKorOglu/cli-tweaks/claude ~/.claude
 ```
 
 **Mevcut kurulumla birleştirme**:
 
 ```bash
-# Factory Droid
-npx degit KilimcininKorOglu/cli-tweaks/factory/hooks /tmp/cli-tweaks-hooks
-npx degit KilimcininKorOglu/cli-tweaks/factory/skills /tmp/cli-tweaks-skills
-cp -r /tmp/cli-tweaks-hooks/* ~/.factory/hooks/
-cp -r /tmp/cli-tweaks-skills/* ~/.factory/skills/
-rm -rf /tmp/cli-tweaks-hooks /tmp/cli-tweaks-skills
-
-# Claude Code
 npx degit KilimcininKorOglu/cli-tweaks/claude/hooks /tmp/cli-tweaks-hooks
 npx degit KilimcininKorOglu/cli-tweaks/claude/skills /tmp/cli-tweaks-skills
 cp -r /tmp/cli-tweaks-hooks/* ~/.claude/hooks/
@@ -182,36 +166,24 @@ rm -rf /tmp/cli-tweaks-hooks /tmp/cli-tweaks-skills
 git clone https://github.com/KilimcininKorOglu/cli-tweaks.git
 cd cli-tweaks
 
-# Factory Droid
-cp -r factory/hooks/* ~/.factory/hooks/
-cp -r factory/skills/* ~/.factory/skills/
-
-# Claude Code
 cp -r claude/hooks/* ~/.claude/hooks/
 cp -r claude/skills/* ~/.claude/skills/
 ```
 
 ### Hook Kaydı
 
-Dosyaları kopyaladıktan sonra, hook tanımlarını `settings.json` dosyanıza birleştirin:
-
-| Platform      | Kaynak                          | Hedef                      |
-|---------------|---------------------------------|----------------------------|
-| Factory Droid | `factory/settings.json.example` | `~/.factory/settings.json` |
-| Claude Code   | `claude/settings.json.example`  | `~/.claude/settings.json`  |
-
-Örnek dosyadaki `hooks` bölümünü mevcut ayarlarınıza kopyalayın veya örneği başlangıç noktası olarak kullanın.
+Dosyaları kopyaladıktan sonra hook'ları kaydedin: `claude/settings.json.example` dosyasındaki `hooks` bölümünü `~/.claude/settings.json` dosyanıza ekleyin veya örneği başlangıç noktası olarak kullanın.
 
 ### Seçmeli Kurulum
 
-Yalnızca ihtiyacınız olanları seçin. Aşağıdaki örnekler `factory/` kullanır; Claude Code için `claude/` ile değiştirin.
+Yalnızca ihtiyacınız olanları seçin:
 
 ```bash
 # Yalnızca gitignore koruması
-cp factory/hooks/git-protect.py ~/.factory/hooks/
+cp claude/hooks/git-protect.py ~/.claude/hooks/
 
 # Yalnızca commit skill'i
-cp -r factory/skills/commit ~/.factory/skills/
+cp -r claude/skills/commit ~/.claude/skills/
 ```
 
 Ardından ilgili hook kayıtlarını `settings.json` dosyanıza ekleyin.
@@ -236,12 +208,12 @@ Key yoksa hook açık kalır. JSON `true` veya `false` dışındaki her değer d
 
 ## Gereksinimler
 
-- Python 3.9+ (Factory Droid ve Claude Code hook'ları)
+- Python 3.9+ (hook'lar)
 - [lizard](https://github.com/terryyin/lizard), yalnızca `make test` ve `make lint` için
 
 ## Geliştirme
 
-`make test` complexity sınırını kontrol eder, her hook'u derler ve `git-protect.py` davranış testlerini hem Claude hem Factory kopyasına karşı çalıştırır. Her suite kendi global gitignore ve git config dosyası olan geçici bir ana dizinde çalışır. Bu yüzden kendi ayarlarınız sonucu etkilemez.
+`make test` complexity sınırını kontrol eder, her hook'u derler ve `git-protect.py` davranış testlerini çalıştırır. Her suite kendi global gitignore ve git config dosyası olan geçici bir ana dizinde çalışır. Bu yüzden kendi ayarlarınız sonucu etkilemez.
 
 | Komut                                                                       | Ne yapar                                                                      |
 |-----------------------------------------------------------------------------|-------------------------------------------------------------------------------|
@@ -251,19 +223,6 @@ Key yoksa hook açık kalır. JSON `true` veya `false` dışındaki her değer d
 | `python3 -I tests/git-protect/test_fix.py claude/hooks/git-protect.py case` | `test_fix.py` içindeki tek bir grubu çalıştırır                               |
 
 Suite'ler `read_probe.py`, `test_fix.py` (`case`, `dironly`, `negation`, `symlink` ve `timeout` grupları) ve `test_anchor.py` dosyalarıdır.
-
-## Platform Farklılıkları
-
-| Özellik                    | Factory Droid    | Claude Code       |
-|----------------------------|------------------|-------------------|
-| Global yapılandırma dizini | `~/.factory/`    | `~/.claude/`      |
-| Ortak veri dizini          | `~/.cli-tweaks/` | `~/.cli-tweaks/`  |
-| Hook yapılandırma dosyası  | `settings.json`  | `settings.json`   |
-| Hook çalışma ortamı        | Python shell     | Python shell      |
-| Plan modu çıkış olayı      | `ExitSpecMode`   | `ExitPlanMode`    |
-| Kullanıcı soru aracı       | `AskUser`        | `AskUserQuestion` |
-| Yeniden enjeksiyon hedefi  | `AGENTS.md`      | `CLAUDE.md`       |
-| Skill çağırma ön eki       | `/`              | `/`               |
 
 ## Lisans
 
