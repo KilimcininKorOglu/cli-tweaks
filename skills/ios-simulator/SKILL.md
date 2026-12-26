@@ -1,7 +1,7 @@
 ---
 name: ios-simulator
 description: >
-  iOS simulator automation with 22 production scripts: semantic UI navigation,
+  iOS simulator automation with 23 production scripts: semantic UI navigation,
   build and test automation, app install and launch, accessibility auditing,
   push notifications, visual diff, and simulator lifecycle management.
 license: MIT
