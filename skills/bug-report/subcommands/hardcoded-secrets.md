@@ -31,10 +31,10 @@ The core question: *Is this a real credential committed to the repository?*
 
 ### What IS a Hardcoded Secret
 
-- API key string literals: `const apiKey = "AKIA1234567890EXAMPLE"`
-- Token assignments: `token = "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"`
+- API key string literals: an AWS access key ID (20 characters that start with `AKIA`) assigned to a variable such as `apiKey`
+- Token assignments: a GitHub token (40 characters that start with `ghp_`) assigned to a variable such as `token`
 - Password literals: `password = "s3cretP@ss!"`
-- Private key blocks: `-----BEGIN RSA PRIVATE KEY-----`
+- Private key blocks: a PEM block whose header line names `BEGIN RSA PRIVATE KEY`, or any other `PRIVATE KEY` type
 - Connection strings with credentials: `postgresql://admin:p4ssw0rd@db.example.com/prod`
 - JWT signing secrets: `JWT_SECRET = "my-super-secret-key-12345"`
 - Base64-encoded credentials in auth headers
