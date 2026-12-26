@@ -1,0 +1,15 @@
+{
+  "name": "cli-tweaks",
+  "description": "The cli-tweaks skill collection for Claude Code",
+  "owner": {
+    "name": "KilimcininKorOglu",
+    "url": "https://github.com/KilimcininKorOglu"
+  },
+  "plugins": [
+    {
+      "name": "cli-tweaks",
+      "source": "./",
+      "description": "Skills for planning, audits, security scans, language checks, database tuning and writing"
+    }
+  ]
+}

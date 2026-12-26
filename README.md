@@ -2,7 +2,7 @@
 
 [Türkçe](README.tr.md)
 
-A collection of skills for Claude Code that add planning, audits, code scans, and more. Drop them into your skills directory and they work out of the box.
+A collection of skills for Claude Code that add planning, audits, code scans, and more. Install them as one plugin, on your machine or in cloud sessions, or copy single skills into your skills directory.
 
 ## Skills
 
@@ -121,12 +121,37 @@ A collection of skills for Claude Code that add planning, audits, code scans, an
 
 ```
 cli-tweaks/
-  skills/            <-- One directory per skill (copy to ~/.claude/skills/)
+  .claude-plugin/    <-- Plugin and marketplace manifests
+  skills/            <-- One directory per skill
 ```
 
 ## Installation
 
-### Quick Install (degit)
+Install the plugin or copy the skills, not both. With both, every skill loads twice.
+
+### Plugin: Claude Code on your machine
+
+```
+/plugin marketplace add KilimcininKorOglu/cli-tweaks
+/plugin install cli-tweaks@cli-tweaks
+```
+
+### Plugin: cloud sessions
+
+Cloud sessions load the plugins of your claude.ai account, not the ones installed on your machine.
+
+1. Open [claude.ai/customize/plugins](https://claude.ai/customize/plugins).
+2. Select **Add**, then **Add marketplace**, and enter `KilimcininKorOglu/cli-tweaks`.
+3. Add the `cli-tweaks` plugin from that marketplace.
+4. Start a new cloud session.
+
+Claude Code on your machine also downloads the plugins of your claude.ai account when you are signed in to the same account.
+
+### Plugin command names
+
+A plugin skill carries the plugin name as a prefix: `/bug-report` in the tables above becomes `/cli-tweaks:bug-report`.
+
+### Copy the skills (degit)
 
 No need to clone the entire repo. [degit](https://github.com/Rich-Harris/degit) copies only the files you need.
 
@@ -136,7 +161,7 @@ cp -r /tmp/cli-tweaks-skills/* ~/.claude/skills/
 rm -rf /tmp/cli-tweaks-skills
 ```
 
-### Alternative: git clone
+### Copy the skills (git clone)
 
 ```bash
 git clone https://github.com/KilimcininKorOglu/cli-tweaks.git

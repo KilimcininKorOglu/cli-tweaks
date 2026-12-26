@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Claude Code için planlama, audit, kod taraması ve daha fazlasını ekleyen skill koleksiyonu. Skill dizininize kopyalayın, hemen çalışmaya başlasın.
+Claude Code için planlama, audit, kod taraması ve daha fazlasını ekleyen skill koleksiyonu. Hepsini tek plugin olarak bilgisayarınıza veya bulut oturumlarına kurabilir ya da istediğiniz skill'leri skill dizininize kopyalayabilirsiniz.
 
 ## Skill'ler
 
@@ -121,12 +121,37 @@ Claude Code için planlama, audit, kod taraması ve daha fazlasını ekleyen ski
 
 ```
 cli-tweaks/
-  skills/            <-- Her skill için bir dizin (~/.claude/skills/ içine kopyalayın)
+  .claude-plugin/    <-- Plugin ve marketplace manifest dosyaları
+  skills/            <-- Her skill için bir dizin
 ```
 
 ## Kurulum
 
-### Hızlı Kurulum (degit)
+Plugin'i kurun veya skill'leri kopyalayın, ikisini birlikte yapmayın. İkisi birlikte olursa her skill iki kez yüklenir.
+
+### Plugin: bilgisayarınızdaki Claude Code
+
+```
+/plugin marketplace add KilimcininKorOglu/cli-tweaks
+/plugin install cli-tweaks@cli-tweaks
+```
+
+### Plugin: bulut oturumları
+
+Bulut oturumları bilgisayarınızda kurulu plugin'leri değil, claude.ai hesabınızdaki plugin'leri yükler.
+
+1. [claude.ai/customize/plugins](https://claude.ai/customize/plugins) sayfasını açın.
+2. **Add**, ardından **Add marketplace** seçeneğini seçin ve `KilimcininKorOglu/cli-tweaks` yazın.
+3. Bu marketplace'ten `cli-tweaks` plugin'ini ekleyin.
+4. Yeni bir bulut oturumu başlatın.
+
+Aynı hesapla giriş yaptığınızda bilgisayarınızdaki Claude Code da claude.ai hesabınızdaki plugin'leri indirir.
+
+### Plugin komut adları
+
+Plugin ile gelen skill'in adı plugin adıyla başlar: yukarıdaki tablolarda `/bug-report` olan komut `/cli-tweaks:bug-report` olur.
+
+### Skill'leri kopyalama (degit)
 
 Tüm repoyu klonlamaya gerek yok. [degit](https://github.com/Rich-Harris/degit) yalnızca ihtiyacınız olan dosyaları kopyalar.
 
@@ -136,7 +161,7 @@ cp -r /tmp/cli-tweaks-skills/* ~/.claude/skills/
 rm -rf /tmp/cli-tweaks-skills
 ```
 
-### Alternatif: git clone
+### Skill'leri kopyalama (git clone)
 
 ```bash
 git clone https://github.com/KilimcininKorOglu/cli-tweaks.git
