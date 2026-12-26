@@ -1,9 +1,7 @@
 ---
 name: rce
-description: "Detect Remote Code Execution (RCE) vulnerabilities in a codebase using a
-  two-phase approach: first find dangerous execution sinks (OS command calls,
-  eval-like functions, unsafe deserialization), then trace whether user-supplied
-  input reaches those sinks."
+description: "Detect remote code execution (RCE): user input that reaches OS command
+  calls, eval-like functions or unsafe deserialization."
 ---
 
 # Remote Code Execution (RCE) Detection

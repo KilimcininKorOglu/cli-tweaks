@@ -1,13 +1,10 @@
 ---
 name: check-golang
 description: >
-  Scans a Go project for known vulnerabilities, security flaws and lint
-  problems with govulncheck (CVEs), gosec (security static analysis),
-  golangci-lint (lint) and the gopls modernize analyzer. It installs missing
-  tools, scans every source path, classifies each finding and writes a ranked
-  report with fix guidance. It needs a `go.mod` file; check-js, check-kotlin,
-  check-php, check-python, check-rust and check-swift cover the other
-  languages.
+  Scans a Go module with govulncheck (CVEs), gosec (security), golangci-lint
+  (lint), gopls modernize and a gocyclo complexity gate. Installs missing tools
+  and ranks every finding with fix guidance. The `fix` mode applies fixes after
+  confirmation.
 license: MIT
 metadata:
   author: KilimcininKorOglu

@@ -1,11 +1,9 @@
 ---
 name: mcp-plugin-wiring
 description: >
-  Connects an MCP server to a Claude Code plugin: it picks the transport,
-  decides where the server config lives, chooses how credentials reach the
-  server, writes the config from a template, checks it with
-  `claude plugin validate` and confirms the server and tool names in a loaded
-  session.
+  Connects an MCP server to a Claude Code plugin: picks the transport, the
+  config location and the credential method, writes and validates the config,
+  and confirms the server and tool names in a loaded session.
 license: MIT
 metadata:
   author: KilimcininKorOglu
@@ -32,12 +30,12 @@ Adds one or more MCP servers to a Claude Code plugin and proves that the plugin 
 
 ## 1. Choose the transport
 
-| Transport | `type` value | Use it for |
-|-----------|--------------|------------|
-| Local process | `stdio` (or no `type`) | A server the plugin ships or starts with a command |
-| Streamable HTTP | `http` | A hosted server |
-| Server-Sent Events | `sse` | Only a hosted server that offers nothing else. The docs mark it deprecated |
-| WebSocket | `ws` | A hosted server that pushes events |
+| Transport          | `type` value           | Use it for                                                                 |
+|--------------------|------------------------|----------------------------------------------------------------------------|
+| Local process      | `stdio` (or no `type`) | A server the plugin ships or starts with a command                         |
+| Streamable HTTP    | `http`                 | A hosted server                                                            |
+| Server-Sent Events | `sse`                  | Only a hosted server that offers nothing else. The docs mark it deprecated |
+| WebSocket          | `ws`                   | A hosted server that pushes events                                         |
 
 Every entry with a `url` must set `type`. Without it `claude plugin validate` reports an error, because the entry is read as stdio, has no `command` and is dropped at load time.
 
@@ -45,9 +43,9 @@ A stdio server runs on the user machine, so claude.ai users do not get it. Read 
 
 ## 2. Choose where the config lives
 
-| Location | Form |
-|----------|------|
-| `.mcp.json` at the plugin root | A `mcpServers` map. Use this by default |
+| Location                                     | Form                                                                           |
+|----------------------------------------------|--------------------------------------------------------------------------------|
+| `.mcp.json` at the plugin root               | A `mcpServers` map. Use this by default                                        |
 | `mcpServers` in `.claude-plugin/plugin.json` | An inline map, a path to a `.json` file, a `.mcpb` bundle or an array of these |
 
 Both locations load together, and a server name declared later replaces an earlier one with the same name. A `.mcp.json` file may also omit the `mcpServers` wrapper. Write the wrapper anyway.
@@ -56,12 +54,12 @@ Keep only server entries in the file. A key such as `_comment` is read as a serv
 
 ## 3. Choose how credentials reach the server
 
-| Situation | Use |
-|-----------|-----|
-| The user types a secret once | A `userConfig` option with `"sensitive": true`, referenced as `${user_config.KEY}` in `env` or `headers` |
-| The server supports OAuth | No `Authorization` header. The user signs in with `claude mcp login <server>` |
-| The token changes or expires | `headersHelper`, a command that prints headers as JSON |
-| A non-secret value from the shell | `${VAR}` or `${VAR:-default}` |
+| Situation                         | Use                                                                                                      |
+|-----------------------------------|----------------------------------------------------------------------------------------------------------|
+| The user types a secret once      | A `userConfig` option with `"sensitive": true`, referenced as `${user_config.KEY}` in `env` or `headers` |
+| The server supports OAuth         | No `Authorization` header. The user signs in with `claude mcp login <server>`                            |
+| The token changes or expires      | `headersHelper`, a command that prints headers as JSON                                                   |
+| A non-secret value from the shell | `${VAR}` or `${VAR:-default}`                                                                            |
 
 Never write a literal token into the plugin. Everything in a plugin is readable by everyone who installs it. Read [references/credentials.md](references/credentials.md) before you write any header.
 
@@ -69,12 +67,12 @@ Never write a literal token into the plugin. Everything in a plugin is readable 
 
 Copy the closest file from `templates/` and replace the example names and URLs:
 
-| Template | Server kind |
-|----------|-------------|
-| `templates/stdio.mcp.json` | A local server started from the plugin directory |
-| `templates/http-token.mcp.json` with `templates/http-token.plugin.json` | A hosted server with a token the user enters |
-| `templates/http-oauth.mcp.json` | A hosted server with OAuth |
-| `templates/http-helper.mcp.json` | A hosted server with headers from a script |
+| Template                                                                | Server kind                                      |
+|-------------------------------------------------------------------------|--------------------------------------------------|
+| `templates/stdio.mcp.json`                                              | A local server started from the plugin directory |
+| `templates/http-token.mcp.json` with `templates/http-token.plugin.json` | A hosted server with a token the user enters     |
+| `templates/http-oauth.mcp.json`                                         | A hosted server with OAuth                       |
+| `templates/http-helper.mcp.json`                                        | A hosted server with headers from a script       |
 
 Use `example.com` hosts in anything that is not a real, confirmed server. Ask the user with `AskUserQuestion` before you change a `.mcp.json` or `plugin.json` that already exists.
 
@@ -86,17 +84,17 @@ claude plugin validate --strict <plugin directory>
 
 The validator reads `.mcp.json`, the files that `mcpServers` names and the inline entries. These cases were measured:
 
-| Input | Result |
-|-------|--------|
-| `.mcp.json` with the `mcpServers` wrapper | Passes |
-| `.mcp.json` without the wrapper | Passes |
-| `_comment` key beside the servers | Error: `server config must be an object` |
-| Entry with `url` and no `type` | Error: `server has a "url" but no "type"` |
-| `${user_config.KEY}` with no matching `userConfig` option | Error |
-| `${user_config.KEY}` inside `headersHelper` | Error |
-| Header value that looks like a token | Warning |
-| `http://` URL to a host that is not loopback | Warning |
-| `sse`, `ws`, `oauth` object, `headersHelper` | Pass |
+| Input                                                     | Result                                    |
+|-----------------------------------------------------------|-------------------------------------------|
+| `.mcp.json` with the `mcpServers` wrapper                 | Passes                                    |
+| `.mcp.json` without the wrapper                           | Passes                                    |
+| `_comment` key beside the servers                         | Error: `server config must be an object`  |
+| Entry with `url` and no `type`                            | Error: `server has a "url" but no "type"` |
+| `${user_config.KEY}` with no matching `userConfig` option | Error                                     |
+| `${user_config.KEY}` inside `headersHelper`               | Error                                     |
+| Header value that looks like a token                      | Warning                                   |
+| `http://` URL to a host that is not loopback              | Warning                                   |
+| `sse`, `ws`, `oauth` object, `headersHelper`              | Pass                                      |
 
 The command also prints plugin directory checks, such as a missing README or LICENSE. They do not change the exit code unless `--profile directory` is set.
 

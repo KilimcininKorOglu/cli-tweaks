@@ -1,14 +1,11 @@
 ---
 name: check-php
 description: >
-  Scans a PHP project for known vulnerabilities, security flaws and lint
-  problems with composer audit (CVEs), Progpilot (taint analysis), Semgrep
-  (security pattern rules), PHPStan (lint) and Rector (modernization), plus a
-  PHPMD complexity gate. It installs missing tools, scans every source path,
-  classifies each finding and writes a ranked report with fix guidance. It
-  needs `.php` files and runs without Composer when no `composer.json` exists;
-  check-golang, check-js, check-kotlin, check-python, check-rust and
-  check-swift cover the other languages.
+  Scans a PHP project, with or without Composer, with composer audit (CVEs),
+  Progpilot (taint analysis), Semgrep (security), PHPStan (lint), Rector
+  (modernization) and a PHPMD complexity gate. Installs missing tools and ranks
+  every finding with fix guidance. The `fix` mode applies fixes after
+  confirmation.
 license: MIT
 metadata:
   author: KilimcininKorOglu

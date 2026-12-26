@@ -1,15 +1,14 @@
 ---
 name: task-plan
 description: >
-  Breaks a specification or PRD into tracked features and tasks, then runs them
-  in dependency order. Manages a structured development workflow with per-task
-  status tracking.
+  Breaks a PRD or specification into features and tasks with tracked status, and
+  runs them in dependency order.
 license: MIT
 metadata:
   author: KilimcininKorOglu
   version: "1.0.0"
   category: planning
-argument-hint: "[PRD path | add <description> | status | run]"
+argument-hint: "[PRD path | add <description or @file> | status | run]"
 disable-model-invocation: true
 ---
 

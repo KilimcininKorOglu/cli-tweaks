@@ -1,11 +1,9 @@
 ---
 name: release-notes-writer
 description: >
-  Turns the commit history of a git range into a changelog that readers of the
-  product understand. Resolves the range, classifies each commit, drops internal
-  noise, rewrites the rest as user-facing entries, and prints the result in Keep
-  a Changelog layout. It writes to CHANGELOG.md only when the argument asks for
-  it.
+  Turns the commits of a git range into release notes that users of the product
+  understand: drops internal noise, rewrites each entry and prints it in Keep a
+  Changelog layout. Writes to CHANGELOG.md only with the `write` argument.
 license: MIT
 metadata:
   author: KilimcininKorOglu
@@ -22,11 +20,11 @@ Reads a git range and produces release notes for the people who use the product,
 
 Take the range from the argument. When it is missing, use the commits since the newest tag.
 
-| Argument | Range | Command to list it |
-|----------|-------|--------------------|
-| `<from>..<to>` | exactly as given | `git log --no-merges <from>..<to>` |
-| `since <date>` | commits after the date | `git log --no-merges --since="<date>"` |
-| `unreleased` or empty | newest tag to `HEAD`, or the whole history without a tag | the snippet below |
+| Argument              | Range                                                    | Command to list it                     |
+|-----------------------|----------------------------------------------------------|----------------------------------------|
+| `<from>..<to>`        | exactly as given                                         | `git log --no-merges <from>..<to>`     |
+| `since <date>`        | commits after the date                                   | `git log --no-merges --since="<date>"` |
+| `unreleased` or empty | newest tag to `HEAD`, or the whole history without a tag | the snippet below                      |
 
 ```bash
 if base=$(git describe --tags --abbrev=0 2>/dev/null); then range="$base..HEAD"; else range="HEAD"; fi
@@ -55,16 +53,16 @@ Read the diff of a commit when its subject is vague ("update", "fix stuff", "wip
 
 Assign exactly one category to each commit. Use the conventional commit prefix when there is one. Otherwise decide from the diff.
 
-| Category | Typical signals | Section |
-|----------|-----------------|---------|
-| Breaking | `!` after the type, a `BREAKING CHANGE:` footer, a removed flag, a changed config key, a changed API response field | Changed, listed first and marked |
-| Security | `security:` prefix, a CVE or advisory id, an authentication or injection fix | Security |
-| New | `feat:` prefix, a new command, a new screen, a new endpoint | Added |
-| Improvement | `perf:` prefix, a changed default, a clearer message, a faster path | Changed |
-| Fix | `fix:` prefix, a crash, a wrong result, a broken layout | Fixed |
-| Deprecation | `deprecate:` prefix, a warning added for an old option | Deprecated |
-| Removal | a feature or option deleted | Removed |
-| Internal | `chore`, `ci`, `test`, `build`, `style`, a refactor with no behavior change, a docs-only change to developer docs | dropped |
+| Category    | Typical signals                                                                                                     | Section                          |
+|-------------|---------------------------------------------------------------------------------------------------------------------|----------------------------------|
+| Breaking    | `!` after the type, a `BREAKING CHANGE:` footer, a removed flag, a changed config key, a changed API response field | Changed, listed first and marked |
+| Security    | `security:` prefix, a CVE or advisory id, an authentication or injection fix                                        | Security                         |
+| New         | `feat:` prefix, a new command, a new screen, a new endpoint                                                         | Added                            |
+| Improvement | `perf:` prefix, a changed default, a clearer message, a faster path                                                 | Changed                          |
+| Fix         | `fix:` prefix, a crash, a wrong result, a broken layout                                                             | Fixed                            |
+| Deprecation | `deprecate:` prefix, a warning added for an old option                                                              | Deprecated                       |
+| Removal     | a feature or option deleted                                                                                         | Removed                          |
+| Internal    | `chore`, `ci`, `test`, `build`, `style`, a refactor with no behavior change, a docs-only change to developer docs   | dropped                          |
 
 A revert and the commit it reverts cancel out. Drop both when they sit in the same range. Keep the revert alone when the original commit shipped in an earlier release.
 
@@ -93,12 +91,12 @@ Rules:
 5. Put the action first in a breaking entry: what the reader must change, then why.
 6. Do not invent a benefit. A claim such as "twice as fast" needs a measurement in the commit or in the diff. Without one, write what changed and stop.
 
-| Commit subject | Entry |
-|----------------|-------|
-| `fix(sync): guard nil pointer in retry loop` | Fixed a crash that could stop sync after a failed retry |
-| `feat(export): add csv writer` | Added CSV export for reports |
-| `perf(search): index file bodies` | Search now looks inside file contents, not only titles |
-| `feat!: rename --out to --output` | **Breaking:** rename `--out` to `--output` in your scripts. The short form is gone |
+| Commit subject                               | Entry                                                                              |
+|----------------------------------------------|------------------------------------------------------------------------------------|
+| `fix(sync): guard nil pointer in retry loop` | Fixed a crash that could stop sync after a failed retry                            |
+| `feat(export): add csv writer`               | Added CSV export for reports                                                       |
+| `perf(search): index file bodies`            | Search now looks inside file contents, not only titles                             |
+| `feat!: rename --out to --output`            | **Breaking:** rename `--out` to `--output` in your scripts. The short form is gone |
 
 ## Phase 6: Format and verify
 

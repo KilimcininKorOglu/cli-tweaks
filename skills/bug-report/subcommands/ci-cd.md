@@ -1,9 +1,8 @@
 ---
 name: ci-cd
-description: "Detect CI/CD pipeline security vulnerabilities using a three-phase approach:
-  find CI configuration files (GitHub Actions, GitLab CI, Jenkinsfile), verify
-  misconfigurations (expression injection, secret exfiltration, unpinned actions),
-  then merge confirmed findings."
+description: "Detect CI/CD pipeline vulnerabilities in GitHub Actions, GitLab CI and
+  Jenkinsfile configurations: expression injection, secret exfiltration and
+  unpinned actions."
 ---
 
 # CI/CD Pipeline Security Scan

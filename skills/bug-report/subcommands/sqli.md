@@ -1,8 +1,7 @@
 ---
 name: sqli
-description: "Detect SQL injection vulnerabilities in a codebase using a two-phase approach:
-  first find unsafe SQL construction sites (string concat, f-strings, unsafe ORM
-  methods), then trace whether user-supplied input reaches those sites."
+description: "Detect SQL injection: user input that reaches SQL built with string
+  concatenation, f-strings or unsafe ORM methods."
 ---
 
 # SQL Injection (SQLi) Detection

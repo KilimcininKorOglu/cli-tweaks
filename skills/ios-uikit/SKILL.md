@@ -1,9 +1,9 @@
 ---
 name: ios-uikit
 description: >
-  Programmatic UIKit development, review and improvement: Auto Layout, table and
-  collection views, navigation, Core Animation, networking, architecture, and 20
-  reference documents with production-ready patterns.
+  Builds, reviews and improves programmatic UIKit code without Storyboards:
+  Auto Layout, table and collection views, navigation, Core Animation,
+  networking and architecture.
 license: MIT
 metadata:
   author: KilimcininKorOglu
@@ -137,20 +137,20 @@ Hard rules (violations are always bugs):
 
 ## Quick Diagnostics
 
-| Symptom | Likely Cause | Reference |
-|---------|-------------|-----------|
-| View doesn't appear | Missing `translatesAutoresizingMaskIntoConstraints = false` | `references/view-extraction.md` |
-| Table view crashes on insert | Data source count mismatch with batch updates | `references/uitableview.md` |
-| Animation snaps to final state | Model layer not updated after CA animation | `references/core-animation.md` |
-| Retain cycle / memory leak | Missing `weak` on delegate or `[weak self]` | `references/communication-patterns.md` |
-| Scroll view doesn't scroll | Missing content size or broken constraint chain | `references/uiscrollview.md` |
-| Shadow clipped by view | `masksToBounds = true` on layer | `references/core-animation.md` |
-| Gradient/shadow wrong size | Set bounds-dependent layers in `viewDidLayoutSubviews` | `references/core-animation.md` |
-| Collection view empty | Forgot to register cell or data source nil | `references/uicollectionview.md` |
-| Core Data threading crash | Accessing managed object on wrong queue | `references/networking.md` |
-| Nav bar title missing | Not setting `title` or `navigationItem.title` | `references/uinavigationcontroller.md` |
-| Async callback UI freeze | Missing `@MainActor` or `DispatchQueue.main` dispatch | `references/architecture-patterns.md` |
-| Combine subscription no fire | Subscriber deallocated, store in `cancellables` | `references/communication-patterns.md` |
+| Symptom                        | Likely Cause                                                | Reference                              |
+|--------------------------------|-------------------------------------------------------------|----------------------------------------|
+| View doesn't appear            | Missing `translatesAutoresizingMaskIntoConstraints = false` | `references/view-extraction.md`        |
+| Table view crashes on insert   | Data source count mismatch with batch updates               | `references/uitableview.md`            |
+| Animation snaps to final state | Model layer not updated after CA animation                  | `references/core-animation.md`         |
+| Retain cycle / memory leak     | Missing `weak` on delegate or `[weak self]`                 | `references/communication-patterns.md` |
+| Scroll view doesn't scroll     | Missing content size or broken constraint chain             | `references/uiscrollview.md`           |
+| Shadow clipped by view         | `masksToBounds = true` on layer                             | `references/core-animation.md`         |
+| Gradient/shadow wrong size     | Set bounds-dependent layers in `viewDidLayoutSubviews`      | `references/core-animation.md`         |
+| Collection view empty          | Forgot to register cell or data source nil                  | `references/uicollectionview.md`       |
+| Core Data threading crash      | Accessing managed object on wrong queue                     | `references/networking.md`             |
+| Nav bar title missing          | Not setting `title` or `navigationItem.title`               | `references/uinavigationcontroller.md` |
+| Async callback UI freeze       | Missing `@MainActor` or `DispatchQueue.main` dispatch       | `references/architecture-patterns.md`  |
+| Combine subscription no fire   | Subscriber deallocated, store in `cancellables`             | `references/communication-patterns.md` |
 
 ## Modern Swift Notes
 

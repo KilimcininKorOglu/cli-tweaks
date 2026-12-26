@@ -1,14 +1,15 @@
 ---
 name: frontend-design
 description: >
-  Builds distinctive production-grade frontend interfaces and provides a 28-site
-  design system catalog with a URL-based generator.
+  Builds distinctive, production-grade frontend interfaces. Loads a design
+  system from a catalog of 28 sites, generates one from a URL, or extracts one
+  from the codebase.
 license: MIT
 metadata:
   author: KilimcininKorOglu
   version: "1.0.0"
   category: web
-argument-hint: "[use <site> | generate <url> | extract [path] | list]"
+argument-hint: "[what to build | use <site or DESIGN.md path> | generate <url> | extract [path] | list]"
 disable-model-invocation: true
 ---
 
@@ -88,56 +89,56 @@ Use `/frontend-design use <name>` to load any of these into context:
 
 ### Social Media
 
-| Site       | Directory        | Description                                      |
-|------------|------------------|--------------------------------------------------|
-| X (Twitter)| `catalog/x/`     | Dark mode dominant, blue accent, minimalist      |
-| TikTok     | `catalog/tiktok/` | Vibrant cyan/pink gradient, neon on dark         |
-| Reddit     | `catalog/reddit/` | Orange-red #FF4500, card-based layout            |
-| Discord    | `catalog/discord/`| Blurple #5865F2, gaming aesthetic                |
-| LinkedIn   | `catalog/linkedin/`| Corporate blue #0A66C2, structured              |
-| Snapchat   | `catalog/snapchat/`| Yellow #FFFC00, playful UI                      |
-| Threads    | `catalog/threads/`| Clean black/white, Instagram-adjacent            |
-| Mastodon   | `catalog/mastodon/`| Purple #6364FF, open-source aesthetic            |
+| Site        | Directory           | Description                                 |
+|-------------|---------------------|---------------------------------------------|
+| X (Twitter) | `catalog/x/`        | Dark mode dominant, blue accent, minimalist |
+| TikTok      | `catalog/tiktok/`   | Vibrant cyan/pink gradient, neon on dark    |
+| Reddit      | `catalog/reddit/`   | Orange-red #FF4500, card-based layout       |
+| Discord     | `catalog/discord/`  | Blurple #5865F2, gaming aesthetic           |
+| LinkedIn    | `catalog/linkedin/` | Corporate blue #0A66C2, structured          |
+| Snapchat    | `catalog/snapchat/` | Yellow #FFFC00, playful UI                  |
+| Threads     | `catalog/threads/`  | Clean black/white, Instagram-adjacent       |
+| Mastodon    | `catalog/mastodon/` | Purple #6364FF, open-source aesthetic       |
 
 ### E-commerce & Retail
 
-| Site       | Directory         | Description                                     |
-|------------|-------------------|-------------------------------------------------|
-| Amazon     | `catalog/amazon/` | Orange #FF9900, dense product layouts            |
-| Shopify    | `catalog/shopify/`| Green #008060, Polaris design system             |
-| Etsy       | `catalog/etsy/`   | Orange-coral #F56400, artisan aesthetic           |
-| eBay       | `catalog/ebay/`   | Blue #3665F3, multicolor logo                    |
-| Target     | `catalog/target/` | Red #CC0000, clean shopping UI                   |
-| Walmart    | `catalog/walmart/`| Blue #0071DC, utility-focused                    |
+| Site    | Directory          | Description                             |
+|---------|--------------------|-----------------------------------------|
+| Amazon  | `catalog/amazon/`  | Orange #FF9900, dense product layouts   |
+| Shopify | `catalog/shopify/` | Green #008060, Polaris design system    |
+| Etsy    | `catalog/etsy/`    | Orange-coral #F56400, artisan aesthetic |
+| eBay    | `catalog/ebay/`    | Blue #3665F3, multicolor logo           |
+| Target  | `catalog/target/`  | Red #CC0000, clean shopping UI          |
+| Walmart | `catalog/walmart/` | Blue #0071DC, utility-focused           |
 
 ### Travel & Food
 
-| Site        | Directory           | Description                                   |
-|-------------|---------------------|-----------------------------------------------|
-| Booking.com | `catalog/booking/`  | Deep blue #003580, yellow CTAs                |
-| DoorDash    | `catalog/doordash/` | Red #FF3008, restaurant-focused               |
-| Starbucks   | `catalog/starbucks/`| Green #00704A, warm inviting UI               |
+| Site        | Directory            | Description                     |
+|-------------|----------------------|---------------------------------|
+| Booking.com | `catalog/booking/`   | Deep blue #003580, yellow CTAs  |
+| DoorDash    | `catalog/doordash/`  | Red #FF3008, restaurant-focused |
+| Starbucks   | `catalog/starbucks/` | Green #00704A, warm inviting UI |
 
 ### Gaming
 
-| Site         | Directory             | Description                                 |
-|--------------|-----------------------|---------------------------------------------|
-| Steam        | `catalog/steam/`      | Dark blue #1b2838, cyan accent              |
-| Epic Games   | `catalog/epicgames/`  | Dark theme, blue #0074e4, cinematic         |
-| PlayStation  | `catalog/playstation/`| Blue #003791, premium gaming                |
-| Xbox         | `catalog/xbox/`       | Green #107C10, Fluent Design                |
-| Twitch       | `catalog/twitch/`     | Purple #9146FF, live content focus          |
+| Site        | Directory              | Description                         |
+|-------------|------------------------|-------------------------------------|
+| Steam       | `catalog/steam/`       | Dark blue #1b2838, cyan accent      |
+| Epic Games  | `catalog/epicgames/`   | Dark theme, blue #0074e4, cinematic |
+| PlayStation | `catalog/playstation/` | Blue #003791, premium gaming        |
+| Xbox        | `catalog/xbox/`        | Green #107C10, Fluent Design        |
+| Twitch      | `catalog/twitch/`      | Purple #9146FF, live content focus  |
 
 ### Developer Tools & AI
 
-| Site       | Directory           | Description                                    |
-|------------|---------------------|------------------------------------------------|
-| GitHub     | `catalog/github/`   | Primer system, octicon icons                   |
-| Vercel     | `catalog/vercel/`   | Black-white precision, Geist font              |
-| Supabase   | `catalog/supabase/` | Emerald #3ECF8E, code-first                    |
-| OpenAI     | `catalog/openai/`   | Clean white/dark, ChatGPT green                |
-| Anthropic  | `catalog/anthropic/`| Warm terracotta #DA7756, editorial             |
-| Hacker     | `catalog/hacker/`   | Matrix green #00ff41, terminal-native dark     |
+| Site      | Directory            | Description                                |
+|-----------|----------------------|--------------------------------------------|
+| GitHub    | `catalog/github/`    | Primer system, octicon icons               |
+| Vercel    | `catalog/vercel/`    | Black-white precision, Geist font          |
+| Supabase  | `catalog/supabase/`  | Emerald #3ECF8E, code-first                |
+| OpenAI    | `catalog/openai/`    | Clean white/dark, ChatGPT green            |
+| Anthropic | `catalog/anthropic/` | Warm terracotta #DA7756, editorial         |
+| Hacker    | `catalog/hacker/`    | Matrix green #00ff41, terminal-native dark |
 
 ---
 

@@ -1,9 +1,7 @@
 ---
 name: rate-limiting
-description: "Detect missing rate limiting and application-level DoS vectors using a
-  three-phase approach: find rate-limit-sensitive endpoints and patterns,
-  verify missing protections (auth brute force, ReDoS, unbounded pagination),
-  then merge confirmed findings."
+description: "Detect missing rate limiting and application-level DoS vectors: auth
+  brute force, ReDoS and unbounded pagination."
 ---
 
 # Rate Limiting Audit

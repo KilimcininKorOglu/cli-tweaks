@@ -1,9 +1,7 @@
 ---
 name: header-injection
-description: "Detect HTTP header injection vulnerabilities using a three-phase approach:
-  find header manipulation sites where user input reaches response headers,
-  trace input flow to verify CRLF injection and Host header poisoning,
-  then merge confirmed findings."
+description: "Detect HTTP header injection: user input that reaches response headers
+  (CRLF injection) and Host header poisoning."
 ---
 
 # HTTP Header Injection Scan

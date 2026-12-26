@@ -1,19 +1,18 @@
 ---
 name: handoff
 description: >
-  Writes a clean handoff text that lets a fresh session continue the current
-  work without this conversation. It measures the repository and runtime state
-  in the same run, names the next open item from the project's tracking file,
-  and records the decisions and limits that exist only in this session. Use it
-  whenever the user asks for a handoff, a devir metni, a summary for a new
-  session, or a text to continue the remaining work later ("handoff ver",
-  "kalan işler için devir metni", "yeni oturuma geçiş metni").
+  Writes a handoff text that lets a fresh session continue the current work
+  without this conversation: the measured repository state, the next open item,
+  and the decisions and limits that exist only in this session. Use it for a
+  handoff, a devir metni, a summary for a new session, or a text to continue
+  the remaining work later ("handoff ver", "kalan işler için devir metni",
+  "yeni oturuma geçiş metni").
 license: MIT
 metadata:
   author: KilimcininKorOglu
   version: "1.0.0"
   category: planning
-argument-hint: "[optional focus for the next session]"
+argument-hint: "[focus for the next session]"
 ---
 
 # Handoff

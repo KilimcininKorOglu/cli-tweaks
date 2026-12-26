@@ -1,9 +1,7 @@
 ---
 name: docker
-description: "Detect container security vulnerabilities using a three-phase approach:
-  find Dockerfile and docker-compose files, verify misconfigurations
-  (root user, secrets in layers, privileged mode, unsafe mounts),
-  then merge confirmed findings."
+description: "Detect container security problems in Dockerfile and docker-compose
+  files: root user, secrets in layers, privileged mode and unsafe mounts."
 ---
 
 # Container Security Scan

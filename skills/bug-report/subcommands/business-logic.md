@@ -1,11 +1,8 @@
 ---
 name: business-logic
-description: "Detect business logic vulnerabilities in a codebase using a two-phase
-  approach: first perform threat modeling by analyzing the application's
-  domain and generating specific attack scenarios (price manipulation,
-  workflow bypass, limit violations, race conditions, reward abuse, etc.),
-  then verify whether those threats are exploitable by checking for missing
-  validations and enforcement."
+description: "Detect business logic vulnerabilities by modeling attack scenarios for
+  the application's domain: price manipulation, workflow bypass, limit
+  violations, race conditions and reward abuse."
 ---
 
 # Business Logic Vulnerability Detection

@@ -1,13 +1,10 @@
 ---
 name: check-js
 description: >
-  Scans a JavaScript or TypeScript project for known vulnerabilities, security
-  flaws, lint problems and dead code with the package manager's audit (CVEs),
-  semgrep (security static analysis), ESLint (lint) and knip (unused code and
-  dependencies). It installs missing tools, scans every source path, classifies
-  each finding and writes a ranked report with fix guidance. It needs a
-  `package.json` file; check-golang, check-kotlin, check-php, check-python,
-  check-rust and check-swift cover the other languages.
+  Scans a JavaScript or TypeScript project with the package manager's audit
+  (CVEs), semgrep (security), ESLint (lint and a complexity gate) and knip
+  (unused code and dependencies). Installs missing tools and ranks every
+  finding with fix guidance. The `fix` mode applies fixes after confirmation.
 license: MIT
 metadata:
   author: KilimcininKorOglu

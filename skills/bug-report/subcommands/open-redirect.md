@@ -1,9 +1,8 @@
 ---
 name: open-redirect
-description: "Detect open redirect vulnerabilities using a two-phase approach:
-  first find redirect sites (URL parameters, Location headers, client-side
-  redirects), then trace whether user input reaches redirect targets without
-  validation."
+description: "Detect open redirects: user input that reaches a redirect target without
+  validation, through URL parameters, Location headers or client-side
+  redirects."
 ---
 
 # Open Redirect Detection

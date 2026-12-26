@@ -1,10 +1,9 @@
 ---
 name: plugin-hook-wiring
 description: >
-  Adds hooks to a Claude Code plugin: it picks the event and the handler
-  type, writes `hooks/hooks.json` and the command script from a template,
-  checks the file with `claude plugin validate --strict`, tests the script
-  with piped input and proves a blocking hook in a headless session.
+  Adds hooks to a Claude Code plugin: picks the event and the handler type,
+  writes and validates `hooks/hooks.json` and the command script, and proves
+  the hook in a headless session.
 license: MIT
 metadata:
   author: KilimcininKorOglu
@@ -32,22 +31,22 @@ Adds one or more hooks to a Claude Code plugin and proves that they load and fir
 
 Pick the earliest event that carries the data the hook needs. A hook that must stop a tool call runs on `PreToolUse`. A hook that reacts to a result runs on `PostToolUse`. Read [references/events-and-output.md](references/events-and-output.md) for the events that can block and the output each one reads.
 
-| Handler `type` | Use it for |
-|----------------|------------|
-| `command` | A deterministic check or an external tool. This is the default for blocking a tool call |
-| `prompt` | A judgement that a script cannot make, answered by a model as `{"ok": true}` or `{"ok": false, "reason": "..."}` |
-| `agent` | A judgement that needs file or tool access |
-| `http` | A hook that an HTTP endpoint answers |
-| `mcp_tool` | A hook that calls a tool of an MCP server |
+| Handler `type` | Use it for                                                                                                       |
+|----------------|------------------------------------------------------------------------------------------------------------------|
+| `command`      | A deterministic check or an external tool. This is the default for blocking a tool call                          |
+| `prompt`       | A judgement that a script cannot make, answered by a model as `{"ok": true}` or `{"ok": false, "reason": "..."}` |
+| `agent`        | A judgement that needs file or tool access                                                                       |
+| `http`         | A hook that an HTTP endpoint answers                                                                             |
+| `mcp_tool`     | A hook that calls a tool of an MCP server                                                                        |
 
 A rule that must hold every time belongs in a `command` hook. A prompt hook asks a model, so its answer can differ between runs. When the event or the type is not clear from the argument, ask the user with `AskUserQuestion`.
 
 ## 2. Write `hooks/hooks.json` from a template
 
-| Template | Use it for |
-|----------|------------|
-| `templates/hooks-command.json` | A `PreToolUse` command hook on `Bash` that runs the script in `scripts/` |
-| `templates/hooks-prompt-stop.json` | A `Stop` prompt hook |
+| Template                           | Use it for                                                               |
+|------------------------------------|--------------------------------------------------------------------------|
+| `templates/hooks-command.json`     | A `PreToolUse` command hook on `Bash` that runs the script in `scripts/` |
+| `templates/hooks-prompt-stop.json` | A `Stop` prompt hook                                                     |
 
 The file has one top-level `hooks` key that holds the event map. A file without that key does not load, and the validator reports an error. Put the plugin path through `${CLAUDE_PLUGIN_ROOT}` and quote it, as in the template. Write state to `${CLAUDE_PLUGIN_DATA}`, because the plugin directory changes at every update.
 
@@ -74,14 +73,14 @@ claude plugin validate --strict <plugin directory>
 
 These cases were measured:
 
-| Input | Result |
-|-------|--------|
-| `hooks/hooks.json` with the `hooks` wrapper | Passes |
-| Event map without the wrapper | Error: the event is declared at the top level |
-| Unknown event name | Warning: entry ignored at runtime. `--strict` fails on it |
-| Unknown handler `type` | Warning: entry ignored at runtime. `--strict` fails on it |
-| Hook entry without `matcher` | Passes |
-| `prompt` hook with `$ARGUMENTS` | Passes |
+| Input                                       | Result                                                    |
+|---------------------------------------------|-----------------------------------------------------------|
+| `hooks/hooks.json` with the `hooks` wrapper | Passes                                                    |
+| Event map without the wrapper               | Error: the event is declared at the top level             |
+| Unknown event name                          | Warning: entry ignored at runtime. `--strict` fails on it |
+| Unknown handler `type`                      | Warning: entry ignored at runtime. `--strict` fails on it |
+| Hook entry without `matcher`                | Passes                                                    |
+| `prompt` hook with `$ARGUMENTS`             | Passes                                                    |
 
 The validator reads the JSON. It does not run the script and does not read the script's exit codes. The command also prints plugin directory checks, such as a missing README or icon. Those do not change the exit code unless `--profile directory` is set.
 

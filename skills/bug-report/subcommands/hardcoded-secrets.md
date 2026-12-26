@@ -1,11 +1,8 @@
 ---
 name: hardcoded-secrets
-description: "Detect hardcoded sensitive data (API keys, access tokens, private keys,
-  passwords, connection strings) in source code using a three-phase approach:
-  recon (find secret candidates via regex and variable name patterns),
-  batched verify (confirm real secrets and assess exposure in parallel
-  subagents, 3 candidates each), and merge (write confirmed findings to
-  BUG-REPORT.md)."
+description: "Detect hardcoded secrets in source code: API keys, access tokens, private
+  keys, passwords and connection strings. Confirms that each one is real and
+  assesses its exposure."
 ---
 
 # Hardcoded Secrets Detection

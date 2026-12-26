@@ -1,15 +1,11 @@
 ---
 name: check-kotlin
 description: >
-  Scans a Kotlin (JVM or Android) Gradle project for known vulnerabilities,
-  security flaws and lint problems with dependency-check (CVEs in the resolved
-  Gradle dependencies, through its Gradle plugin), semgrep (security static
-  analysis), detekt (lint) and ktlint (style), with a detekt complexity gate and
-  an optional Android Lint deep scan. It installs missing tools through Homebrew,
-  scans every Gradle root, classifies each finding and writes a ranked report
-  with fix guidance. It needs Kotlin sources and a `settings.gradle(.kts)` file;
-  check-golang, check-js, check-php, check-python, check-rust and check-swift
-  cover the other languages.
+  Scans a Kotlin Gradle project (JVM or Android) with dependency-check (CVEs),
+  semgrep (security), detekt (lint and a complexity gate) and ktlint (style).
+  Installs missing tools through Homebrew and ranks every finding with fix
+  guidance. The `deep` mode adds Android Lint, and the `fix` mode applies fixes
+  after confirmation.
 license: MIT
 metadata:
   author: KilimcininKorOglu

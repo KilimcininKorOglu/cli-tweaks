@@ -1,9 +1,7 @@
 ---
 name: cors
-description: "Detect CORS misconfiguration vulnerabilities using a two-phase approach:
-  first find CORS configuration sites (middleware, response headers, framework
-  options), then verify whether misconfigurations allow unauthorized cross-origin
-  access."
+description: "Detect CORS misconfigurations in middleware, response headers and
+  framework options that allow unauthorized cross-origin access."
 ---
 
 # CORS Misconfiguration Detection

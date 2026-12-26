@@ -1,10 +1,9 @@
 ---
 name: go-time-int64
 description: >
-  Scans Go structs for time.Time fields held in hot in-memory collections
-  (slices, maps, indexes, queues) or on memory-constrained targets, reports the
-  byte and GC-pointer savings, and on request converts those fields to int64
-  timestamps with boundary adapters.
+  Finds Go time.Time fields in large in-memory collections or on
+  memory-constrained targets, reports the memory and GC work that int64
+  timestamps would save, and on request converts the fields.
 license: MIT
 metadata:
   author: KilimcininKorOglu

@@ -1,11 +1,12 @@
 ---
 name: fxtwitter-reader
-description: "Use when given an X/Twitter link or handle, or asked to read a post, thread, X Article, profile timeline, replies or trends, without a login, API key or browser."
+description: "Reads public X/Twitter posts, threads, replies, X Articles, profiles, timelines and trends without a login, API key or browser. Use when given an X/Twitter link or handle, or asked what someone posted on X."
 license: MIT
 metadata:
   author: KilimcininKorOglu
   version: "1.0.0"
   category: web
+argument-hint: "[X link or handle]"
 ---
 
 # FxTwitter Reader

@@ -1,10 +1,7 @@
 ---
 name: graphql
-description: "Detect GraphQL injection vulnerabilities in a codebase using a two-phase
-  approach: first confirm GraphQL is in use and find sites where operation
-  documents are built unsafely (concatenation, interpolation into query
-  strings), then trace whether user input reaches those sites. If no GraphQL technology is found in Phase 1, Phase
-  2 is skipped."
+description: "Detect GraphQL injection: operation documents built by concatenation or
+  interpolation that user input reaches."
 ---
 
 # GraphQL Injection Detection

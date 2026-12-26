@@ -2,10 +2,9 @@
 name: shell-script-craft
 description: >
   Writes, reviews and hardens bash scripts for Linux system administration:
-  backups, resource monitoring, user and service management, log analysis,
-  network checks and scheduled jobs. It ships tested script templates, and its
-  scan mode checks a script with shellcheck and against the failure modes that
-  break scripts in production.
+  backups, monitoring, user and service management, log analysis, network checks
+  and scheduled jobs. Starts from tested templates and checks scripts with
+  shellcheck and against common production failures.
 license: MIT
 metadata:
   author: KilimcininKorOglu
