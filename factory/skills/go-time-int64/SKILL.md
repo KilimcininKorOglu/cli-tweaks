@@ -36,13 +36,13 @@ The actual decision to convert is a **correctness** question, not a size questio
 
 ## Why It Works
 
-| Type                | Size     | Pointers | Notes                                          |
-|---------------------|----------|----------|------------------------------------------------|
-| `time.Time`         | 24 bytes | 1 (`*Location`) | wall uint64 + ext int64 + loc *Location |
+| Type                | Size     | Pointers        | Notes                                      |
+|---------------------|----------|-----------------|--------------------------------------------|
+| `time.Time`         | 24 bytes | 1 (`*Location`) | wall uint64 + ext int64 + loc *Location    |
 | `*time.Time`        | 8 bytes  | 1 + heap object | worse: extra allocation, extra indirection |
-| `int64` (UnixNano)  | 8 bytes  | 0        | range 1678–2262                                |
-| `int64` (UnixMicro) | 8 bytes  | 0        | range ±292k years                              |
-| `int64` (Unix sec)  | 8 bytes  | 0        | loses sub-second precision                     |
+| `int64` (UnixNano)  | 8 bytes  | 0               | range 1678–2262                            |
+| `int64` (UnixMicro) | 8 bytes  | 0               | range ±292k years                          |
+| `int64` (Unix sec)  | 8 bytes  | 0               | loses sub-second precision                 |
 
 Two independent wins:
 1. **Size**: 16 bytes saved per field per element. 100M elements × 2 timestamp fields = 3.2 GB saved.
@@ -72,18 +72,18 @@ Then classify manually using the table below. The scanner cannot know intent.
 
 `convert` versus `skip` is decided by **where the field lives and its semantics**, never by instance count. The `skip` and `review` rows below are correctness rules: a wire type, an ORM expectation, monotonic timing, timezone display, or a zero-value edge. Instance count only sets **priority** among the `convert` rows, so it appears in the Reason column, not the Action column.
 
-| Category                                                    | Action     | Reason                                                           |
-|-------------------------------------------------------------|------------|------------------------------------------------------------------|
-| Struct held in large slice/map/index/queue/cache/ring       | **convert**| the highest-magnitude win: size + `noscan`                       |
-| Internal storage struct, any instance count                 | **convert**| representation win applies regardless of count; count sets priority |
-| Struct with `*time.Time` for nullable timestamps            | **convert**| use `0` as null sentinel; removes an allocation per element      |
-| Internal DTO between DB layer and in-memory engine          | **convert**| convert `pgtype.Timestamptz` → `int64` directly, skip `time.Time`|
-| Exported API struct / JSON / HTTP / gRPC request-response   | **skip**   | wire format change; keep `time.Time`, convert at boundary        |
-| Struct implementing `sql.Scanner` / ORM model with tags     | **skip**   | ORM expects `time.Time`; convert on load into the internal type  |
-| Field used with `time.Since` / `time.Until` on live values  | **review** | loses monotonic clock; fine for stored timestamps, not for deadlines measured in-process |
-| Field formatted with a specific `Location` for display      | **review** | `int64` is an instant; re-attach location at format time         |
-| Config structs, singletons, request-scoped structs          | **review** | safe to convert, but on a normal-RAM target the diff churn can outweigh a one-off struct's bytes; on a memory-constrained target, convert |
-| Field where zero `time.Time{}` (year 1) is semantically used| **review** | `time.Time{}.UnixNano()` is undefined (overflow); must map to `0`|
+| Category                                                     | Action      | Reason                                                                                                                                    |
+|--------------------------------------------------------------|-------------|-------------------------------------------------------------------------------------------------------------------------------------------|
+| Struct held in large slice/map/index/queue/cache/ring        | **convert** | the highest-magnitude win: size + `noscan`                                                                                                |
+| Internal storage struct, any instance count                  | **convert** | representation win applies regardless of count; count sets priority                                                                       |
+| Struct with `*time.Time` for nullable timestamps             | **convert** | use `0` as null sentinel; removes an allocation per element                                                                               |
+| Internal DTO between DB layer and in-memory engine           | **convert** | convert `pgtype.Timestamptz` → `int64` directly, skip `time.Time`                                                                         |
+| Exported API struct / JSON / HTTP / gRPC request-response    | **skip**    | wire format change; keep `time.Time`, convert at boundary                                                                                 |
+| Struct implementing `sql.Scanner` / ORM model with tags      | **skip**    | ORM expects `time.Time`; convert on load into the internal type                                                                           |
+| Field used with `time.Since` / `time.Until` on live values   | **review**  | loses monotonic clock; fine for stored timestamps, not for deadlines measured in-process                                                  |
+| Field formatted with a specific `Location` for display       | **review**  | `int64` is an instant; re-attach location at format time                                                                                  |
+| Config structs, singletons, request-scoped structs           | **review**  | safe to convert, but on a normal-RAM target the diff churn can outweigh a one-off struct's bytes; on a memory-constrained target, convert |
+| Field where zero `time.Time{}` (year 1) is semantically used | **review**  | `time.Time{}.UnixNano()` is undefined (overflow); must map to `0`                                                                         |
 
 **Memory-constrained target (embedded / TinyGo / small-RAM device):** priority stops mattering; the RAM budget is fixed and small, so convert every semantically-safe internal candidate, including the one-off structs. 16 bytes off a struct that exists a handful of times still counts when total RAM is measured in KB. The GC/`noscan` argument is secondary here (TinyGo's GC differs); the size win is the point. The boundary `skip` rows (exported API/JSON/ORM structs) stay `skip`: those are correctness rules, not scale rules.
 
@@ -148,19 +148,19 @@ go run golang.org/x/tools/go/analysis/passes/fieldalignment/cmd/fieldalignment@l
 
 #### 3.3 Rewrite call sites
 
-| Before                          | After                                   |
-|---------------------------------|-----------------------------------------|
-| `a.T.Before(b.T)`               | `a.T < b.T`                             |
-| `a.T.After(b.T)`                | `a.T > b.T`                             |
-| `a.T.Equal(b.T)`                | `a.T == b.T`                            |
-| `a.T.IsZero()`                  | `a.T == 0`                              |
-| `t.Add(d)`                      | `t + UnixNano(d)`                       |
-| `t.Sub(u)`                      | `time.Duration(t - u)`                  |
-| `time.Since(t)`                 | `time.Duration(Now() - t)`              |
-| `time.Now()`                    | `Now()`                                 |
-| `*t` (nullable)                 | `t` with `t != 0` check                 |
-| `sort.Slice(x, func(i,j) bool { return x[i].T.Before(x[j].T) })` | `... x[i].T < x[j].T` |
-| `cmp.Compare(a.T.UnixNano(), b.T.UnixNano())` | `cmp.Compare(a.T, b.T)`   |
+| Before                                                           | After                      |
+|------------------------------------------------------------------|----------------------------|
+| `a.T.Before(b.T)`                                                | `a.T < b.T`                |
+| `a.T.After(b.T)`                                                 | `a.T > b.T`                |
+| `a.T.Equal(b.T)`                                                 | `a.T == b.T`               |
+| `a.T.IsZero()`                                                   | `a.T == 0`                 |
+| `t.Add(d)`                                                       | `t + UnixNano(d)`          |
+| `t.Sub(u)`                                                       | `time.Duration(t - u)`     |
+| `time.Since(t)`                                                  | `time.Duration(Now() - t)` |
+| `time.Now()`                                                     | `Now()`                    |
+| `*t` (nullable)                                                  | `t` with `t != 0` check    |
+| `sort.Slice(x, func(i,j) bool { return x[i].T.Before(x[j].T) })` | `... x[i].T < x[j].T`      |
+| `cmp.Compare(a.T.UnixNano(), b.T.UnixNano())`                    | `cmp.Compare(a.T, b.T)`    |
 
 Comparisons on `int64` are also faster than `time.Time.Before` (which checks wall/monotonic bits) and are safe to use with `==` (comparing `time.Time` with `==` is a known footgun because of `loc` and monotonic bits).
 
@@ -248,15 +248,15 @@ Report to the user: size before/after per struct, pointer count before/after, an
 - ONLY convert Go. This skill is Go-specific; do not apply the pattern to other languages.
 - Decide `convert` versus `skip` by field location and semantics, never by project size. `int64` is a strictly smaller, pointer-free representation, so the win is real at any scale; size only sets priority, not the decision. Never tell the user the change is not worth doing because the project or instance count is small.
 - On a memory-constrained target (embedded, TinyGo, small-RAM device), convert every semantically-safe internal candidate. The fixed RAM budget, not instance count, is the test.
-- NEVER convert exported API/JSON/gRPC/ORM-model structs in place. Keep `time.Time` at the boundary and convert into the internal type.
-- ALWAYS define a named type (`UnixNano`, `UnixMicro`) rather than bare `int64` so the unit is unambiguous and the compiler catches mixing.
-- ALWAYS map `time.Time{}` (zero) ↔ `0`. `time.Time{}.UnixNano()` overflows and returns garbage; `time.Unix(0,0)` is 1970, not zero. Guard both directions.
-- ALWAYS check the date range against the chosen precision. `UnixNano` overflows outside 1678–2262. If the domain has "far future" sentinels (e.g. year 9999), use `UnixMicro` or `Unix`.
-- ALWAYS replace `*time.Time` with a non-pointer `int64` using `0` as null. A pointer here costs 8 bytes + a 24-byte heap object + a GC edge.
-- ALWAYS convert `pgtype.Timestamptz` → `int64` directly at scan time; do not round-trip through `time.Time` in bulk loads. Prefer computing epoch in SQL for very large reads.
-- ALWAYS run `fieldalignment` after shrinking fields; the padding freed is often another 8–16 bytes.
-- NEVER convert fields used for in-process elapsed-time measurement (`time.Since` on a value captured with `time.Now()` in the same process where monotonic accuracy matters, e.g. timeouts, rate limiters). Stored/persisted timestamps are fine.
-- NEVER assume timezone information is needed. `int64` is an absolute instant; attach a `*time.Location` only when formatting for display.
+- Never convert exported API/JSON/gRPC/ORM-model structs in place. Keep `time.Time` at the boundary and convert into the internal type.
+- Always define a named type (`UnixNano`, `UnixMicro`) rather than bare `int64` so the unit is unambiguous and the compiler catches mixing.
+- Always map `time.Time{}` (zero) ↔ `0`. `time.Time{}.UnixNano()` overflows and returns garbage; `time.Unix(0,0)` is 1970, not zero. Guard both directions.
+- Always check the date range against the chosen precision. `UnixNano` overflows outside 1678–2262. If the domain has "far future" sentinels (e.g. year 9999), use `UnixMicro` or `Unix`.
+- Always replace `*time.Time` with a non-pointer `int64` using `0` as null. A pointer here costs 8 bytes + a 24-byte heap object + a GC edge.
+- Always convert `pgtype.Timestamptz` → `int64` directly at scan time; do not round-trip through `time.Time` in bulk loads. Prefer computing epoch in SQL for very large reads.
+- Always run `fieldalignment` after shrinking fields; the padding freed is often another 8–16 bytes.
+- Never convert fields used for in-process elapsed-time measurement (`time.Since` on a value captured with `time.Now()` in the same process where monotonic accuracy matters, e.g. timeouts, rate limiters). Stored/persisted timestamps are fine.
+- Never assume timezone information is needed. `int64` is an absolute instant; attach a `*time.Location` only when formatting for display.
 - Prefer `<`, `>`, `==` over method calls; they are correct on `int64` and faster than `time.Time.Before/After/Equal`.
 - Convert one hot struct at a time and run `go build ./...` between each; the compiler enumerates every call site that needs updating. Run the tests once after the last struct.
 - Measure. Report actual `unsafe.Sizeof` and heap deltas, not theoretical numbers.
