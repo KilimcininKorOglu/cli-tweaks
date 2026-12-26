@@ -2,13 +2,12 @@
 
 [English](README.md)
 
-Claude Code için planlama, audit, akıllı commit ve daha fazlasını ekleyen skill koleksiyonu. Skill dizininize kopyalayın, hemen çalışmaya başlasın.
+Claude Code için planlama, audit, kod taraması ve daha fazlasını ekleyen skill koleksiyonu. Skill dizininize kopyalayın, hemen çalışmaya başlasın.
 
 ## Skill'ler
 
 | Skill                          | Komut                           | Açıklama                                                                                                                                                   |
 |--------------------------------|---------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `commit`                       | `/commit`                       | Repo stilini taklit eden conventional commit'ler                                                                                                           |
 | `task-plan`                    | `/task-plan`                    | PRD'yi özelliklere ayırma ve otonom yürütme                                                                                                                |
 | `bug-report`                   | `/bug-report`                   | Genel hata analizi ve `BUG-REPORT.md` yazan odaklı audit subcommand'leri                                                                                   |
 | `initialize`                   | `/initialize`                   | Kod tabanını tarayarak AGENTS.md oluşturur                                                                                                                 |
@@ -151,14 +150,8 @@ cp -r skills/* ~/.claude/skills/
 Yalnızca ihtiyacınız olan skill dizinlerini kopyalayın, örneğin:
 
 ```bash
-cp -r skills/commit ~/.claude/skills/
+cp -r skills/bug-report ~/.claude/skills/
 ```
-
-## Nasıl Çalışır
-
-### Commit Skill'i
-
-`/commit` skill'i, commit öncesi tam git context'ini toplar (status, diff, branch, son log), reponuzun mevcut commit stilini taklit eder, git güvenlik protokolünü uygular ve `--amend`, `--wip`, `--push`, `--all` gibi flag'leri destekler.
 
 ## Lisans
 

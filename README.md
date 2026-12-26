@@ -2,13 +2,12 @@
 
 [Türkçe](README.tr.md)
 
-A collection of skills for Claude Code that add planning, audits, smart commits, and more. Drop them into your skills directory and they work out of the box.
+A collection of skills for Claude Code that add planning, audits, code scans, and more. Drop them into your skills directory and they work out of the box.
 
 ## Skills
 
 | Skill                          | Command                         | Description                                                                                                                                                      |
 |--------------------------------|---------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `commit`                       | `/commit`                       | Conventional commits with repo style mimicry, smart staging, git safety protocol                                                                                 |
 | `task-plan`                    | `/task-plan`                    | PRD breakdown into features with autonomous execution and checkpointing                                                                                          |
 | `bug-report`                   | `/bug-report`                   | General bug analysis plus focused audit subcommands writing to BUG-REPORT.md                                                                                     |
 | `initialize`                   | `/initialize`                   | Scans the codebase and writes AGENTS.md                                                                                                                          |
@@ -151,14 +150,8 @@ cp -r skills/* ~/.claude/skills/
 Copy only the skill directories you need, for example:
 
 ```bash
-cp -r skills/commit ~/.claude/skills/
+cp -r skills/bug-report ~/.claude/skills/
 ```
-
-## How It Works
-
-### Commit Skill
-
-The `/commit` skill gathers full git context before committing (status, diff, branch, recent log), matches your repository's existing commit style, enforces a git safety protocol, and supports flags like `--amend`, `--wip`, `--push`, and `--all`.
 
 ## License
 
