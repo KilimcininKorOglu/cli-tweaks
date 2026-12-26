@@ -351,17 +351,9 @@ ktlint --reporter=plain --reporter=json,output="$RUNDIR/ktlint.json" \
 
 ### 2e. Android Lint (deep scan only)
 
-```bash
-./gradlew --no-daemon --continue lintDebug > "$RUNDIR/lint.log" 2>&1 ; echo "lint exit: $?"
-find . -path '*/build/reports/*' -name 'lint-results*.xml'
-```
-Read every module's XML report. Lint aborts the build (exit 1, "Lint found
-errors in the project; aborting build") when it finds an error, but still writes
-the reports; `--continue` lets the other modules run. Exit 1 with reports is a
-finding; exit 1 without reports is a tool error to read in `$RUNDIR/lint.log`.
-When the project has no `debug` build type, list the lint tasks with
-`./gradlew tasks --all | rg 'lint[A-Z]'` and run the one for the variant the CI
-builds. Run it only in `deep` mode or when the user asked.
+Run it only in `deep` mode or when the user asked. Read
+[references/android-lint.md](references/android-lint.md) in full first; it holds
+the command and the meaning of each exit code.
 
 ### 2f. Confirm the scan changed nothing
 
