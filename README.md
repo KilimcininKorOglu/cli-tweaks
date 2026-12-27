@@ -2,7 +2,7 @@
 
 [Türkçe](README.tr.md)
 
-41 skills for Claude Code, OpenAI Codex, OpenCode and Google Antigravity: planning, code checks, performance, web, mobile, CI and more.
+42 skills for Claude Code, OpenAI Codex, OpenCode and Google Antigravity: planning, code checks, performance, web, mobile, CI and more.
 
 ## Claude Code
 
@@ -151,7 +151,7 @@ Each `check-*` skill merges the results into one ranked report.
 | `container-craft`              | Audits and fixes Dockerfiles and Compose files with a real build  |
 | `shell-script-craft`           | Writes and reviews bash scripts for Linux servers, with templates |
 
-### Writing
+### Writing and research
 
 | Skill                  | What it does                                                 |
 |------------------------|--------------------------------------------------------------|
@@ -160,6 +160,7 @@ Each `check-*` skill merges the results into one ranked report.
 | `draft-to-article`     | Formats a draft for X Articles, LinkedIn, Medium or Substack |
 | `x-post-optimizer`     | Writes and improves X posts for reach                        |
 | `fxtwitter-reader`     | Reads public X posts and profiles without a login            |
+| `ask-gemini`           | Asks Gemini a question or lets it hear or see a file         |
 
 ### Claude Code plugins
 
