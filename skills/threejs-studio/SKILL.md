@@ -1,7 +1,7 @@
 ---
 name: threejs-studio
 description: "Builds three.js scenes, seamless loops, videos and browser games and checks them by looking at real frames. Sets up a project without a build step, takes pictures in headless Chrome, compares them with a reference image, reports errors and fps, and renders a scene with sound to MP4. Not for editing existing video files or for Unity and Godot projects."
-license: MIT
+license: MIT. LICENSE.txt has complete terms
 metadata:
   author: KilimcininKorOglu
   version: "1.0.0"
