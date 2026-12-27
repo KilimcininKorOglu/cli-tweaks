@@ -161,7 +161,7 @@ Her `check-*` skill'i sonuçları önem sırasına göre tek raporda birleştiri
 | `draft-to-article`     | Taslağı X Articles, LinkedIn, Medium veya Substack için biçimlendirir |
 | `x-post-optimizer`     | X gönderilerini daha çok kişiye ulaşacak şekilde yazar ve iyileştirir |
 | `fxtwitter-reader`     | Herkese açık X gönderilerini ve profilleri giriş yapmadan okur        |
-| `ask-gemini`           | Gemini'ye soru sorar, ona ses, video, resim ve PDF açtırır            |
+| `ask-gemini`           | Gemini'ye soru sorar, dosya açtırır, görsel çizdirir                  |
 
 ### Claude Code plugin'leri
 

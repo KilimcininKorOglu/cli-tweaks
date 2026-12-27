@@ -161,7 +161,7 @@ Each `check-*` skill merges the results into one ranked report.
 | `draft-to-article`     | Formats a draft for X Articles, LinkedIn, Medium or Substack |
 | `x-post-optimizer`     | Writes and improves X posts for reach                        |
 | `fxtwitter-reader`     | Reads public X posts and profiles without a login            |
-| `ask-gemini`           | Asks Gemini a question or lets it hear or see a file         |
+| `ask-gemini`           | Asks Gemini, lets it hear or see a file, or has it draw      |
 
 ### Claude Code plugins
 
