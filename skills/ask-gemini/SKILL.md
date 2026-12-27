@@ -1,6 +1,6 @@
 ---
 name: ask-gemini
-description: "Sends a question, a message or a local file (audio, video, image, PDF) to a Gemini model through the Antigravity CLI and reports the answer: what it hears in a song, sees in a video, or thinks of an idea. The file goes to Google, so use it only when the user names Gemini ('Gemini'ye sor', 'Gemini'ye dinlet', 'Gemini Neon ne diyor', 'ask Gemini', 'let Gemini listen to this')."
+description: "Sends a question, a message or a local file (audio, video, image, PDF) to a Gemini model through the Antigravity CLI and reports the answer: what it hears in a song, sees in a video, or thinks of an idea. Also has Gemini draw a new image or edit an existing one. The content goes to Google, so use it only when the user names Gemini ('Gemini'ye sor', 'Gemini'ye dinlet', 'Gemini'ye çizdir', 'ask Gemini', 'let Gemini listen to this')."
 license: MIT
 metadata:
   author: KilimcininKorOglu
@@ -11,9 +11,9 @@ argument-hint: "[question or message] [file path]"
 
 # Ask Gemini
 
-Pass a question, a message or a file to Gemini with one headless `agy` run, then report what it answered. Gemini accepts audio and video, which many agents cannot perceive themselves.
+Pass a question, a message or a file to Gemini with one headless `agy` run, then report what it answered. Gemini accepts audio and video, which many agents cannot perceive themselves, and it can draw and edit images.
 
-If you are a Gemini model yourself, do not run `agy`. Open the file with your own file viewing tool and answer directly.
+If you are a Gemini model yourself, do not run `agy`. Open the file with your own file viewing tool and answer directly, or use your own image tool.
 
 ## Rules
 
@@ -77,7 +77,7 @@ Write the prompt to `prompt.txt` in a second temporary folder, not in the one Ge
 - the details to cover, such as genre, instruments, tempo, voice, language and words for a song, or scenes, on-screen text and speech for a video
 - without a file: "Answer directly, use no tools."
 
-Pass a message meant for Gemini, such as a greeting, in the user's own words.
+For an image to draw or edit, write the prompt of step 5 instead. Pass a message meant for Gemini, such as a greeting, in the user's own words.
 
 ## 4. Run
 
@@ -105,11 +105,29 @@ The run succeeded only when all of these hold. The exit code and `"status":"SUCC
 
 Never fill a failed run with your own guess about the file.
 
-## 5. Ask a follow-up
+## 5. Draw or edit an image
+
+A built-in subagent of `agy`, `image-generator`, makes the image. `agy models` does not list its image model, so take the model from the table in step 1. The folder, the command and the success test are those of the steps above. An image takes about one minute.
+
+Prompt for a new image, with the user's wishes for subject, style and aspect ratio:
+
+> Create one image with the built-in image-generator subagent: [subject, style, aspect ratio]. Do not draw it with code. Wait for the result and answer with the full path of the image file. If it fails, give the reason.
+
+Prompt for a change to an image, with its copy in the folder as `file.jpg`:
+
+> Edit the image file.jpg in this folder with the built-in image-generator subagent: [change], and keep everything else. Do not edit it with code. Wait for the result and answer with the full path of the new image file. If it fails, give the reason.
+
+1. Take the path from `response`. `agy` saves the image in `~/.gemini/antigravity-cli/brain/CONVERSATION_ID/` and not in the folder of the run, also when the prompt asks for another place.
+2. Copy the image to the place that the user named, or to the current directory. Use a clear file name and never overwrite an existing file.
+3. Open the copy and compare it with the request: subject, count, text in the image, hands and faces, and for an edit everything that had to stay. When something is wrong, name it and ask for one correction as in step 6.
+
+When `agy` has instructions of the user that forbid subagents, or a hook or a missing permission stops the run, tell the user the exact rule and file. Change those settings only after the user approves it.
+
+## 6. Ask a follow-up
 
 The JSON holds a `conversation_id`. To continue the same conversation, with the file still in Gemini's context, add `--conversation CONVERSATION_ID` to the command of step 4. Keep the folder until the last question.
 
-## 6. Check and report
+## 7. Check and report
 
 When the machine holds a source for the truth, such as a lyrics file next to the song, a transcript or a script, read it after the answer and compare. List each difference. If one place matters and stays unclear, a second separate run shows whether Gemini hears the same thing again.
 
@@ -119,5 +137,6 @@ Report in the user's language:
 - what you compared with a source, and the differences
 - what is only Gemini's claim, for example tempo or instruments that nothing confirms
 - that a smaller or converted copy was sent, if it was
+- for an image: its path, its size, what you saw in it, and that it carries Google's mark as AI-generated
 
 Then delete both temporary folders. Never change or delete the user's own file.
