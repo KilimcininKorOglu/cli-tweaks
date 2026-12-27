@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Claude Code, OpenAI Codex, OpenCode ve Google Antigravity için 42 skill: planlama, kod kontrolü, performans, web, mobil, CI ve daha fazlası.
+Claude Code, OpenAI Codex, OpenCode ve Google Antigravity için 43 skill: planlama, kod kontrolü, performans, web, mobil, CI ve daha fazlası.
 
 ## Claude Code
 
@@ -131,6 +131,7 @@ Her `check-*` skill'i sonuçları önem sırasına göre tek raporda birleştiri
 |-------------------|----------------------------------------------------------------------|
 | `frontend-design` | Web arayüzü yapar, 28 tasarım sisteminden oluşan bir katalog sunar   |
 | `retro-web-2000`  | 2000'lerin başındaki portal tarzında web arayüzü yapar               |
+| `threejs-studio`  | three.js ile sahne, video ve oyun yapar, kareleri kontrol eder       |
 | `seo-audit-fix`   | Siteyi web araması ve yapay zeka yanıtları için denetler ve düzeltir |
 | `locale-ready`    | Eksik çevirileri ve koda gömülü metinleri bulur ve düzeltir          |
 | `http-cache`      | ETag ve Cache-Control ile cache ekler                                |

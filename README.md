@@ -2,7 +2,7 @@
 
 [Türkçe](README.tr.md)
 
-42 skills for Claude Code, OpenAI Codex, OpenCode and Google Antigravity: planning, code checks, performance, web, mobile, CI and more.
+43 skills for Claude Code, OpenAI Codex, OpenCode and Google Antigravity: planning, code checks, performance, web, mobile, CI and more.
 
 ## Claude Code
 
@@ -131,6 +131,7 @@ Each `check-*` skill merges the results into one ranked report.
 |-------------------|---------------------------------------------------------------|
 | `frontend-design` | Builds web interfaces, with a catalog of 28 design systems    |
 | `retro-web-2000`  | Builds web interfaces in the style of early 2000s portals     |
+| `threejs-studio`  | Builds three.js scenes, videos and games, checks real frames  |
 | `seo-audit-fix`   | Audits and fixes a site for web search and AI answers         |
 | `locale-ready`    | Finds missing translations and hardcoded text, and fixes them |
 | `http-cache`      | Adds ETag and Cache-Control caching                           |
