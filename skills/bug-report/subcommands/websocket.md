@@ -2,6 +2,7 @@
 name: websocket
 description: "Detect WebSocket vulnerabilities: missing origin validation, missing
   authentication, message injection and unencrypted transport."
+applies_when: "WebSocket server, handler or client, also through Socket.IO, SignalR, Django Channels or ActionCable"
 ---
 
 # WebSocket Security Scan

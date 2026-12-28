@@ -3,6 +3,7 @@ name: business-logic
 description: "Detect business logic vulnerabilities by modeling attack scenarios for
   the application's domain: price manipulation, workflow bypass, limit
   violations, race conditions and reward abuse."
+applies_when: "user-facing feature or workflow with rules, such as prices, payments, limits, roles, states, quotas or steps"
 ---
 
 # Business Logic Vulnerability Detection

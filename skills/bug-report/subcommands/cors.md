@@ -2,6 +2,7 @@
 name: cors
 description: "Detect CORS misconfigurations in middleware, response headers and
   framework options that allow unauthorized cross-origin access."
+applies_when: "CORS library or setting, Access-Control header, or code that reads the Origin header, also in web server, proxy and cloud configuration"
 ---
 
 # CORS Misconfiguration Detection

@@ -4,6 +4,7 @@ description: "Detect LDAP injection vulnerabilities where user input is incorpor
   LDAP search filters or Distinguished Name strings without proper escaping.
   Enables authentication bypass, unauthorized directory access, and information
   disclosure."
+applies_when: "LDAP or Active Directory client library, LDAP URL, search filter or Distinguished Name in the code"
 ---
 
 # LDAP Injection Detection

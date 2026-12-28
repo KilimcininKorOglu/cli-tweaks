@@ -1,6 +1,7 @@
 ---
 name: ai-code-audit
 description: "Detect AI-generated and AI-assisted code, then audit it for security, quality, and process problems such as invented APIs, copied insecure patterns, and unreviewed bulk changes."
+applies_when: "any source code"
 ---
 
 # AI-Generated & AI-Assisted Code Audit

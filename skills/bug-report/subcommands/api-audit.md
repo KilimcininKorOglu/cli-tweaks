@@ -3,6 +3,7 @@ name: api-audit
 description: "Audit API performance, resilience, contract stability, and endpoint lifecycle:
   N+1 calls, missing timeouts and retries, breaking response changes, and
   undocumented deprecations."
+applies_when: "HTTP, GraphQL, gRPC or other network endpoint, or an API definition file such as OpenAPI"
 ---
 
 # API Performance, Resilience & Contract Testing Audit

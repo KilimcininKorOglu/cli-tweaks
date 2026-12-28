@@ -3,6 +3,7 @@ name: dependency-audit
 description: "Audit project dependencies for supply chain risks: known CVEs in outdated
   packages, typosquatting, dependency confusion, malicious build scripts, and
   license compliance issues across all major package ecosystems."
+applies_when: "third-party code: package manifest, lock file, library copied into the repository, or script loaded from a CDN"
 ---
 
 # Supply Chain Security Audit (Dependency Audit)

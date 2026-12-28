@@ -3,6 +3,7 @@ name: crypto
 description: "Detect cryptography weaknesses in hashing, encryption, random number
   generation and TLS configuration: weak algorithms, insecure modes and poor
   key management."
+applies_when: "hashing, encryption, signing, random value, TLS setting, encryption key, or comparison of a password, token or other secret"
 ---
 
 # Cryptography Weakness Detection

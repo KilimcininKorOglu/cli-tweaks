@@ -3,6 +3,7 @@ name: ci-cd
 description: "Detect CI/CD pipeline vulnerabilities in GitHub Actions, GitLab CI and
   Jenkinsfile configurations: expression injection, secret exfiltration and
   unpinned actions."
+applies_when: "CI configuration file: .github/workflows, .github/actions, .gitlab-ci.yml, Jenkinsfile, .circleci, .travis.yml, azure-pipelines.yml, any *pipeline*.yml or another CI system"
 ---
 
 # CI/CD Pipeline Security Scan

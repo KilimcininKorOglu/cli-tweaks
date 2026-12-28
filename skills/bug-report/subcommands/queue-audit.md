@@ -2,6 +2,7 @@
 name: queue-audit
 description: "Audit queue and async job resilience: lost or duplicated jobs, missing retry and
   dead-letter handling, unbounded worker concurrency, and invisible failures."
+applies_when: "queue, message broker, background worker, scheduled job or cron script, or a table that holds pending jobs"
 ---
 
 # Queue & Async Job Management Resilience Analysis

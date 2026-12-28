@@ -3,6 +3,7 @@ name: serialization-audit
 description: "Audit serialization, parsing, and data transformation security: unsafe
   deserialization, XXE, schema drift between producer and consumer, and lossy
   pipeline conversions."
+applies_when: "structured data that is parsed, written or validated: JSON, XML, YAML, CSV, form data, binary formats or serialized objects, or a conversion of numbers, dates or encodings"
 ---
 
 # Data Serialization & Transformation Security

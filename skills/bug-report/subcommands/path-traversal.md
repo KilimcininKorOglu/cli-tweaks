@@ -2,6 +2,7 @@
 name: path-traversal
 description: "Detect path traversal: file paths built from user input (open, readFile,
   send_file) that can escape the intended base directory."
+applies_when: "file that is read, written, served, included or extracted through a path with a variable part"
 ---
 
 # Path Traversal Detection

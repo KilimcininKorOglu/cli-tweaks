@@ -2,6 +2,7 @@
 name: ssrf
 description: "Detect server-side request forgery (SSRF): user input that reaches
   outbound HTTP, TCP or DNS requests."
+applies_when: "outbound HTTP, FTP, TCP or DNS request, or a file function that also accepts a URL"
 ---
 
 # Server-Side Request Forgery (SSRF) Detection

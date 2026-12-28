@@ -2,6 +2,7 @@
 name: sqli
 description: "Detect SQL injection: user input that reaches SQL built with string
   concatenation, f-strings or unsafe ORM methods."
+applies_when: "SQL database driver, ORM, query builder or SQL text in the code"
 ---
 
 # SQL Injection (SQLi) Detection

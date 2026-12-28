@@ -4,6 +4,7 @@ description: "Audit session lifecycle, session storage, cookie flags, CSRF prote
   verification, and authentication flow hardening. Covers session fixation,
   token revocation, account enumeration, password reset tokens, and MFA on
   sensitive operations."
+applies_when: "login, session, cookie, JWT or other token, password reset, or a web form or request that changes state"
 ---
 
 # Session Management, JWT & State Persistence Security

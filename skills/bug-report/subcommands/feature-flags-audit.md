@@ -2,6 +2,7 @@
 name: feature-flags-audit
 description: "Audit feature flag hygiene, rollout safety, and experimentation: stale flags,
   flags that gate security decisions, unsafe defaults, and untracked experiments."
+applies_when: "feature flag library, setting that switches a feature on or off, gradual rollout, kill switch or A/B experiment"
 ---
 
 # Feature Flags, Gradual Rollout & Experimentation Audit

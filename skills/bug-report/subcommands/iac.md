@@ -3,6 +3,7 @@ name: iac
 description: "Detect Infrastructure-as-Code misconfigurations in Terraform, Kubernetes,
   Helm, and cloud provider templates. Covers public storage, permissive IAM,
   unencrypted resources, open security groups, and privileged workloads."
+applies_when: "infrastructure definition: Terraform, Kubernetes manifest, Helm chart, CloudFormation, ARM, Bicep, Pulumi, CDK, serverless.yml, fly.toml, app.yaml, or a Cloud Run or ECS definition"
 ---
 
 # Infrastructure-as-Code Security Detection

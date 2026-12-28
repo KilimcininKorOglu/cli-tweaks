@@ -2,6 +2,7 @@
 name: data-exposure
 description: "Detect sensitive data exposure: PII in logs, debug mode, stack traces in
   responses, source maps, .env files and verbose errors."
+applies_when: "log or error output, network response, debug setting, build configuration or served file"
 ---
 
 # Sensitive Data Exposure Detection

@@ -2,6 +2,7 @@
 name: header-injection
 description: "Detect HTTP header injection: user input that reaches response headers
   (CRLF injection) and Host header poisoning."
+applies_when: "code or web server configuration that sets a response header, cookie or redirect, or reads the Host header"
 ---
 
 # HTTP Header Injection Scan

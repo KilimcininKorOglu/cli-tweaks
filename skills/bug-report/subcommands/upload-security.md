@@ -3,6 +3,7 @@ name: upload-security
 description: "Audit file upload and media processing security: unvalidated content type and
   extension, path control over the stored name, unsafe processing libraries, and
   unauthenticated download routes."
+applies_when: "file upload field or handler, multipart parser, presigned upload URL, image, video, document or archive processing, or file download route"
 ---
 
 # File Upload & Media Processing Security Audit
