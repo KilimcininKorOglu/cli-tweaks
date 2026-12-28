@@ -2,7 +2,7 @@
 name: ssti
 description: "Detect server-side template injection (SSTI): user input used as the
   template string itself, not as context data."
-applies_when: "template engine, code that renders a template from a string, or a template or view name chosen by a variable"
+applies_when: "template engine, or a call that compiles or renders a template or a view"
 ---
 
 # Server-Side Template Injection (SSTI) Detection

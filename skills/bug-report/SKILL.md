@@ -68,7 +68,8 @@ workers. Without it:
      library names, functions and keywords of the subject in the languages of this project.
    - Leave out `BUG-REPORT.md`, `.git`, installed dependencies and build output. Do not limit the number of results.
 5. Skip a scan only when both the section and the search show that the subject is absent. Open a hit before you dismiss
-   it: only a word with another meaning, such as `channel` in a text about television, is no hit.
+   it: only a word with another meaning, such as `channel` in a text about television, is no hit. A call that the
+   subject names is a hit also when its arguments are constant or look safe, because the scan judges that, not you.
 6. Select the scan in every other case: a real hit, an unclear hit, a failed search, a missing `applies_when` field, or
    any doubt. A needless scan costs tokens, a wrong skip hides a vulnerability.
 

@@ -2,7 +2,7 @@
 name: rce
 description: "Detect remote code execution (RCE): user input that reaches OS command
   calls, eval-like functions or unsafe deserialization."
-applies_when: "operating system command, code evaluated at run time, deserialization, or a module or file loaded from a variable path"
+applies_when: "operating system command, code evaluation, deserialization, dynamic import, or a PHP include or require"
 ---
 
 # Remote Code Execution (RCE) Detection
