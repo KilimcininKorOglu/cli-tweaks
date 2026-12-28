@@ -92,34 +92,34 @@ that worker if the marker exists.
 
    | Worker    | Subcommand file                       | Completion marker                              |
    |-----------|---------------------------------------|------------------------------------------------|
-   | Worker 16 | `subcommands/access-control.md`       | `<!-- scan:access-control completed -->`       |
-   | Worker 17 | `subcommands/sqli.md`                 | `<!-- scan:sqli completed -->`                 |
-   | Worker 18 | `subcommands/xss.md`                  | `<!-- scan:xss completed -->`                  |
-   | Worker 19 | `subcommands/rce.md`                  | `<!-- scan:rce completed -->`                  |
-   | Worker 20 | `subcommands/ssrf.md`                 | `<!-- scan:ssrf completed -->`                 |
-   | Worker 21 | `subcommands/path-traversal.md`       | `<!-- scan:path-traversal completed -->`       |
-   | Worker 22 | `subcommands/ssti.md`                 | `<!-- scan:ssti completed -->`                 |
-   | Worker 23 | `subcommands/graphql.md`              | `<!-- scan:graphql completed -->`              |
-   | Worker 24 | `subcommands/business-logic.md`       | `<!-- scan:business-logic completed -->`       |
-   | Worker 25 | `subcommands/hardcoded-secrets.md`    | `<!-- scan:hardcoded-secrets completed -->`    |
-   | Worker 26 | `subcommands/cors.md`                 | `<!-- scan:cors completed -->`                 |
-   | Worker 27 | `subcommands/open-redirect.md`        | `<!-- scan:open-redirect completed -->`        |
-   | Worker 28 | `subcommands/nosqli.md`               | `<!-- scan:nosqli completed -->`               |
-   | Worker 29 | `subcommands/data-exposure.md`        | `<!-- scan:data-exposure completed -->`        |
-   | Worker 30 | `subcommands/crypto.md`               | `<!-- scan:crypto completed -->`               |
-   | Worker 31 | `subcommands/header-injection.md`     | `<!-- scan:header-injection completed -->`     |
-   | Worker 32 | `subcommands/websocket.md`            | `<!-- scan:websocket completed -->`            |
-   | Worker 33 | `subcommands/mass-assignment.md`      | `<!-- scan:mass-assignment completed -->`      |
-   | Worker 34 | `subcommands/rate-limiting.md`        | `<!-- scan:rate-limiting completed -->`        |
-   | Worker 35 | `subcommands/ci-cd.md`                | `<!-- scan:ci-cd completed -->`                |
-   | Worker 36 | `subcommands/docker.md`               | `<!-- scan:docker completed -->`               |
-   | Worker 37 | `subcommands/clickjacking.md`         | `<!-- scan:clickjacking completed -->`         |
-   | Worker 38 | `subcommands/dependency-audit.md`     | `<!-- scan:dependency-audit completed -->`     |
-   | Worker 39 | `subcommands/ldap.md`                 | `<!-- scan:ldap completed -->`                 |
-   | Worker 40 | `subcommands/privilege-escalation.md` | `<!-- scan:privilege-escalation completed -->` |
-   | Worker 41 | `subcommands/race-condition.md`       | `<!-- scan:race-condition completed -->`       |
-   | Worker 42 | `subcommands/iac.md`                  | `<!-- scan:iac completed -->`                  |
-   | Worker 43 | `subcommands/local-ipc.md`            | `<!-- scan:local-ipc completed -->`            |
+   | Worker 15 | `subcommands/access-control.md`       | `<!-- scan:access-control completed -->`       |
+   | Worker 16 | `subcommands/sqli.md`                 | `<!-- scan:sqli completed -->`                 |
+   | Worker 17 | `subcommands/xss.md`                  | `<!-- scan:xss completed -->`                  |
+   | Worker 18 | `subcommands/rce.md`                  | `<!-- scan:rce completed -->`                  |
+   | Worker 19 | `subcommands/ssrf.md`                 | `<!-- scan:ssrf completed -->`                 |
+   | Worker 20 | `subcommands/path-traversal.md`       | `<!-- scan:path-traversal completed -->`       |
+   | Worker 21 | `subcommands/ssti.md`                 | `<!-- scan:ssti completed -->`                 |
+   | Worker 22 | `subcommands/graphql.md`              | `<!-- scan:graphql completed -->`              |
+   | Worker 23 | `subcommands/business-logic.md`       | `<!-- scan:business-logic completed -->`       |
+   | Worker 24 | `subcommands/hardcoded-secrets.md`    | `<!-- scan:hardcoded-secrets completed -->`    |
+   | Worker 25 | `subcommands/cors.md`                 | `<!-- scan:cors completed -->`                 |
+   | Worker 26 | `subcommands/open-redirect.md`        | `<!-- scan:open-redirect completed -->`        |
+   | Worker 27 | `subcommands/nosqli.md`               | `<!-- scan:nosqli completed -->`               |
+   | Worker 28 | `subcommands/data-exposure.md`        | `<!-- scan:data-exposure completed -->`        |
+   | Worker 29 | `subcommands/crypto.md`               | `<!-- scan:crypto completed -->`               |
+   | Worker 30 | `subcommands/header-injection.md`     | `<!-- scan:header-injection completed -->`     |
+   | Worker 31 | `subcommands/websocket.md`            | `<!-- scan:websocket completed -->`            |
+   | Worker 32 | `subcommands/mass-assignment.md`      | `<!-- scan:mass-assignment completed -->`      |
+   | Worker 33 | `subcommands/rate-limiting.md`        | `<!-- scan:rate-limiting completed -->`        |
+   | Worker 34 | `subcommands/ci-cd.md`                | `<!-- scan:ci-cd completed -->`                |
+   | Worker 35 | `subcommands/docker.md`               | `<!-- scan:docker completed -->`               |
+   | Worker 36 | `subcommands/clickjacking.md`         | `<!-- scan:clickjacking completed -->`         |
+   | Worker 37 | `subcommands/dependency-audit.md`     | `<!-- scan:dependency-audit completed -->`     |
+   | Worker 38 | `subcommands/ldap.md`                 | `<!-- scan:ldap completed -->`                 |
+   | Worker 39 | `subcommands/privilege-escalation.md` | `<!-- scan:privilege-escalation completed -->` |
+   | Worker 40 | `subcommands/race-condition.md`       | `<!-- scan:race-condition completed -->`       |
+   | Worker 41 | `subcommands/iac.md`                  | `<!-- scan:iac completed -->`                  |
+   | Worker 42 | `subcommands/local-ipc.md`            | `<!-- scan:local-ipc completed -->`            |
 
 3. Each worker prompt must include:
    - The full content of its subcommand file as instructions
