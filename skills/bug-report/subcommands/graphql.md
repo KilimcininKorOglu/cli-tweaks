@@ -2,6 +2,7 @@
 name: graphql
 description: "Detect GraphQL injection: operation documents built by concatenation or
   interpolation that user input reaches."
+applies_when: "GraphQL library, schema file or endpoint, or a GraphQL document sent to another service"
 ---
 
 # GraphQL Injection Detection

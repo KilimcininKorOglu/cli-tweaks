@@ -174,6 +174,8 @@ Her `check-*` skill'i sonuçları önem sırasına göre tek raporda birleştiri
 
 Alt komut yazmazsanız `bug-report` genel hata analizi yapar. Belirli bir konuyu kontrol etmek için alt komut ekleyin, örneğin `/cli-tweaks:bug-report sqli`.
 
+Genel analiz ve `security-sweep`, projede konusu bulunmayan taramaları atlar, örneğin GraphQL kullanmayan bir projede `graphql` taramasını. Atlanan her taramayı gerekçesiyle `BUG-REPORT.md` dosyasına yazar. Bütün taramaları çalıştırmak için `--all` ekleyin.
+
 | Amaç                        | Alt komutlar                                                                                                                                                                   |
 |-----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Rapordaki hataları düzeltme | `fix`                                                                                                                                                                          |

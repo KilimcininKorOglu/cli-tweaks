@@ -2,6 +2,7 @@
 name: docker
 description: "Detect container security problems in Dockerfile and docker-compose
   files: root user, secrets in layers, privileged mode and unsafe mounts."
+applies_when: "container file: Dockerfile, *.dockerfile, Containerfile, Compose file, .dockerignore, or a script that builds or runs containers"
 ---
 
 # Container Security Scan

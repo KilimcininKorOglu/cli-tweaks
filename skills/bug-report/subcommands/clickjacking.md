@@ -3,6 +3,7 @@ name: clickjacking
 description: "Audit clickjacking protection: X-Frame-Options headers, CSP
   frame-ancestors directives, JavaScript framebusting code and sensitive
   operations without frame protection."
+applies_when: "HTML page that a browser loads"
 ---
 
 # Clickjacking Protection Audit

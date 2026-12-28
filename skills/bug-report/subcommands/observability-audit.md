@@ -3,6 +3,7 @@ name: observability-audit
 description: "Audit logging, metrics, tracing, and debugging readiness: missing operational
   signals, unstructured logs, absent health checks, and gaps that make an
   incident unreadable."
+applies_when: "server, web application, worker, scheduled job or other deployed process"
 ---
 
 # Logging, Observability & Debugging Readiness

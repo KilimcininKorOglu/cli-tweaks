@@ -3,6 +3,7 @@ name: disaster-recovery
 description: "Assess disaster recovery and business continuity readiness: backup coverage and
   restore proof, single points of failure, incident runbooks, and recovery
   objectives."
+applies_when: "persistent data store, deployed service, or a backup, deployment or runbook file"
 ---
 
 # Disaster Recovery & Business Continuity Readiness Assessment

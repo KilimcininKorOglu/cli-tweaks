@@ -3,6 +3,7 @@ name: integration-security
 description: "Audit third-party integration security: webhook signature verification and
   replay binding, outbound API client credential handling, and OAuth flow
   correctness."
+applies_when: "webhook sent or received, call to an external service or its SDK, OAuth flow, or CORS setting"
 ---
 
 # Third-Party Integration & Webhook Security Analysis

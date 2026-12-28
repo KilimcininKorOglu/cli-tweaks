@@ -2,6 +2,7 @@
 name: error-review
 description: "Review error messages and user feedback: internal detail disclosed to users,
   unusable error text, inconsistent error codes, and missing fallback states."
+applies_when: "user interface, command-line output or network response that can show an error"
 ---
 
 # Error Message & User Feedback System Review

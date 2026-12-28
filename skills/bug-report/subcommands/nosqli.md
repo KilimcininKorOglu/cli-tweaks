@@ -2,6 +2,7 @@
 name: nosqli
 description: "Detect NoSQL injection that user input reaches: MongoDB operators, $where
   JavaScript execution, Redis EVAL and Elasticsearch query_string."
+applies_when: "non-SQL data store or search engine client, such as MongoDB, Redis, Elasticsearch, OpenSearch, DynamoDB, Firestore, CouchDB or Cassandra"
 ---
 
 # NoSQL Injection (NoSQLi) Detection

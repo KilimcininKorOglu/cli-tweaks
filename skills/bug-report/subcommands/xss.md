@@ -2,6 +2,7 @@
 name: xss
 description: "Detect cross-site scripting (XSS): user input that reaches HTML,
   JavaScript or DOM output without escaping."
+applies_when: "HTML output, or JavaScript that runs in a browser or webview"
 ---
 
 # Cross-Site Scripting (XSS) Detection

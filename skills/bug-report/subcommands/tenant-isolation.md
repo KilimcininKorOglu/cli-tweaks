@@ -3,6 +3,7 @@ name: tenant-isolation
 description: "Audit multi-tenant isolation: queries missing a tenant predicate, shared caches
   and storage paths, cross-tenant admin actions, and tenant identity taken from
   the request."
+applies_when: "tenant, organization, workspace, team, company or store identifier that separates the data of several customers"
 ---
 
 # Multi-Tenant Isolation & Data Leakage Audit

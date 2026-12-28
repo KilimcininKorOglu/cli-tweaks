@@ -10,7 +10,7 @@ metadata:
   author: KilimcininKorOglu
   version: "1.0.0"
   category: code-quality
-argument-hint: "[<subcommand> | security-sweep | fix [BUG-<id> | <description>]]"
+argument-hint: "[<subcommand> | [security-sweep] [--all] | fix [BUG-<id> | <description>]]"
 disable-model-invocation: true
 ---
 
@@ -29,26 +29,74 @@ table at the bottom of this file:
 2. Execute the instructions in that file as your complete workflow.
 3. STOP. Do not continue reading this file. The subcommand file is your workflow.
 
-Exception: `security-sweep` is Path B below, not a subcommand file.
+Exceptions: `security-sweep` is Path B below, and `--all` alone is Path C. Neither is a subcommand file. A
+subcommand that the user names always runs, whatever its `applies_when` field says.
 
-### Path B: Security sweep (`/bug-report security-sweep`)
+### Path B: Security sweep (`/bug-report security-sweep [--all]`)
 
 If the argument is `security-sweep`, jump to the **Security Sweep Orchestration** section below.
 
-### Path C: Full audit (`/bug-report` with no subcommand)
+### Path C: Full audit (`/bug-report [--all]` with no subcommand)
 
-Run ALL audit subcommands using a rolling worker pool with at most 2 concurrent workers. This is the comprehensive
-mode: every general audit and every security scan runs, but no more than two workers run at the same time. Start up to
-two workers initially, then launch the next pending worker immediately whenever one finishes. `fix` is NOT an audit
-(it remediates already-reported bugs), so it is never part of this run.
+Run every audit subcommand that applies to the project, using a rolling worker pool with at most 2 concurrent workers.
+This is the comprehensive mode: it covers the general audits and the security scans, and the **Scan Selection** section
+leaves out the scans whose subject the project does not have. Start up to two workers initially, then launch the next
+pending worker immediately whenever one finishes. `fix` is NOT an audit (it remediates already-reported bugs), so it is
+never part of this run.
 
 Jump to the **Full Audit Orchestration** section below.
 
 ---
 
+## Scan Selection
+
+The full audit and the security sweep run this step after `sec-recon` and before the first worker. Do it yourself, not
+in a worker.
+
+With `--all`, select every scan, delete an existing `## Skipped Scans` section from `BUG-REPORT.md`, and go on to the
+workers. Without it:
+
+1. Read the `applies_when` line of every subcommand in the worker tables of this run with one search, for example
+   `grep -n '^applies_when:' <skill directory>/subcommands/*.md`. The path is relative to the directory that holds this
+   file, and the command needs the absolute path. The field names the subject that the scan needs.
+2. A scan whose field starts with "any source code" applies to every project. Select it.
+3. For each other scan, look for the subject in the `## System Architecture` section. Select the scan when the section
+   names the subject.
+4. Check each remaining scan in the repository with a short search. Scans can share one command.
+   - For a subject that is a file, list the matching file names, hidden files and folders included.
+   - For any other subject, search the dependency manifests, the configuration files and the code, without case, for the
+     library names, functions and keywords of the subject in the languages of this project.
+   - Leave out `BUG-REPORT.md`, `.git`, installed dependencies and build output. Do not limit the number of results.
+5. Skip a scan only when both the section and the search show that the subject is absent. Open a hit before you dismiss
+   it: only a word with another meaning, such as `channel` in a text about television, is no hit.
+6. Select the scan in every other case: a real hit, an unclear hit, a failed search, a missing `applies_when` field, or
+   any doubt. A needless scan costs tokens, a wrong skip hides a vulnerability.
+
+`sqli`, `xss`, `access-control`, `rce`, `crypto` and the other scans with a broad subject follow the same rule. Skip one
+only when the whole subject is absent, for example `sqli` in a project without any database, never because the code
+looks safe.
+
+Write the skipped scans to a `## Skipped Scans` section between `## System Architecture` and `## Findings`. Replace an
+existing section. A skipped scan is no finding, so it gets no BUG ID and no completion marker. When nothing was skipped,
+delete the section.
+
+```markdown
+## Skipped Scans
+
+_Selected [N] of [M] scans on YYYY-MM-DD. Run `/bug-report --all` to run every scan, or `/bug-report <subcommand>` for one._
+
+| Scan   | Reason                                        | Searched for                |
+|--------|-----------------------------------------------|-----------------------------|
+| `ldap` | No LDAP library, filter or URL in the project | `ldap`, `DirContext`, `(&(` |
+```
+
+Tell the user in one line how many scans run and which ones are skipped, then start the workers without a question.
+
+---
+
 ## Full Audit Orchestration
 
-This runs when `/bug-report` is called with no subcommand. Launches ALL
+This runs when `/bug-report` is called with no subcommand. Launches the selected
 subcommands through a rolling 2-worker pool for comprehensive repository analysis.
 
 **Resume support:** Before launching each worker, read `BUG-REPORT.md` and
@@ -61,7 +109,9 @@ that worker if the marker exists.
    This writes the architecture summary to the `## System Architecture` section
    of `BUG-REPORT.md` (not a numbered BUG entry).
 
-2. Launch ALL remaining subcommands through a rolling worker pool with at most 2 concurrent workers. Start up to 2 workers initially, preserve the original worker order, and launch the next pending worker immediately whenever one finishes. Skip any worker whose completion marker already exists in `BUG-REPORT.md`:
+2. Do the **Scan Selection** step above for the workers of both tables below.
+
+3. Launch the selected subcommands through a rolling worker pool with at most 2 concurrent workers. Start up to 2 workers initially, preserve the original worker order, and launch the next pending worker immediately whenever one finishes. Skip any worker whose completion marker already exists in `BUG-REPORT.md`:
 
    **Backfill first.** When a worker finishes, launch the next pending worker
    before you verify the finished worker's findings or write to `BUG-REPORT.md`,
@@ -121,7 +171,7 @@ that worker if the marker exists.
    | Worker 41 | `subcommands/iac.md`                  | `<!-- scan:iac completed -->`                  |
    | Worker 42 | `subcommands/local-ipc.md`            | `<!-- scan:local-ipc completed -->`            |
 
-3. Each worker prompt must include:
+4. Each worker prompt must include:
    - The full content of its subcommand file as instructions
    - The repository path to scan
    - The sec-recon architecture summary (from the `## System Architecture`
@@ -129,10 +179,10 @@ that worker if the marker exists.
    - Instruction to write all confirmed findings to `BUG-REPORT.md` using the
      shared format below, continuing the existing ID sequence
 
-4. After all workers complete, read `BUG-REPORT.md` and re-sort all findings by severity (CRITICAL -> HIGH -> MEDIUM -> LOW),
+5. After all workers complete, read `BUG-REPORT.md` and re-sort all findings by severity (CRITICAL -> HIGH -> MEDIUM -> LOW),
    deduplicating overlapping findings.
 
-5. After re-sorting and deduplication, remove ALL `<!-- scan:SUBCOMMAND completed -->`
+6. After re-sorting and deduplication, remove ALL `<!-- scan:SUBCOMMAND completed -->`
    markers from `BUG-REPORT.md` so the user can re-run the full audit at will without
    manually deleting markers first.
 
@@ -191,7 +241,9 @@ This section runs for `/bug-report security-sweep`. It runs ONLY the security sc
 
 1. Run `sec-recon` first (inline) to establish codebase context.
 
-2. Launch security scan workers through a rolling worker pool with at most 2 concurrent workers. Start up to 2 workers initially, preserve the original worker order, and launch the next pending worker immediately whenever one finishes:
+2. Do the **Scan Selection** step above for the workers of the table below.
+
+3. Launch the selected security scan workers through a rolling worker pool with at most 2 concurrent workers. Start up to 2 workers initially, preserve the original worker order, and launch the next pending worker immediately whenever one finishes:
 
    Apply the "Backfill first" rule of the Full Audit Orchestration section.
 
@@ -226,11 +278,11 @@ This section runs for `/bug-report security-sweep`. It runs ONLY the security sc
    | Worker 27 | `subcommands/iac.md`                  | `<!-- scan:iac completed -->`                  |
    | Worker 28 | `subcommands/local-ipc.md`            | `<!-- scan:local-ipc completed -->`            |
 
-3. Use the same worker prompt template from Full Audit above.
+4. Use the same worker prompt template from Full Audit above.
 
-4. After all workers complete, re-sort and deduplicate `BUG-REPORT.md`.
+5. After all workers complete, re-sort and deduplicate `BUG-REPORT.md`.
 
-5. After re-sorting and deduplication, remove ALL `<!-- scan:SUBCOMMAND completed -->`
+6. After re-sorting and deduplication, remove ALL `<!-- scan:SUBCOMMAND completed -->`
    markers from `BUG-REPORT.md` so the user can re-run the security sweep at will
    without manually deleting markers first.
 
@@ -259,6 +311,10 @@ Last Bug ID: BUG-[XXX]
 ## System Architecture
 
 [sec-recon output (only if sec-recon was run)]
+
+## Skipped Scans
+
+[Scan Selection output (only if a full audit or security sweep skipped a scan)]
 
 ## Findings
 

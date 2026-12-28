@@ -4,6 +4,7 @@ description: "Detect local trust-boundary failures in desktop and mobile applica
   webview-to-native bridges, deep links and custom URL schemes, Unix sockets,
   named pipes, XPC, Binder and D-Bus endpoints, exported components, and
   privileged helpers."
+applies_when: "desktop, mobile or browser extension app, webview, deep link or URL scheme, listener on a Unix socket, named pipe or loopback port, XPC, Binder, D-Bus, privileged helper or auto-updater"
 ---
 
 # Local IPC and Desktop/Mobile Boundary Detection

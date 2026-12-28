@@ -3,6 +3,7 @@ name: open-redirect
 description: "Detect open redirects: user input that reaches a redirect target without
   validation, through URL parameters, Location headers or client-side
   redirects."
+applies_when: "HTTP redirect, Location header, browser navigation set from code, or OAuth or SSO callback"
 ---
 
 # Open Redirect Detection

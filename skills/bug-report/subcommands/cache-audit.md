@@ -2,6 +2,7 @@
 name: cache-audit
 description: "Audit caching strategy, consistency, and cache security: stale reads, missing
   invalidation, key collisions across users, and unauthenticated cache backends."
+applies_when: "cache of any kind: Redis, Memcached, CDN, HTTP cache headers, in-memory, file, ORM or query cache"
 ---
 
 # Caching Strategy & Consistency Analysis

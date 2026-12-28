@@ -103,6 +103,8 @@ _Last updated: YYYY-MM-DD via /bug-report sec-recon_
 - **Do not use the standard finding format (Severity/Status/File/Component/Suggested Commit/Problem/Expected/Root Cause/Impact/Verification).**
 - **Do not increment the BUG ID counter.**
 - If a `## System Architecture` section already exists, replace it in place (do not duplicate).
+- Leave a `## Skipped Scans` section as it is. The full audit and the security sweep own it.
+- Name a technology as absent only after a search of the manifests and the code. The full audit uses this section to decide which scans it skips.
 - If subsequent scan subcommands need to reference architectural context, they read this section directly.
 
 ## Shared Audit Rules

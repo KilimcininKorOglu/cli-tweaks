@@ -3,6 +3,7 @@ name: hardcoded-secrets
 description: "Detect hardcoded secrets in source code: API keys, access tokens, private
   keys, passwords and connection strings. Confirms that each one is real and
   assesses its exposure."
+applies_when: "any source code or configuration file"
 ---
 
 # Hardcoded Secrets Detection

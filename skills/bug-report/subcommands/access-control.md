@@ -1,6 +1,7 @@
 ---
 name: access-control
 description: "Audit IDOR and broken access control: authenticated user A reaching user B's resources, and endpoints with no authentication or function-level authorization."
+applies_when: "HTTP, RPC or message endpoint, or any other handler that reads or changes stored records for a caller"
 ---
 
 # Access Control Security Audit

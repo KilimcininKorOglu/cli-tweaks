@@ -174,6 +174,8 @@ Each `check-*` skill merges the results into one ranked report.
 
 Without a subcommand, `bug-report` runs a general bug analysis. Add a subcommand for a focused check, for example `/cli-tweaks:bug-report sqli`.
 
+The general analysis and `security-sweep` skip the scans whose subject the project does not have, such as `graphql` in a project without GraphQL. They list each skipped scan with its reason in `BUG-REPORT.md`. Add `--all` to run every scan.
+
 | Purpose                 | Subcommands                                                                                                                                                                    |
 |-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Fix reported bugs       | `fix`                                                                                                                                                                          |
