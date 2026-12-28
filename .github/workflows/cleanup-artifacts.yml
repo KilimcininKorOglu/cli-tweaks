@@ -53,7 +53,13 @@ jobs:
           script: |
             const { owner, repo } = context.repo;
             const dryRun = process.env.DRY_RUN === 'true';
-            const maxAgeDays = Number(context.payload.inputs?.max_age_days ?? 1);
+            // An empty input field must not read as 0, because 0 deletes every artifact.
+            const raw = String(context.payload.inputs?.max_age_days ?? '').trim();
+            const maxAgeDays = raw === '' ? 1 : Number(raw);
+            if (!Number.isFinite(maxAgeDays) || maxAgeDays < 0) {
+              core.setFailed(`max_age_days is not a non-negative number: ${raw}`);
+              return;
+            }
             const cutoff = Date.now() - maxAgeDays * 24 * 60 * 60 * 1000;
 
             const artifacts = await github.paginate(
