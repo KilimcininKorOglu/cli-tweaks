@@ -3,7 +3,7 @@ name: mass-assignment
 description: "Detect mass assignment: request-to-model bindings that leave sensitive
   fields unprotected (role escalation, price manipulation, admin flag
   injection)."
-applies_when: "endpoint or message handler that creates or updates a stored record or an object from request data"
+applies_when: "endpoint or message handler that creates or updates a stored record"
 ---
 
 # Mass Assignment Detection

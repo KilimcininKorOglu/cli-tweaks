@@ -2,7 +2,7 @@
 name: rate-limiting
 description: "Detect missing rate limiting and application-level DoS vectors: auth
   brute force, ReDoS and unbounded pagination."
-applies_when: "network endpoint, or a regular expression that runs on outside input"
+applies_when: "network endpoint or regular expression"
 ---
 
 # Rate Limiting Audit

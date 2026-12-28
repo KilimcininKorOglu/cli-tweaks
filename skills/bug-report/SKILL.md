@@ -60,15 +60,17 @@ workers. Without it:
    `grep -n '^applies_when:' <skill directory>/subcommands/*.md`. The path is relative to the directory that holds this
    file, and the command needs the absolute path. The field names the subject that the scan needs.
 2. A scan whose field starts with "any source code" applies to every project. Select it.
-3. For each other scan, look for the subject in the `## System Architecture` section. Select the scan when the section
-   names the subject.
-4. Check each remaining scan in the repository with a short search. Scans can share one command.
+3. For each other scan, read its row in the `### Scan Subjects` table that `sec-recon` wrote. Select the scan when the
+   status is `present` or `unclear`, or when the rest of the architecture section names the subject.
+4. An `absent` row is a claim, not a proof. Check each `absent` scan and each scan without a row in the repository with
+   your own search, and add words that the row does not list. Scans can share one command.
    - For a subject that is a file, list the matching file names, hidden files and folders included.
    - For any other subject, search the dependency manifests, the configuration files and the code, without case, for the
      library names, functions and keywords of the subject in the languages of this project.
    - Leave out `BUG-REPORT.md`, `.git`, installed dependencies and build output. Do not limit the number of results.
-5. Skip a scan only when both the section and the search show that the subject is absent. Open a hit before you dismiss
-   it: only a word with another meaning, such as `channel` in a text about television, is no hit.
+5. Skip a scan only when both `sec-recon` and your search show that the subject is absent. Open a hit before you dismiss
+   it: only a word with another meaning, such as `channel` in a text about television, is no hit. A call that the
+   subject names is a hit also when its arguments are constant or look safe, because the scan judges that, not you.
 6. Select the scan in every other case: a real hit, an unclear hit, a failed search, a missing `applies_when` field, or
    any doubt. A needless scan costs tokens, a wrong skip hides a vulnerability.
 
@@ -175,7 +177,8 @@ that worker if the marker exists.
    - The full content of its subcommand file as instructions
    - The repository path to scan
    - The sec-recon architecture summary (from the `## System Architecture`
-     section) so the worker has codebase context instead of re-scanning blind
+     section, without its `### Scan Subjects` table) so the worker has codebase
+     context instead of re-scanning blind
    - Instruction to write all confirmed findings to `BUG-REPORT.md` using the
      shared format below, continuing the existing ID sequence
 
