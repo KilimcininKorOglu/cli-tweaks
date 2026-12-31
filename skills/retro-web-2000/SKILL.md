@@ -146,9 +146,10 @@ Color rules:
 
 Every page supports both themes. The dark theme is the same portal at night: charcoal desktop, dark beige columns, dark gray buttons with the same bevels, and the same yellow action.
 
-- The page follows the device setting until the visitor chooses. The theme button in the header sets `data-theme` on `<html>`.
-- Save the choice in a cookie that the server sets with `HttpOnly`, `Secure` and `SameSite=Lax`. The server accepts only `light` and `dark`, and writes the value into `<html data-theme="...">`, so no page flashes in the wrong theme.
-- A static site has no server to set the cookie. Leave out the `fetch` line there, and tell the user that the choice holds only until the next page load.
+- The page follows the device setting until the visitor chooses. The theme button in the header changes it.
+- Before you write any theme code, search the project for what it already has: a theme button, a theme library, a theme class or attribute, a preference cookie or a user settings table. Save the choice there, in the project's own way, and connect the tokens to its class or attribute. Add no second mechanism.
+- Only when the project has none of these, save the choice in a cookie that the server sets with `HttpOnly`, `Secure` and `SameSite=Lax`. The server accepts only `light` and `dark`, and writes the value into `<html data-theme="...">`, so no page flashes in the wrong theme. The code below is for this case.
+- A static site without either has no place to save the choice. Leave out the `fetch` line there, and tell the user that the choice holds only until the next page load.
 - Do not write a separate style rule for one theme in a component. When a color fails in one theme, correct its token.
 - Give an image or drawing with a transparent background a frame on `--color-surface`, and check it in both themes.
 
