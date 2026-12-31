@@ -195,10 +195,10 @@ The whole site is one framed box, centered on the dotted desktop: `max-width: va
 
 ### Footer line
 
-Each new site gets one of these lines at random. Do not choose by taste: run the command once and take the line with the number it prints.
+Each new site gets one of these lines at random. Do not choose by taste: run the command once, divide the seconds it prints (00 to 59) by 12, and take the line whose number is the remainder plus 1.
 
 ```bash
-echo $(( $(od -An -N2 -tu2 /dev/urandom) % 12 + 1 ))
+date +%S
 ```
 
 1. This page was tested on one computer, and that computer has since retired.
