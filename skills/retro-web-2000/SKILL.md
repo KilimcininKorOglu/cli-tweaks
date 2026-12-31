@@ -75,7 +75,7 @@ The style belongs to an era, not to a company. Keep it free of other people's pr
   --color-action: #FFCC00;            /* primary action, notice, winner */
   --color-action-hover: #FFD633;
   --color-on-action: #000000;
-  --color-hot: #FF6600;               /* one promotion box, "NEW!" background */
+  --color-hot: #FF6600;               /* one promotion box, away status */
   --color-on-hot: #000000;
 
   --color-surface: #FFFFFF;           /* portal body, boxes, inputs */
@@ -142,13 +142,13 @@ Color rules:
 | Ticker, counters, statistics, times | mono    | 12px, 700                                         |
 | Number on a choice button           | mono    | 18px, 700                                         |
 
-Short words in capitals are allowed for emphasis in promotions ("NEW!"). Format numbers and dates for the locale of the project.
+A short word in capitals is allowed for emphasis inside the promotion box only. Format numbers and dates for the locale of the project.
 
 ## 4. Page skeleton
 
 The whole site is one framed box, centered on the dotted desktop: `max-width: var(--content-width)`, surface background, 1px outline.
 
-1. **Header:** gray, 1px line below, 12px padding. Logo, an orange mono "NEW!" label and a 12px slogan on the left. A framed mono "Best viewed at 800x600" line and the yellow primary action on the right.
+1. **Header:** gray, 1px line below, 12px padding. Logo and a 12px slogan on the left. A framed mono "Best viewed at 800x600" line and the yellow primary action on the right. Put no badge or label next to the logo.
 2. **Ticker:** blue band, white bold mono 12px, items separated by a star. One pass takes about 28 seconds. It stops on hover, on focus and under reduced motion.
 3. **Top menu:** beige, centered, bold 13px, items separated by a muted `|` that comes from CSS. The active page has `aria-current="page"`, dark text and no underline.
 4. **Main:** 16px vertical padding. The home page has three columns: `grid-template-columns: 230px minmax(0, 1fr) 240px`. Side columns are beige with 1px dividers and 12px gaps. Inner pages have one column, at most 720px wide.
@@ -156,12 +156,12 @@ The whole site is one framed box, centered on the dotted desktop: `max-width: va
 
 ### Breakpoints
 
-| Width   | Change                                                                                                                                                                                                |
-|---------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| ≤ 960px | Sticky 52px header. Slogan, labels, ticker and top menu are hidden; a `details` menu replaces them. Side columns move below the main content or fold into `details`. Touch targets are at least 44px. |
-| ≤ 760px | Two-column work layouts become one column.                                                                                                                                                            |
-| ≤ 640px | The portal frame and the body padding disappear. Footer links become small framed buttons without the separator.                                                                                      |
-| ≤ 520px | Rows of ten choice buttons become a 5 by 2 grid. Low-value table columns are hidden.                                                                                                                  |
+| Width   | Change                                                                                                                                                                                                            |
+|---------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ≤ 960px | Sticky 52px header. Slogan, "Best viewed" line, ticker and top menu are hidden; a `details` menu replaces them. Side columns move below the main content or fold into `details`. Touch targets are at least 44px. |
+| ≤ 760px | Two-column work layouts become one column.                                                                                                                                                                        |
+| ≤ 640px | The portal frame and the body padding disappear. Footer links become small framed buttons without the separator.                                                                                                  |
+| ≤ 520px | Rows of ten choice buttons become a 5 by 2 grid. Low-value table columns are hidden.                                                                                                                              |
 
 ## 5. Components
 
