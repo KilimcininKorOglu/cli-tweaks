@@ -215,7 +215,7 @@ date +%S
 11. A printed copy of this page makes a fine coaster.
 12. The internet café closes in ten minutes. Save your work.
 
-Write the line in the language of the project, so that the joke sounds natural there. Use the same line on every page of the site. If the site already has a footer line, keep it, unless the user asks for a new one.
+Write the line in the language of the project, so that the joke sounds natural there. If the site supports several languages, pick one line, translate it into each of them, and store it with the project's other translations, so the footer follows the chosen language. Use the same line on every page of the site. If the site already has a footer line, keep it, unless the user asks for a new one.
 
 ### Breakpoints
 
