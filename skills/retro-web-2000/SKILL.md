@@ -30,7 +30,7 @@ Build or review web UI in the style of a portal from about 1998 to 2003. The sty
 
 1. Read the project's existing styles, templates and components. Reuse its component structure and build tools.
 2. Add the tokens from section 2 to the project's global stylesheet. If the project already has tokens with the same names, map the values and do not declare them twice.
-3. Build the page from the skeleton in section 4 and the components in section 5. Use only what the page needs. A small page does not need every ornament.
+3. Build the page from the skeleton in section 4 and the components in section 5. Use only what the page needs. The header, ticker and footer are on every page.
 4. Write the interface text in the language of the project, with the voice from section 7.
 5. Open the page in a browser at 1280px and 390px wide, in the light and the dark theme, then check it against section 8.
 
@@ -50,7 +50,7 @@ The style belongs to an era, not to a company. Keep it free of other people's pr
 1. **Period costume, modern skeleton.** The look is from 2000. The HTML is semantic and accessible: landmarks, labels, alt text, a visible focus outline and `prefers-reduced-motion`.
 2. **Function in the center, jokes at the edge.** The main task is the most visible element on every screen. Humor lives in the sidebar, the ticker, the footer and the ornaments.
 3. **Sharp and flat.** Every radius is 0. There are no gradients and no soft shadows. Depth comes only from the bevel tokens.
-4. **Ornaments never block the way.** They use `pointer-events: none`, each has an off switch in the footer, and all of them stop under `prefers-reduced-motion`.
+4. **Ornaments never block the way.** They use `pointer-events: none` and stop under `prefers-reduced-motion`. The page has no button, switch or note about motion or ornaments.
 5. **Serious topics stay serious.** Privacy, rules, deletion and errors end with a clear statement and one clear choice.
 
 ## 2. Tokens
@@ -188,11 +188,11 @@ A short word in capitals is allowed for emphasis inside the promotion box only. 
 
 The whole site is one framed box, centered on the dotted desktop: `max-width: var(--content-width)`, surface background, 1px outline.
 
-1. **Header:** gray, 1px line below, 12px padding. Logo and a 12px slogan on the left. A framed mono "Best viewed at 800x600" line, the theme button and the yellow primary action on the right. The theme button stays visible at every width. Put no badge or label next to the logo.
-2. **Ticker:** blue band, white bold mono 12px, items separated by a star. One pass takes about 28 seconds. It stops on hover, on focus and under reduced motion.
+1. **Header:** gray, 1px line below, 12px padding. Logo and a 12px slogan on the left. A framed mono "Best viewed at 800x600" line, the theme button and the yellow primary action on the right. None of these three wraps to a second line. The theme button stays visible at every width. Put no badge or label next to the logo.
+2. **Ticker:** blue band, white bold mono 12px, items separated by a star. Every page has it, at every width. It always moves, also under reduced motion, and one pass takes about 28 seconds. It pauses only while the pointer or the focus is on it, so that a visitor can click a link.
 3. **Top menu:** beige, centered, bold 13px, items separated by a muted `|` that comes from CSS. The active page has `aria-current="page"`, dark text and no underline.
 4. **Main:** 16px vertical padding. The home page has three columns: `grid-template-columns: 230px minmax(0, 1fr) 240px`. Side columns are beige with 1px dividers and 12px gaps. Inner pages have one column, at most 720px wide.
-5. **Footer:** gray, centered, 1px line above, 10px gaps. Secondary menu, the footer line below, visitor counter and the ornament switches.
+5. **Footer:** gray, centered, 1px line above, 10px gaps. Secondary menu, the footer line below and visitor counter. Nothing else, and no settings buttons.
 
 ### Footer line
 
@@ -219,12 +219,10 @@ Write the line in the language of the project, so that the joke sounds natural t
 
 ### Breakpoints
 
-| Width   | Change                                                                                                                                                                                                            |
-|---------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| ≤ 960px | Sticky 52px header. Slogan, "Best viewed" line, ticker and top menu are hidden; a `details` menu replaces them. Side columns move below the main content or fold into `details`. Touch targets are at least 44px. |
-| ≤ 760px | Two-column work layouts become one column.                                                                                                                                                                        |
-| ≤ 640px | The portal frame and the body padding disappear. Footer links become small framed buttons without the separator.                                                                                                  |
-| ≤ 520px | Rows of ten choice buttons become a 5 by 2 grid. Low-value table columns are hidden.                                                                                                                              |
+- **960px and below:** sticky 52px header. Slogan, "Best viewed" line and top menu are hidden; a `details` menu replaces them. The ticker stays. Side columns move below the main content or fold into `details`. Touch targets are at least 44px.
+- **760px and below:** two-column work layouts become one column.
+- **640px and below:** the portal frame and the body padding disappear. Footer links become small framed buttons without the separator.
+- **520px and below:** rows of ten choice buttons become a 5 by 2 grid. Low-value table columns are hidden.
 
 ## 5. Components
 
@@ -324,11 +322,18 @@ White block with a sunken border, 13px mono. Commands are bold black. Joins are 
 
 - **Consent band:** yellow strip below the header, 12px text, a details link and two buttons. Accept and refuse have the same size and are equally easy to reach.
 - **Visitor counter:** `--color-terminal` background, `--color-lcd` bold mono 15px, 3px letter spacing, sunken border. Give the number as normal text to screen readers.
-- **Snow, cursor trail, page shake:** optional. Add each with its off switch, store the choice in a cookie that the server sets, and start none of them under reduced motion.
+- **Snow, cursor trail, page shake:** add one only when the user asks for it, and start none of them under reduced motion.
 
 ```css
+/* The ticker track holds its items twice, the second copy with aria-hidden and inert, so the loop has no gap. */
+.ticker { overflow: hidden; }
+.ticker-track { display: flex; width: max-content; animation: ticker 28s linear infinite; }
+.ticker-track > * { flex: none; min-width: var(--content-width); } /* a copy is never narrower than the band */
+.ticker:is(:hover, :focus-within) .ticker-track { animation-play-state: paused; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  :not(.ticker-track), ::before, ::after { animation: none !important; transition: none !important; }
 }
 ```
 
@@ -366,6 +371,7 @@ Use one outlined icon set for functions such as upload, menu, info and close. Us
 - [ ] Text contrast is at least 4.5:1 in both themes, also for links on blue, yellow and orange areas.
 - [ ] The header has no badge or label next to the logo.
 - [ ] At 390px there is one column, no horizontal scroll and touch targets of at least 44px.
-- [ ] Every animation stops under `prefers-reduced-motion`, and every ornament has an off switch.
+- [ ] The ticker is on every page and moves at every width, also under `prefers-reduced-motion`. Every other animation stops there.
+- [ ] The page has no button or note about motion or ornaments.
 - [ ] Images have alt text, and status is never shown by color alone.
 - [ ] No real brand, logo, slogan, badge or copied text appears on the page.
