@@ -152,7 +152,30 @@ The whole site is one framed box, centered on the dotted desktop: `max-width: va
 2. **Ticker:** blue band, white bold mono 12px, items separated by a star. One pass takes about 28 seconds. It stops on hover, on focus and under reduced motion.
 3. **Top menu:** beige, centered, bold 13px, items separated by a muted `|` that comes from CSS. The active page has `aria-current="page"`, dark text and no underline.
 4. **Main:** 16px vertical padding. The home page has three columns: `grid-template-columns: 230px minmax(0, 1fr) 240px`. Side columns are beige with 1px dividers and 12px gaps. Inner pages have one column, at most 720px wide.
-5. **Footer:** gray, centered, 1px line above, 10px gaps. Secondary menu, a short humorous credit line, visitor counter and the ornament switches.
+5. **Footer:** gray, centered, 1px line above, 10px gaps. Secondary menu, the footer line below, visitor counter and the ornament switches.
+
+### Footer line
+
+Each new site gets one of these lines at random. Do not choose by taste: run the command once and take the line with the number it prints.
+
+```bash
+echo $(( $(od -An -N2 -tu2 /dev/urandom) % 12 + 1 ))
+```
+
+1. This page was tested on one computer, and that computer has since retired.
+2. Made at night, while nobody needed the phone line.
+3. If something looks crooked, tilt your monitor.
+4. Still under construction. The builder is on a tea break.
+5. You reached the bottom. Most of our plans did not.
+6. Please bookmark us. We forget our own address.
+7. Designed with a ruler, a calculator and too much free time.
+8. This footer is the most carefully written part of the site.
+9. Our redesign is planned for the year 2000.
+10. This page loads faster if you look away for a moment.
+11. A printed copy of this page makes a fine coaster.
+12. The internet café closes in ten minutes. Save your work.
+
+Write the line in the language of the project, so that the joke sounds natural there. Use the same line on every page of the site. If the site already has a footer line, keep it, unless the user asks for a new one.
 
 ### Breakpoints
 
