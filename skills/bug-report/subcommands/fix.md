@@ -17,7 +17,8 @@ description: "Fix already-reported bugs from BUG-REPORT.md one at a time: read t
 
 Fixes bugs recorded in `BUG-REPORT.md`. With no argument it works through every
 open bug one at a time: verify, trace, fix, verify, commit, then move to the
-next. Only an architectural fix stops for plan-mode approval before the fix.
+next. Only a fix that needs a decision from the user stops for plan-mode approval,
+and batch mode handles those bugs last, after every other bug is done.
 Each bug is fully resolved and committed before the next one is started.
 
 ---
@@ -37,9 +38,10 @@ Parse the user's argument and follow exactly ONE of these paths:
 1. Read `BUG-REPORT.md`. Collect every finding whose `Status:` is `NEW` or `OPEN`, in the order they appear. The report is severity-sorted, so this is CRITICAL first.
 2. If zero NEW/OPEN findings exist, tell the user and STOP.
 3. Write the queue down as a numbered ledger before touching any code (see the Batch Continuation Contract below). The ledger is binding for the rest of the run.
-4. Work through the collected bugs ONE AT A TIME, in that order. For each bug, run Phase 1 through Phase 7 to completion before starting the next bug. Never batch, parallelize, or reorder them.
-5. Phase 2C requires explicit user approval before Phase 3 starts ONLY for architectural fixes (see Phase 2C for the definition). Non-architectural fixes proceed directly without plan-mode approval. In batch mode, when approval is required, get it for each bug separately.
-6. After the last bug, print the Final Summary at the end of this file.
+4. First pass: work through the collected bugs ONE AT A TIME, in that order. For each bug, run Phase 1 through Phase 7 to completion before starting the next bug. Never batch or parallelize them. The only permitted reorder is step 5.
+5. When Phase 2C finds that a bug needs a decision from the user, do not enter plan mode yet and edit nothing. Mark it `[decision]` in the ledger with the line that names the decision, then start the next `[pending]` bug.
+6. Second pass: when no `[pending]` entry is left, take the `[decision]` entries one at a time, in report order. Run each one again from Phase 0, because the earlier fixes may have changed its code. If Phase 2C still finds a decision, get approval in plan mode for that bug alone, then finish it through Phase 7.
+7. After the last bug, print the Final Summary at the end of this file.
 
 ### BUG-ID provided, single-bug mode
 
@@ -90,8 +92,8 @@ Batch mode has ONE failure worth naming: stopping early. Fixing three bugs and
 ending the turn is a failed run, not a partial success. This section is the
 contract that prevents it.
 
-`[pending]`, `[fixed]` and `[skipped]` below are LEDGER markers for this run.
-They are not `Status:` values. The `Status:` line in `BUG-REPORT.md` accepts only
+`[pending]`, `[decision]`, `[fixed]` and `[skipped]` below are LEDGER markers for
+this run. `[decision]` means that the bug waits for the second pass. They are not `Status:` values. The `Status:` line in `BUG-REPORT.md` accepts only
 `NEW`, `FIXED`, `WONTFIX` and `DEFERRED`; never write a ledger marker there.
 
 **Write the ledger.** Before Phase 0 of the first bug, print the full queue
@@ -104,7 +106,8 @@ Fix queue (N total)
 ...
 ```
 
-**Restate progress after every bug.** At the end of each Phase 7, print one line:
+**Restate progress after every bug.** At the end of each Phase 7, and each time
+you mark a bug `[decision]`, print one line:
 `Progress: i/N complete · next: BUG-<ID>` (or `next: none, printing Final
 Summary`). This line is mandatory; it is what keeps the queue alive across a long
 run.
@@ -119,7 +122,8 @@ rebuild, before any other work:
 2. Collect every finding whose `Status:` is `NEW` or `OPEN`, in report order.
 3. Print the ledger again, in full, with every already-handled entry marked
    `[fixed]` or `[skipped]` from the report's own `Status:` values.
-4. Resume at the first `[pending]` entry.
+4. Resume at the first `[pending]` entry. The report does not record `[decision]`,
+   so such a bug is `[pending]` again, and Phase 2C marks it again.
 
 A compaction is never a reason to stop, to ask what to do next, or to treat the
 run as finished. It is a reason to re-read the report. Losing the `Progress:`
@@ -127,7 +131,8 @@ line across a compaction is the measured way a batch run dies: the queue stops
 being restated, every per-bug report then reads like an ending, and the run stops
 one bug at a time.
 
-**NEVER end your turn while the ledger still has a `[pending]` entry.** A batch
+**NEVER end your turn while the ledger still has a `[pending]` or `[decision]`
+entry.** The approval request of the second pass is the one exception. A batch
 run ends by itself in exactly ONE case: every ledger entry is `[fixed]` or
 `[skipped]`, and you print the Final Summary. The user explicitly telling you to
 stop also ends it. Ad-hoc and free-text mode are single-bug by definition and
@@ -147,7 +152,7 @@ Blockers include:
   cannot resolve from the code.
 
 After the user answers a blocker, resume the ledger from the next `[pending]`
-entry. A blocker affects at most the current bug; it never cancels the queue.
+entry, or the next `[decision]` entry in the second pass. A blocker affects at most the current bug; it never cancels the queue.
 
 Nothing else qualifies. In particular, these are NOT stopping points:
 
@@ -175,16 +180,16 @@ invoking batch mode. Asking is the same failure as stopping.
 
 Keep the two kinds of question apart:
 
-| Question                                                  | Rule                      |
-|-----------------------------------------------------------|---------------------------|
-| Queue progression ("continue?", "next one?")              | FORBIDDEN: just continue  |
-| Blocker resolution ("this tree is dirty, stash or skip?") | REQUIRED: ask and wait    |
+| Question                                                  | Rule                     |
+|-----------------------------------------------------------|--------------------------|
+| Queue progression ("continue?", "next one?")              | FORBIDDEN: just continue |
+| Blocker resolution ("this tree is dirty, stash or skip?") | REQUIRED: ask and wait   |
 
 The ban is on asking for permission to do what was already requested. It is not a
 ban on asking for a decision you genuinely cannot make.
 
 If a turn ends for any reason outside your control, treat resuming the next
-`[pending]` ledger entry as the first action of the next turn, with no new
+`[pending]` or `[decision]` ledger entry as the first action of the next turn, with no new
 confirmation.
 
 ---
@@ -243,37 +248,39 @@ Required trace:
 
 Product-facing configuration must be manageable through the product surface that users or operators actually use. Do not implement a script-only, config-only, or backend-only fix when the setting or behavior must be managed through UI, API, CLI, or another product control plane.
 
-A fix that requires a refactor, or that reaches a subsystem the report does not name, is architectural. Phase 2C decides whether a fix needs approval.
+A report often names only some of the affected files. When the trace finds more, add them to the fix. Their number is no reason for a plan. Phase 2C decides whether a fix needs approval.
 
 ---
 
-## Phase 2C: Architectural Gate
+## Phase 2C: Decision Gate
 
-Fix directly by default. Enter Claude Code plan mode before Phase 3 ONLY when
-the fix meets one of the criteria below. For a localized, non-architectural fix,
-skip plan mode and proceed directly to Phase 3.
+Ask one question: does this fix hold a decision that belongs to the user? Fix
+directly by default. A plan is required ONLY when the fix meets one of these
+three criteria:
 
-A fix is architectural when it does any of these:
-- Adds or changes a database schema or migration.
-- Adds a new dependency, new package, or new service.
-- Changes a contract that clients rely on: a route, a request or response field, a field type, or a documented status code. Correcting the status code of an error path, such as a 500 that becomes a 400 for invalid input, is not a contract change.
-- Changes an authentication, authorization, or security boundary.
-- Introduces a cross-cutting refactor or spans multiple subsystems.
-- Changes storage format, configuration model, or a runtime/install contract.
-- Reaches a subsystem or file group that the report does not name. One more file in the same component is not a scope expansion.
+1. **Destructive:** the fix, or a step it needs, deletes or overwrites stored data, or has an effect that a git revert does not undo.
+2. **Architectural:** the fix changes how the parts of the system work together:
+   - a database schema, a storage format, or the configuration model
+   - a contract that clients rely on: a route, a request or response field, a field type, or a documented status code
+   - a new dependency, package, or service
+   - the access model: who may do what, or how users authenticate
+   - the split of modules, or which component owns a task or a state
+3. **Design:** there are several reasonable solutions with clearly different results for the user, and neither the report nor the code shows which one is right. Several ways to write the same behavior are not a design decision.
 
-A fix is NOT architectural when it is localized and behavior-preserving in
-shape: a bounded logic correction, a validation or error-handling fix, a
-nil/empty guard, an off-by-one, a wrong-constant fix, or a single-surface change
-that touches no schema, contract, dependency, or security boundary. Fix these
-directly; do not enter plan mode.
+These fixes hold no decision. Apply them directly, whatever their number of files
+and subsystems:
+- A logic correction, a validation or error-handling fix, a nil/empty guard, an off-by-one, or a wrong constant.
+- A missing authentication, ownership, or permission check, when the project already has the rule and this path forgot it.
+- An injection, escaping, or unsafe-call fix that keeps the intended behavior.
+- The same fix repeated in several places.
+- A corrected status code of an error path, such as a 500 that becomes a 400 for invalid input.
 
-Enter plan mode only when you can name the criterion the fix meets. Before you
-enter plan mode, write one line that names it, for example
-`Architectural: adds a migration for the users table`. When you cannot name a
-criterion, the fix is not architectural. Proceed to Phase 3.
+Before you ask for a plan, write one line that names the criterion and the
+decision, for example `Architectural: adds a migration for the users table`. When
+you cannot name the decision, there is none. Proceed to Phase 3.
 
-When plan mode is required, follow this exact three-step tool sequence. Do not
+In the first pass of batch mode, mark the bug `[decision]` with that line and go
+to the next bug. In the second pass and in the other modes, follow this exact three-step tool sequence. Do not
 use `AskUserQuestion` for plan approval.
 
 1. Call the `EnterPlanMode` tool to enter plan mode.
@@ -285,6 +292,7 @@ use `AskUserQuestion` for plan approval.
    approves.
 
 The plan written to the plan file must include these sections:
+- The decision: the options, the effect of each, and your recommendation.
 - Confirmed current defect.
 - Product-context assessment.
 - Affected paths.
@@ -316,8 +324,7 @@ Hard constraints:
 - Do NOT rename variables unless the fix requires it.
 - Do NOT add unrelated improvements.
 - Do NOT expand beyond the implementation boundary.
-- If implementation proves the boundary incomplete, stop, revert this bug's edits, and return to Phase 2C with the larger fix.
-- If the fix requires restructuring that no approved plan covers, treat it as a failed fix: revert this bug's edits using the Phase 4 skip procedure and move on or stop according to mode.
+- If implementation proves the boundary incomplete, run Phase 2C again for the larger fix. When it holds no decision, extend the boundary and continue. When it holds one that no approved plan covers, revert this bug's edits first, then follow Phase 2C.
 
 ---
 
@@ -421,7 +428,7 @@ Progress: i/N complete · next: BUG-<ID>
 In batch mode, immediately begin Phase 0 of that next bug in the SAME turn. Do
 not stop, do not summarize the run so far, and do not ask whether to continue.
 The per-bug report you just printed is a checkpoint, not an ending. Only when the
-ledger has no `[pending]` entry left do you print the Final Summary instead.
+ledger has no `[pending]` and no `[decision]` entry left do you print the Final Summary instead.
 
 In single-bug mode and ad-hoc mode, STOP here.
 
