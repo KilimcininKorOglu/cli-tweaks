@@ -211,6 +211,8 @@ Her `check-*` skill'i eksik araçları kurar, ardından bütün sonuçları öne
 
 Tam denetim ve `security-sweep`, projede konusu bulunmayan taramaları atlar, örneğin GraphQL kullanmayan bir projede `graphql` taramasını. Atlanan her tarama gerekçesiyle `BUG-REPORT.md` dosyasına yazılır. Bütün taramaları çalıştırmak için `--all` ekleyin.
 
+`fix` çoğu hatayı doğrudan düzeltir. Yalnızca veri silen, mimariyi değiştiren veya tasarım kararı gerektiren düzeltmeler için bir plan hazırlayıp onayınızı ister ve bu hataları en sona bırakır.
+
 | Amaç                   | Alt komutlar                                                                                                                                                                   |
 |------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Dayanıklılık ve kalite | `api-audit`, `cache-audit`, `disaster-recovery`, `error-review`, `feature-flags-audit`, `observability-audit`, `queue-audit`, `tech-debt`, `tenant-isolation`, `ai-code-audit` |

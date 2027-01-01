@@ -211,6 +211,8 @@ Choose how much `bug-report` scans:
 
 The full audit and `security-sweep` skip the scans whose subject the project does not have, such as `graphql` in a project without GraphQL. `BUG-REPORT.md` lists each skipped scan with its reason. Add `--all` to run every scan.
 
+`fix` applies most fixes directly. It asks you to approve a plan only when a fix deletes data, changes the architecture or needs a design decision, and it leaves those bugs for the end.
+
 | Purpose                 | Subcommands                                                                                                                                                                    |
 |-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Reliability and quality | `api-audit`, `cache-audit`, `disaster-recovery`, `error-review`, `feature-flags-audit`, `observability-audit`, `queue-audit`, `tech-debt`, `tenant-isolation`, `ai-code-audit` |
